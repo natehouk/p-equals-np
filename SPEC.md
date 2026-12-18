@@ -186,26 +186,29 @@ styles or images fail.
 
 ## Parity checklist
 
-- [ ] In a reference clone compare a clean reconstructed directory with
-  the release. Run the following from the clone root with the extracted
-  copy as a sibling of `public/`. Expect exit zero and no output. This
-  checks every baseline file including binary assets and rejects extra
-  public files. It permits new repository-only documentation.
+- [ ] From the checkout intended for publication, extract the release as
+  in step 1 and run this check with Python 3 and assertions enabled.
+  Expect exit zero and no output. It compares both the extracted copy
+  and the current checkout to the baseline, including binary assets.
+  It permits extra repository documentation outside the web root.
 
 ```sh
 python3 - <<'PY'
 from pathlib import Path
 from subprocess import check_output
 base = "1d557b472447a178f1420ba7b80689599bced393"
-root = Path("publication-copy")
 files = check_output(["git", "ls-tree", "-r", "--name-only", base], text=True).splitlines()
 published = {name for name in files if name.startswith("public/")}
 assert len(published) == 14
-assert published == {p.relative_to(root).as_posix()
-                     for p in (root / "public").rglob("*") if p.is_file()}
-for name in files:
-    assert (root / name).read_bytes() == check_output(["git", "show", base + ":" + name]), name
-PY
+for root in (Path("publication-copy"), Path(".")):
+    web = root / "public"
+    assert not web.is_symlink(), web
+    entries = list(web.rglob("*"))
+    for entry in entries:
+        assert not entry.is_symlink(), entry
+    assert published == {p.relative_to(root).as_posix() for p in entries if p.is_file()}
+    for name in files:
+        assert (root / name).read_bytes() == check_output(["git", "show", base + ":" + name]), name
 ```
 
 - [ ] At 390px and 1280px with default browser text size, inspect both
