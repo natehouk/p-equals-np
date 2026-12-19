@@ -1,6 +1,6 @@
 # Integer checks for ten-vertex rigidity
 
-This independent AI-generated calculation checks the finite test in [Appendix B](../thesis/rigidity.tex). It does not certify the surrounding analytic argument. The scalar check uses the corrected strict lower bound .069 for degree five with four equal active caps. The minimum Bernstein coefficient is exactly 7/100.
+One exhaustive integer calculation checks the finite test in [Appendix B](../thesis/rigidity.tex). It does not certify the surrounding analytic argument. The scalar check uses the corrected strict lower bound .069 for degree five with four equal active caps. The minimum Bernstein coefficient is exactly 7/100.
 
 ## High-degree certificate
 
@@ -21,4 +21,4 @@ The first slot uses denominator $250^2-n^2$, every free slot uses $112(250^2-43^
 
 ## Reproduction and controls
 
-Run `bash replay.sh` from the parent directory to regenerate the three records in isolation. [check.py](check.py) produces [results.txt](results.txt). [tests.py](tests.py) reads those witnesses, recomputes all 15 minima at the reported indices by bit expansion and Leibniz determinants, compares direct complex permanents, and exercises six negative controls. See [tests.txt](tests.txt). [corners.py](corners.py) checks the scalar bounds with exact fractions and produces [corners.txt](corners.txt).
+Run `bash replay.sh` from the parent directory to regenerate the three records in isolation. [check.py](check.py) produces [results.txt](results.txt). [tests.py](tests.py) requires one witness per degree, active count, cap numerator and leading order. It recomputes the 15 determinants by bit expansion and the Leibniz formula, then checks each unscaled fraction using the denominators above. Only the exhaustive calculation establishes minimality. The tests reject duplicate and missing witnesses and altered fractions. They also compare direct complex permanents and exercise six mathematical negative controls. See [tests.txt](tests.txt). [corners.py](corners.py) checks the scalar bounds with exact fractions and produces [corners.txt](corners.txt).

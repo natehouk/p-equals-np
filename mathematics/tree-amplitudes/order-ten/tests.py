@@ -1,6 +1,7 @@
 """Cross-check dynamically generated witnesses and run negative controls."""
 from itertools import product, permutations
 from math import factorial
+from fractions import Fraction
 from functools import reduce
 from pathlib import Path
 import ast, re
@@ -55,23 +56,68 @@ for a in F:
     p,q,r,s=M
     ok((p,neg(q),neg(r),s) in B and (s,r,q,p) in B,"Pauli half-turns")
 print("Signed first axes checked by X and Z conjugation. Independent frame formulas agree.")
-count=0
-for line in Path("results.txt").read_text().splitlines():
-    if line.startswith("d,k,"):
-        d,k,n=map(int,line.split()[2:5])
-    if " min " not in line:continue
-    j,val,ids=re.fullmatch(r"(\d+) min (\d+) at (\(.*\)) unscaled .*",line).groups()
-    j=int(j)
-    A=[c.first(n)]+[c.slot(F[i]) for i in ast.literal_eval(ids)]
-    S=sym(reference(d,A))
-    C=reduce(c.multiply,A)
-    ok(C==reduce(c.multiply,A[::-1]),"order")
-    fast=c.hermitian(C,c.layout(d,k))
-    ok(all(S[i][i:]==row[i:] for i,row in enumerate(fast)),"assembly")
-    ok(leibniz([row[:j] for row in S[:j]],True)==(int(val),0),"determinant")
-    count+=1
-ok(count==sum(d-k+1 for d,k in [(6,2),(7,2),(6,3)]),"missing minima")
-print("Direct Leibniz determinants at reported minima",count)
+CASES = {(6, 2, 67), (7, 2, 43), (6, 3, 43)}
+EXPECTED = {(d, k, n, j) for d, k, n in CASES for j in range(1, d-k+2)}
+
+def check_witnesses(lines):
+    seen = set()
+    case = None
+    for line in lines:
+        if line.startswith("d,k,"):
+            case = tuple(map(int, line.split()[2:5]))
+            ok(case in CASES, ("unexpected case", case))
+            d, k, n = case
+            # Clear the first cap denominator, then one Euler frame per free slot.
+            scale = (250**2 - n**2) * (4*4*7*(250**2 - 43**2))**(k-1)
+            ok(line.endswith(f" scale {scale}"), ("matrix scale", case))
+            continue
+        if " min " not in line:
+            continue
+        ok(case is not None, "witness before header")
+        match = re.fullmatch(r"(\d+) min (\d+) at (\(.*\)) unscaled (\d+(?:/[1-9]\d*)?)", line)
+        ok(match is not None, "malformed witness")
+        order, value, frames, unscaled = match.groups()
+        j = int(order)
+        key = (*case, j)
+        ok(key in EXPECTED, ("unexpected witness", key))
+        ok(key not in seen, ("duplicate witness", key))
+        seen.add(key)
+        ids = ast.literal_eval(frames)
+        ok(isinstance(ids, tuple) and len(ids) == k-1 and
+           all(type(i) is int and 0 <= i < len(F) for i in ids) and
+           ids == tuple(sorted(ids)), ("frame indices", key))
+        A = [c.first(n)] + [c.slot(F[i]) for i in ids]
+        S = sym(reference(d, A))
+        C = reduce(c.multiply, A)
+        ok(C == reduce(c.multiply, A[::-1]), "order")
+        fast = c.hermitian(C, c.layout(d, k))
+        ok(all(S[i][i:] == row[i:] for i, row in enumerate(fast)), "assembly")
+        det, imag = leibniz([row[:j] for row in S[:j]], True)
+        ok(imag == 0 and det == int(value) and det > 0, ("determinant", key))
+        ok(Fraction(unscaled) == Fraction(det, scale**j), ("unscaled fraction", key))
+    ok(seen == EXPECTED, ("missing witnesses", sorted(EXPECTED - seen)))
+    return len(seen)
+
+records = Path("results.txt").read_text().splitlines()
+print("Direct Leibniz determinants and exact unscaled fractions", check_witnesses(records))
+
+def reject_record(lines, reason):
+    try:
+        check_witnesses(lines)
+    except ArithmeticError as error:
+        if error.args[0][0] != reason:
+            raise
+        print("rejected", reason)
+    else:
+        raise ArithmeticError(("accepted", reason))
+
+# Replacing one order with another preserves the count but loses coverage.
+i = next(i for i, line in enumerate(records) if line.startswith("5 min "))
+reject_record(records[:i] + [records[i-1]] + records[i+1:], "duplicate witness")
+reject_record(records[:i] + records[i+1:], "missing witnesses")
+altered = records[i].split(" unscaled ")[0] + " unscaled 1/2"
+reject_record(records[:i] + [altered] + records[i+1:], "unscaled fraction")
+
 def raw_test(d,k):
     # Multilinear identity allows unnormalized columns. Choose complex vectors
     # to distinguish transposition and conjugation.

@@ -8,7 +8,7 @@
 
 * [General Lean proofs](GENERAL.md) cover the twelve-vertex caterpillar’s global permutation sum and a path bound in arbitrary rank **given Gram vectors and roots**. The squared bound, equality case and real sign are proved under the stated hypotheses. Passing from a bare positive semidefinite matrix to those inputs is external.
 * [Finite checks](REPORT.md) cover local sums and algebra in [Verify.lean](Verify.lean). [Python](verify.py) independently evaluates the four appendix examples, the four-vertex regression, negative controls and numerical path illustrations. [Recorded output](results.txt) includes the floating-point residuals. Chapter 3 now compares messages on a common edge.
-* [Ten-vertex calculation](order-ten/report.md) checks 671,040 leading minors of 167,328 matrices with integer arithmetic. This checks the finite test in Appendix B. Its geometric reduction and the rest of the thesis have no complete formal verification.
+* [Ten-vertex calculation](order-ten/report.md) documents one exhaustive integer check of 671,040 leading minors of 167,328 matrices in Appendix B. A separate direct calculation verifies the determinants and unscaled fractions at the 15 reported witnesses. Its geometric reduction and the rest of the thesis have no complete formal verification.
 
 Appendix A describes the scope of Verify.lean. [Global.lean](Global.lean) adds the caterpillar correspondence. [Path.lean](Path.lean), [Sharp.lean](Sharp.lean) and [Colors.lean](Colors.lean) add the path proofs. The [39-index example](../malkoun-39/) is separate.
 

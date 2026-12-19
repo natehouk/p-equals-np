@@ -223,7 +223,7 @@ $d$ & $k$ & Original caps & Matrices & Leading minors\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last count of matrices is $576\cdot577/2$. This test is small enough to repeat directly from the formulas. The accompanying checker uses integer arithmetic and records its results separately. All $671{,}040$ minors were positive in two integer calculations. One used fraction-free elimination on each Hermitian matrix, checking every division for zero remainder. The finite computation is an explicit dependency of the theorem.
+The last count of matrices is $576\cdot577/2$. One exhaustive integer calculation found all $671{,}040$ leading minors positive. It used fraction-free elimination on each Hermitian matrix, checking every division for zero remainder. A separate check used the Leibniz formula at the $15$ reported minimizing witnesses. It verifies those determinants and their unscaled values, without repeating the search for minima. The finite computation is an explicit dependency of the theorem.
 
 \begin{proof}[Conclusion of Theorem~\ref{th:rigidall}]
 Positivity in the final three rows excludes all remaining centroids of degree at least four. The reduction above and Proposition~\ref{prop:rigid} leave only the three-fork shape, which has a zero and requires overlapping leaf rays for every zero. Theorem~\ref{th:small} excludes every smaller order. The embedded example at eleven vertices from \cite[Proposition~3.4]{zeros} supplies the matching upper bound.

@@ -1,6 +1,9 @@
 Signed frames 1152 positive 576 distinct matrices 576
 Signed first axes checked by X and Z conjugation. Independent frame formulas agree.
-Direct Leibniz determinants at reported minima 15
+Direct Leibniz determinants and exact unscaled fractions 15
+rejected duplicate witness
+rejected missing witnesses
+rejected unscaled fraction
 complex permanent 6 2 (7804648704, 5853243648) transpose distinguished
 complex permanent 6 3 (2457732864, -1200201984) transpose distinguished
 complex permanent 7 2 (4574120335872, 4135355733504) transpose distinguished
