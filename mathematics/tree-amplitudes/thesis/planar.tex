@@ -1,0 +1,122 @@
+\chapter{Minimizing over planar placements}\label{ch:planar}
+The angle recursion settles the existence of exact zeros. A second question asks for the least modulus, written $c_T$. Taking the largest possible angle at every vertex can be wasteful, because the parallel factors also multiply. We now track both quantities. Compactness of the product of spinor spheres gives an actual minimum. The realization argument in Chapter~\ref{ch:setting} transfers it to distinct points.
+
+\begin{theorem}\label{th:planar}
+For any subcubic tree, the minimum of $|\A_T|$ over all spatial placements is attained by a planar placement. It can be expressed by a recursive minimization over one bounded real parameter per nonleaf branch vertex. This conclusion about planarity fails for trees of maximum degree four.
+\end{theorem}
+
+\section{The cost of a prescribed angle}
+Define a set of attainable pairs $(p,r)$ on each branch. Call a pair dominant over $(p',r')$ if $p\le p'$ and $r\ge r'$. For zero-free trees all branches at every cut are noncritical, by the parallel completion argument. Work in that case, since a tree with a zero already has a planar minimizer by Theorem~\ref{th:branch}.
+
+\begin{lemma}\label{lem:profile}
+For each branch one can construct a compact set of real attainable pairs such that every complex attainable pair is dominated by a member of the set. At a leaf take just $(1,0)$. For a vertex choose a member $(p_i,r_i)$ of the set for each child and put $P=\prod p_i$. Use the appropriate row of the following table.
+\[
+\begin{array}{c|c|c}
+\text{Children}& g(s)& c\\ \hline
+1 & (3-\sqrt{1+r_1^2}\sqrt{1+s^2}-r_1s)/2 &
+\sqrt{8+8r_1^2}-3r_1\\[2pt]
+2 & (3-(r_1+r_2+s)^2)/2 & \sqrt3-r_1-r_2
+\end{array}
+\]
+Include in the set all pairs
+\begin{equation}\label{eq:profile}
+ p=P(g(s)-sg'(s)),\qquad
+ r=\frac{-g'(s)}{g(s)-sg'(s)},\qquad 0\le s\le c .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Both rows have $c>0$, $g(c)=0$, $g>0$ on $[0,c)$, $g''<0$ and $g'(s)<0$ for $s>0$. The denominator in \eqref{eq:profile} is strictly positive on $[0,c]$.
+
+First fix real child pairs. The local calculation of Chapter~\ref{ch:sub} bounds the normalized real part with a test slot of slope $s$ below by $g(s)$ for every $s\ge0$. At each $s\in(0,c)$ this bound is attained by real configurations, using opposite vectors for two slots or a closed triangle for three. In the triangle case the lengths are in $[1,2]$ throughout the interval. Use a frame fixing the test spinor $u$ and write the test vector as $u+s w$ with $w$ real, unit and perpendicular. Holding the children and frame fixed, vary the test slope to $v\ge0$. The resulting real normalized contraction is affine in $v$, lies above $g(v)$ everywhere and equals it at $s$. It must be $g(s)+(v-s)g'(s)$. Its intercept and absolute slope give exactly \eqref{eq:profile}. Child scalar signs disappear under normalization and absolute values. Compactness gives the endpoints by limits. Induction and the continuous parametrization $s=\tau c$, $0\le\tau\le1$, give compactness of the constructed sets.
+
+Now start with an arbitrary spatial message of parallel magnitude $p'$ and slope $r'$. Replace its children by real pairs from the induction hypothesis, with smaller or equal $p_i$ and larger or equal $r_i$. For these new data use $g,c,P$ above. The former lower function and first root were at least $g$ and $c$, respectively, by monotonicity. The test argument gives $r'\le1/c$, and
+\begin{equation}\label{eq:dom}
+ p'(1-sr')\ge P g(s),\qquad 0\le s<c.
+\end{equation}
+Indeed, choose the phase minimizing the modulus at the old boundary. The new lower function is nonnegative on this interval, so lowering the child factors preserves the inequality.
+
+The slope in \eqref{eq:profile} increases continuously from $-g'(0)/g(0)$ to $1/c$ because its derivative is $-g''g/(g-sg')^2$. If $r'$ is below the starting value, choose $s=0$ and use \eqref{eq:dom}. Otherwise choose $s$ giving $r=r'$. For $s<c$, substitute $1-sr=g/(g-sg')$ into \eqref{eq:dom} to obtain $p'\ge p$. For $r'=1/c$ take the limit of $g(s)/(1-s/c)$ as $s$ increases to $c$, obtaining $-cg'(c)$. This proves domination in all cases.
+\end{proof}
+
+\section{Joining the branches}
+\begin{proof}[Proof of Theorem~\ref{th:planar}]
+For a zero-free subcubic tree with a trivalent vertex, root there and construct the three sets in Lemma~\ref{lem:profile}. Then
+\begin{equation}\label{eq:minimum}
+ c_T=\min_{(p_i,r_i)}
+ \left(\prod_{i=1}^3p_i\right)
+ \frac{3-(r_1+r_2+r_3)^2}{2}.
+\end{equation}
+All slope sums here are strictly below $\sqrt3$ by Corollary~\ref{cor:root}. Every spatial value is at least the expression for a dominating triple by \eqref{eq:tri}. Conversely every displayed value is attained by real orientations with closed real-part triangle and parallel imaginary parts. For paths use Theorem~\ref{th:rank}, with a straight placement. The case $c_T=0$ was proved previously.
+
+For a counterexample to extension beyond degree three take the star with four leaves. Here $y_i=0$. Lemma~\ref{lem:real} with $L=4$, $R=0$ gives
+$\Phi\ge16/3+(11/6)a-a^2/24\ge16/3$ since $a\le16$. Equality requires $X=0$ and $M=(4/3)I$ by equality in the trace bound. Four unit vectors at the vertices of a regular tetrahedron have these properties, giving $D_4=8/3$. For example take the four sign patterns of $(1,1,1)/\sqrt3$ with positive coordinate product. A planar configuration has $\operatorname{rank}M\le2$, so it cannot attain the minimum.
+\end{proof}
+
+The right side of \eqref{eq:minimum} is an exact finite optimization. Its constraints and objective use arithmetic and positive square roots. Squaring with sign constraints or introducing auxiliary variables gives a real semialgebraic test for $c_T<1$. This reduction does not bound the cost of global optimization by a polynomial in the size of the tree. The one-pass recursion is for deciding $c_T=0$.
+
+\section{A zero-free tree below one}
+\begin{theorem}\label{th:gap}
+The smallest tree order for which $0<c_T<1$ is ten.
+\end{theorem}
+\begin{proof}
+The lower bound follows from Theorem~\ref{th:small}. Join two trivalent vertices by an edge. On each vertex attach two paths, each of length two. At the middle cut both sides have slope bound
+\[
+ R=V(1/\sqrt8,1/\sqrt8)=1/(\sqrt3-1/\sqrt2)<1.
+\]
+The strict inequality follows from $\sqrt3>1+1/\sqrt2$. Both branches are noncritical, and the pairing satisfies $|\A|\ge p_1p_2(1-R^2)>0$ for every placement. By compactness $c_T>0$.
+
+Use $(1,0)$ on the middle edge. On the first side, the two ordered pairs of spinors from the center out are
+\[
+ ((1,5),(1,-1)),\qquad ((3,-4),(1,0)).
+\]
+On the other side negate every second coordinate. All spinors are normalized before applying \eqref{eq:message}. For direct arithmetic an inner edge vector $v$ and a leaf vector $w$ contribute the matrix
+\[
+ \frac{v(\norm w^2 v+(v^Tw)w)^T}{\norm v^2\norm w^2}
+\]
+at the adjacent center. Substituting these into the six permutations gives messages $(4048,\mp3944)^T/1300$. Their pairing is
+\[
+ \frac{4048^2-3944^2}{1300^2}=\frac{831168}{1690000}<1.
+\]
+This is an upper bound on the minimum, sufficient for the result.
+\end{proof}
+
+The endpoint of the angle recursion gives a slightly better bound. On a two-vertex arm with extremal slope the parallel magnitude is $4/3$. In the two-child row of Lemma~\ref{lem:profile} choose $s=c=\sqrt3-1/\sqrt2$. The resulting $q$ is $16\sqrt3/9$ and $p=cq$. Reflect one side around the middle spinor. The pairing is
+\[
+ c_T\ \le\ \frac{256}{27}\left(\frac52-\sqrt6\right)<0.479.
+\]
+The minimum is smaller still. The following calculation shows how the profile method resolves the tradeoff between slope and size.
+
+\section{An exact positive minimum}
+\begin{proposition}\label{prop:algebraic}
+For the tree of Theorem~\ref{th:gap}, let $h$ be the unique root in $(0.725,0.726)$ of
+\[
+ -36h^5+90h^4-108h^3+82h^2-16h-8=0.
+\]
+Set $s=\sqrt{(2h-1)/(1-h^2)}$, $R=hs$, $D=\sqrt{1-2R^2}$. Then
+\[
+ c_T=\left(\frac4{3+D}\right)^4(1+h)^2(1-s^2)
+      \simeq 0.450685 .
+\]
+\end{proposition}
+\begin{proof}
+At the middle cut both sides have slope below one. The lower bound $\sqrt{E_1E_2}$ is attained by taking equal copies of a real minimizing side, reflected about the common spinor. Thus $c_T$ is exactly the least energy on a side. By domination in Lemma~\ref{lem:profile} it suffices to minimize over real pairs in that lemma, since $E=p^2(1-r^2)$ increases with $p$ and decreases with $r$ in this range.
+
+For the two outer arms let their slopes sum to $R\in[0,1/\sqrt2]$. At slope $r$ the least parallel factor is $1/g(r^2)$ with $g$ from the short-branch catalogue. Indeed the smaller value of $p$ solving the size-two quadratic is attainable by selecting the squared overlap $p-1$. The logarithm of $1/g(r^2)$ is convex because $3+\sqrt{1-8r^2}$ is positive concave and the logarithm is increasing concave. Hence equal slopes $R/2$ minimize their product. Using the binary profile now reduces the energy to
+\[
+ \left(\frac4{3+\sqrt{1-2R^2}}\right)^4
+ \left[H^2-(R+s)^2\right],
+ \qquad H=(3-R^2+s^2)/2,\quad 0\le s\le\sqrt3-R.
+\]
+For fixed $R>0$ the derivative of the bracket is $s^3+(1-R^2)s-2R$. This is strictly increasing, negative at zero and positive at $c=\sqrt3-R$ since there it equals $2\sqrt3(c^2-1)$. The minimizer satisfies $Hs=R+s$. For $R=0$ the minimum occurs at $s=0$. For $R>0$ the root is less than one because $2-R^2-2R>0$ on the interval.
+
+Set $h=R/s$ for $R>0$. Then $H=1+h$ and $s^2=(2h-1)/(1-h^2)$. In detail, $s<1$ and the stationary equation gives $h=(1-R^2+s^2)/2<1$, hence $h>1/2$. Both $s$ and $R=hs$ increase with $h$. The upper endpoint $h_*$ corresponds to $1+h_*^2-4h_*^3=0$, since $D^2=(1+h^2-4h^3)/(1-h^2)$. Substitution gives $0.725<h_*<0.726$.
+
+Differentiate the logarithm of the minimized energy with respect to $R$ in the interior. The $s$ derivative vanishes, so the derivative is
+\[
+ \frac{8R}{D(3+D)}-\frac{2s}{1-s^2}.
+\]
+It has the sign of $4h(1-s^2)-D^2-3D$. The first two terms have sum $(8h-9h^2-1)/(1-h^2)>0$ on $[1/2,h_*]$. Squaring the comparison with $3D$ thus preserves its sign and gives precisely the polynomial in the statement after clearing the positive denominator. With $x=h-1/2$ that polynomial is
+$-9/2+(75/4)x+10x^2-18x^3-36x^5$.
+Its derivative is positive on $0\le x\le1/4$. It is negative at $h=0.725$ and positive at $h_*$, proving the claimed unique minimum. Substitution of $H=1+h$ yields the formula. For numerical reproduction the root lies between $0.72503942540$ and $0.72503942541$ by direct rational substitution.
+\end{proof}

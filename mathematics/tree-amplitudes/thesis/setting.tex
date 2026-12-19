@@ -1,0 +1,148 @@
+\chapter{The problem and its sources}\label{ch:setting}
+\section{Three different thresholds}
+Suppose every edge of a tree is assigned a direction. A local symmetrization at each vertex gives a complex number $\A_T$. What can the branching pattern tell us about the range of this number? Three natural tests ask whether
+\[
+  \A_T\ne0,\qquad |\A_T|\ge1,\qquad \Re\A_T\ge1
+\]
+hold for every placement. Each test implies the one to its left. Passing the first test alone implies a positive uniform lower bound by compactness of the product of direction spheres. It gives no specified numerical value for that bound.
+
+Our questions concern the minimum order of a failure, a decision rule for individual trees, and how the first violation on a path depends on the directions allowed. All trees are finite and simple. Their order counts vertices. A path with $n$ changes of direction has $n+1$ edges and $n+2$ vertices, counting a straight junction as a possible turn. A subcubic tree has maximum degree at most three. A caterpillar becomes a path, a single vertex or the empty graph after deleting its leaves once.
+
+\section{Prior work and the contribution under examination}
+Atiyah and Sutcliffe \cite{as} studied a normalized determinant built from directions of all pairwise displacements. Malkoun \cite{malkoun} replaced the complete graph by a finite graph and formulated the three tests above as Conjectures A, B and C, the last restricted to trees. His Theorem 4.1 relates the tree amplitude to a matrix sum. Propositions 4.2 and 4.3 treat nested partitions and stars, and Theorem 4.4 treats paths through five vertices. The classical one-partition inequality is due to Marcus \cite{marcus}.
+
+The distinction between two kinds of data is essential. A general positive semidefinite matrix can have arbitrarily large rank. A spatial tree yields a Gram matrix of rank at most two. The TruRE Turing dossier \cite{trure} gives a high-rank counterexample to the matrix inequality. Our earlier repository example \cite{project} has connected allowed swaps and 39 indices. Neither example by itself proves cancellation for a spatial tree.
+
+The anonymous November manuscript released on 1 December \cite{zeros} supplies the decisive spatial example. Its Theorem 3.1 constructs a ten-vertex zero, Theorem 5.2 proves a modulus bound for paths, and Section 6 supplies rotating paths and a scalar recurrence for their amplitudes. Its final section asks for the first order admitting a zero, for a result on subcubic caterpillars, for a restriction on directions protecting paths, and for the real path and rank-one matrix cases. Those questions determine the scope here. The present draft uses its idea of carrying a vector through a cut. We derive the local formulas to specify conventions and to separate the known parts from the new arguments.
+
+Panorias \cite{panorias} reports a computer-assisted proof that the first unrestricted path violating the real-part bound has thirteen vertices. Section 2 also gives a two-coordinate transfer used in a different normalization below. The threshold proof uses a rational sum-of-squares certificate. We do not rely on that certificate or assert priority for the unrestricted threshold. The cone question adds a geometric constraint and asks for a length as a function of its aperture. Our estimates apply as the aperture shrinks and do not compute the unrestricted threshold.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.28\linewidth}p{.31\linewidth}p{.33\linewidth}@{}}
+\toprule
+Question & Earlier result & Claim examined here\\
+\midrule
+Smallest tree zero & Ten vertices suffice \cite{zeros} & Modulus at least one through nine\\
+Embedded zero & Eleven suffice \cite{zeros} & Rigidity at ten forces overlaps\\
+Individual subcubic tree & Some branching trees vanish \cite{zeros} & Sharp recursion and planar minima\\
+Subcubic caterpillars & Posed in \cite{zeros} & First zero and modulus failure at twelve vertices\\
+Path partitions & Two-dimensional estimate \cite{zeros} & All ranks, including the real inequality\\
+Narrow paths & A cone question in \cite{zeros} & Two sharp asymptotic thresholds\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{From directions to a permutation sum}
+Use $\ip{a}{b}=a^*b$ and
+\[
+ J(a_1,a_2)=(-\overline{a_2},\overline{a_1}),\qquad
+ \sigma_1=\begin{pmatrix}0&1\\1&0\end{pmatrix},\
+ \sigma_2=\begin{pmatrix}0&-\ii\\\ii&0\end{pmatrix},\
+ \sigma_3=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+A unit spinor $u\in\C^2$ determines the real unit vector $v$ by
+$uu^*=(I+v\cdot\sigma)/2$. Conversely a direction specifies $u$ up to phase.
+The opposite direction is represented by $Ju$. Real spinors give directions in one plane. If two directions make angle $\gamma$, the squared overlap of their spinors is $(1+\cos\gamma)/2$, by multiplying the two projectors and taking the trace.
+
+Color the tree black and white. For each edge $e$ choose $u_e$ representing the direction from black to white. Let $P$ permute edges at their black endpoints and $Q$ at their white endpoints. With $H_{ef}=\ip{u_e}{u_f}$ put
+\begin{equation}\label{eq:cross}
+ F_T(H)=\sum_{\pi\in P,\ \tau\in Q}\prod_e H_{\pi(e),\tau(e)} .
+\end{equation}
+At an edge the alternating form on $u$ and $Jv$ gives $\ip{v}{u}$, and the normalization on $u,Ju$ gives one. With the black slots first, Malkoun's contraction in \cite[Eq.~(13)]{malkoun} equals $\overline{F_T(H)}$, since the local pairing is $u_{\tau(e)}^*u_{\pi(e)}$. Interchanging the partition labels in the matrix formula conjugates the sum. All three tests are invariant under conjugation. We use either choice, recording phases only up to the sign of their argument. Every phase of a single edge cancels in \eqref{eq:cross}. If the edge spinors were supplied without normalization, divide the sum by $\prod_e \norm{u_e}^2$.
+
+There is no cycle constraint. Root the tree, and place each successive child on the appropriate ray from its parent. At each step finitely many positive lengths could hit a previously placed vertex. Avoiding those lengths realizes all assigned directions with pairwise distinct vertices. Edge crossings and overlaps are permitted. An embedded straight-line drawing is a separate condition. This argument also explains why the rank-two Gram model captures all tree placements and why arbitrary Gram rank requires a separate statement.
+
+\section{How the matrix problem led to these questions}\label{sec:literature}
+
+\subsection{Two symmetrizations}
+Malkoun's 2023 question \cite{mo2023} asks for a positive constant for a given pair of permutation groups. The 2024 version \cite{mo2024} specifies products of symmetric groups on the blocks of partitions and asks for the constant $|P\cap Q|$. These are distinct strengths of a proposed lower bound. If $P$ is trivial and $Q$ is the whole symmetric group, \eqref{eq:cross} is the permanent. The lower bound in that case is Marcus's inequality \cite{marcus}. Lieb's block inequality \cite{lieb,zhang} compares the permanent of a positive semidefinite matrix to the product of those of complementary principal blocks. Iteration gives the diagonal product bound.
+
+Here is the obstruction to applying one of these inequalities directly. For a Gram representation $H_{ij}=u_i^*u_j$, let $v=\bigotimes_i u_i$. Write $S_P$ for the sum of tensor permutations in $P$. Then
+\[
+  F_T(H)=\ip{S_P v}{S_Q v},\qquad S_P^*=S_P,\qquad S_P^2=|P|S_P .
+\]
+This is the tensor formulation in \cite{mo2024}. The permutation convention is immaterial because a group is closed under inversion. With $P=Q$ the pairing is a squared norm. With $P\subset Q$, every element of $Q$ occurs $|P|$ times in $S_PS_Q$, so the pairing is $|P|$ times a product of block permanents. This is the nested case of \cite[Proposition~4.2]{malkoun}. For two crossing partitions the two projections obtained by dividing the sums by their orders may fail to commute, and a cross inner product can have a nontrivial phase. For example, on three slots the two products of the swaps $(12)$ and $(23)$ are different cycles. A statement about the top eigenvalue of a single matrix of permutation products would require additional justification. The survey \cite{zhang} discusses the distinct permanent-on-top and dominance questions. We use neither as a hypothesis.
+
+\subsection{The cost of accumulating a phase on disjoint triples}
+The earlier repository example \cite{project} explains the relevance of a connected path even for a matrix assembled from independent blocks. Here is a normalized calculation of the mechanism and a sharp restriction on this family. Let a triple have diagonal entries one and swaps $(12)$ and $(23)$ in the two colors. Set $x=|H_{12}|^2$, $y=|H_{23}|^2$. Expanding the four terms gives
+\[
+ S=1+x+y+H_{21}H_{13}H_{32}.
+\]
+Project the first and third unit vectors onto the orthogonal complement of the second. Cauchy--Schwarz gives
+\[
+ |S-(1+x)(1+y)|\le \sqrt{xy(1-x)(1-y)} .
+\]
+The ratio of this radius to its positive center is at most $1/8$, since
+$8x(1-x)\le(1+x)^2$ is equivalent to $(1-3x)^2\ge0$. The tangent rays to this disk give $|\arg S|\le\arcsin(1/8)<\pi/24$. For the last strict inequality use $\sin^2(\pi/24)=(4-\sqrt6-\sqrt2)/8>1/64$. Up to twelve such factors therefore have a product with strictly positive real part, even if some are conjugated.
+
+For thirteen factors take the three columns
+\[
+  (1,\sqrt2)^T/\sqrt3,\qquad (1,0)^T,\qquad (1,\ii\sqrt2)^T/\sqrt3 .
+\]
+They give $S=(16+2\ii)/9$. Place the blocks in mutually orthogonal two-dimensional subspaces. Let $P$ and $Q$ act on the alternating consecutive pairs of a 39-index path, starting with $(12)$ in $P$. Conjugate the columns in every second triple, compensating for the interchange of its color roles. A chosen swap across a block boundary sends one row to a different block from the image under the other color, which has no swap across that boundary. The corresponding entry is zero. Every surviving choice is therefore a product of internal choices. Direct integer powering gives
+\[
+ \Re F_T(H)=\frac{\Re(16+2\ii)^{13}}{9^{13}}
+          =-\frac{228147982434304}{2541865828329}.
+\]
+Thus thirteen is sharp for a \emph{negative sign} within this independent-triple family. The assertion says nothing about the first loss below one, or about all path data. The internal disk bound and its interpretation here are written arguments. The repository's Lean calculation concerns its explicit 39-index example.
+
+This normalized model has rank 26. Spatial directions impose rank at most two on the \emph{whole} Gram matrix. A replacement for independent factors is then needed. The branch messages introduced next keep track of the interaction across each cut.
+
+\subsection{Analytic tools and their scope}
+The earlier tree paper \cite[Sections~2--3]{zeros} uses an open half-edge to reduce a tree, including a simplification for repeated leaves. Our use of that reduction takes the angle and magnitude of an arbitrary resulting vector as the state. Chapter~\ref{ch:sub} optimizes the angle by inserting a test slot. Chapter~\ref{ch:planar} uses supporting lines to retain magnitude information. The spherical calculation used for these operations is a specialization of the symmetric projection identity \cite{harrow}. The polynomial pairing in the higher-degree argument uses the classical apolar norm \cite{apolar}. These tools predate the tree questions.
+
+On paths the earlier preprint supplies both the local energy factor and a rotating family. The geometric comparison in Chapter~\ref{ch:cone} involves the free transverse endpoint of a curve in $\mathrm{SU}(1,1)$. Grong and Vasil'ev \cite[Section 4]{grong} study the associated horizontal geodesics with endpoint constraints. A related circle extremum occurs in work on bicycle dynamics \cite[Theorem 3.4]{bicycle}, for a critical radius of a smooth strictly convex closed track. In the present argument the transverse walk may intersect itself and its endpoint can move. We therefore prove the signed-area and half-trace comparisons directly, and then quantify the cost of replacing a continuous motion by discrete admissible turns.
+
+\section{The vector carried by a branch}\label{sec:message}
+Cut one edge with unit spinor $u$ and keep its half-edge on a chosen side. The resulting branch has a size equal to the number of retained vertices. Sum the local permutations on that side, leaving its boundary slot open. In dimension two store the open spinor at a black vertex as a column $m$, and at a white vertex store $m$ when its open spinor is $Jm$. The antilinearity of $J^{-1}$ conjugates the scalar factors at the white vertices. A leaf outputs $u$.
+
+More explicitly, a vertex with child edge spinors $u_1,\ldots,u_k$ and child outputs $m_1,\ldots,m_k$ has outgoing spinor $u_0=u$. Its message is
+\begin{equation}\label{eq:message}
+ m=\sum_{\pi\in S_{k+1}} u_{\pi(0)}\prod_{j=1}^k
+       \ip{m_j}{u_{\pi(j)}} .
+\end{equation}
+This follows by fixing the vertex permutation first. The sums on the child sides factor, and each pairs its open slot with the assigned spinor. At a root with $d$ children, remove slot zero and take the permanent
+$\per[\ip{m_i}{u_j}]_{i,j=1}^d$. At a cut between two branches the absolute amplitude is the absolute inner product of their messages. These assertions also follow by induction on the number of vertices, starting with the empty product. The formulas use only inner products and hold in every finite dimension.
+
+Write
+\[
+ m=\alpha u+w,\quad w\perp u,\qquad
+ p=|\alpha|,\quad q=\norm w,\quad E=p^2-q^2,\quad r=q/p\quad (p>0).
+\]
+Here $r$ is the tangent of the projective angle between the boundary ray and the output ray. At a root with $p_i>0$ define $v_i=m_i/\alpha_i$, so $v_i^*u_i=1$. The modulus is $\prod_i p_i$ times the modulus of
+\begin{equation}\label{eq:D}
+ D_d=\per[v_i^*u_j]_{i,j=1}^d .
+\end{equation}
+Factoring out the scalars before taking the real part is valid for a bound on the modulus. The same step would not preserve a real-part inequality on the full tree.
+
+\section{A formula in three real coordinates}\label{sec:bloch}
+In dimension two each $u_i v_i^*$ is trace one and idempotent. Write
+\[
+ u_i v_i^*=\tfrac12(I+z_i\cdot\sigma),\qquad z_i=x_i+\ii y_i\in\C^3.
+\]
+Use the bilinear extension of the Euclidean dot product. The determinant and the squared Frobenius norm give
+\begin{equation}\label{eq:xy}
+ z_i\cdot z_i=1,\quad x_i\perp y_i,\quad
+ |x_i|^2=1+r_i^2,\quad |y_i|=r_i .
+\end{equation}
+Indeed, $\tr[(uv^*)^*(uv^*)]=1+r^2=(1+|x|^2+|y|^2)/2$. Conversely these equations give a trace-one rank-one matrix. Choose a unit column spanning its range to recover $u$ and then $v$. When every $x_i$ lies in the first and third coordinate plane and every $y_i$ is parallel to the second axis the matrices are real. Real orthogonal changes of the spinor frame can place any attainable real pair of rays at the prescribed signed angle. The sign can be reversed by a reflection.
+
+\begin{lemma}[Spherical moments]\label{lem:mom}
+For $t$ uniform on the unit sphere in $\R^3$,
+\begin{equation}\label{eq:moments}
+ D_d=\frac{(d+1)!}{2^d}\E\prod_{j=1}^d(1+z_j\cdot t).
+\end{equation}
+In particular, writing $S=\sum_j z_j$ gives
+\[
+ D_2=(3+z_1\cdot z_2)/2,\qquad D_3=(3+S\cdot S)/2 .
+\]
+\end{lemma}
+\begin{proof}
+A uniform complex unit spinor $h$ has uniform direction $t$.
+The average of $(hh^*)^{\otimes d}$ equals the orthogonal projection onto symmetric tensors divided by $d+1$ \cite{harrow}. For a direct check, integrate in the basis with $j$ copies of the second coordinate. The relative phase kills off-diagonal terms and each diagonal entry is
+$\binom dj\int_0^1 a^j(1-a)^{d-j}\dd a=1/(d+1)$.
+Apply this identity between the two product tensors of $v_i$ and $u_i$. The projection averages the $d!$ permutations. Finally
+$h^*u_jv_j^*h=(1+z_j\cdot t)/2$.
+The second moment of $t$ is $I/3$ and odd moments vanish. For $d=3$ use $S\cdot S=3+2\sum_{i<j}z_i\cdot z_j$.
+\end{proof}

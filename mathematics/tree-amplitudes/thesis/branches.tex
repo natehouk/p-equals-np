@@ -1,0 +1,126 @@
+\chapter{A sharp test for subcubic trees}\label{ch:sub}
+\section{The recursion}
+A branch in a subcubic tree has at most two children at its top vertex. Call it \emph{critical} if some placement has $p=0$. Otherwise $r$ is continuous on a compact space of spinor assignments and has a largest value. Write $R$ for that value. A critical branch enables a zero in every tree containing it as one side of a cut. Assign all edge spinors on the other side parallel to the boundary spinor. Its message is a positive multiple of that spinor, and the pairing vanishes.
+
+\begin{theorem}[Exact branch test]\label{th:branch}
+A leaf has $R=0$. A critical child makes the branch critical. For the other cases use the following rules.
+\begin{enumerate}
+\item With one child of value $r$, the branch is critical if $r\ge\sqrt8$. Otherwise its value is
+\[
+ U(r)=\frac{1}{\sqrt{8+8r^2}-3r}.
+\]
+\item With two children of values $r,t$, the branch is critical if $r+t\ge\sqrt3$. Otherwise its value is
+\[
+ V(r,t)=\frac1{\sqrt3-r-t}.
+\]
+\end{enumerate}
+All values in $[0,R]$ are attained with real spinors. Criticality can also be witnessed with real spinors. For a tree of at least two vertices, cut at a leaf. The tree admits a zero exactly when the opposite branch is critical.
+\end{theorem}
+
+\begin{proof}
+A critical child can be paired against a parallel message from the rest, including the final leaf that tests the parent slot. This yields $p=0$ at the parent. Conversely a zero at a leaf cut is precisely $p=0$.
+
+For the other steps use induction. The real spinor assignment space, a product of circles, is connected. If $p$ stays nonzero and the maximum is attained in real assignments, every intermediate value between it and the all-parallel value zero follows by continuity. Orthogonal transformations permit arbitrary real orientations, and different child sides are independent.
+
+To test a message $m$ on edge $u$, choose a vector $v=u+w'$ with $w'\perp u$, $\norm{w'}=s$. Minimizing $|v^*m|$ over the phase of $w'$ gives $|p-sq|$. In particular, if $q>0$ the cancelling test has $s=p/q$. Taking $s=0$ tests criticality. The full contraction with this artificial last slot equals $v^*m$ by \eqref{eq:message}. Thus it is enough to find the smallest nonnegative $s$ for which the local permanent can vanish.
+
+For a single child the real part of $2D_2$ is at least
+\[
+ 3-\sqrt{1+r^2}\sqrt{1+s^2}-rs .
+\]
+This follows from \eqref{eq:xy} and stays valid when the actual child slope is less than $r$. Equality is possible with opposite real parts $x_1,x_2$ and parallel imaginary parts $y_1,y_2$ perpendicular to both. The imaginary part of $D_2$ then vanishes. For $r<\sqrt8$ the first zero of the bound is at $s=\sqrt{8+8r^2}-3r$, by squaring or using $\cosh(\arsinh r+\arsinh s)=3$. For $r\ge\sqrt8$ take the child value $\sqrt8$ and $s=0$.
+
+For two children,
+\begin{equation}\label{eq:tri}
+ 2\Re D_3=3+\Big|\sum x_i\Big|^2-\Big|\sum y_i\Big|^2
+       \ \ge\ 3-(r+t+s)^2 .
+\end{equation}
+At $r+t+s=\sqrt3$ choose three parallel imaginary parts of lengths $r,t,s$ and choose real parts in their common perpendicular plane summing to zero. This last choice is possible because each of their lengths belongs to $[1,2]$, so the three lengths satisfy the triangle inequalities, including degeneracy. This makes $D_3=0$. If $r+t\ge\sqrt3$, first decrease the child values to sum exactly to $\sqrt3$. Otherwise the first cancelling slope is $\sqrt3-r-t$.
+
+Both constructions lie in the real spinor model described in Section~\ref{sec:bloch}. Whenever the threshold $s$ is positive, $p$ is nonzero for every assignment, so the achieving cancellation really does give $q/p=1/s$. This proves both optimality and the induction assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:root}
+At a degree-three root with noncritical children a zero exists if and only if $R_1+R_2+R_3\ge\sqrt3$. At a degree-two root the corresponding test is
+$\sqrt{1+R_1^2}\sqrt{1+R_2^2}+R_1R_2\ge3$.
+\end{corollary}
+\begin{proof}
+These are the two local calculations in the preceding proof, with all slots supplied by actual branches. If an inequality is strict, continuously reduce the slopes to the equality surface.
+\end{proof}
+
+The test uses one bottom-up pass and a bounded number of arithmetic operations, comparisons and square roots per vertex. This is a linear count in an exact real-arithmetic model. It is not a bound on the bit cost of comparing nested radicals. In particular, a floating-point threshold test can misclassify equality.
+
+\section{The role of branching}
+\begin{proposition}\label{prop:monotone}
+Among subcubic trees, admitting a zero is preserved under subdividing edges and adjoining branches whenever the resulting tree stays subcubic.
+\end{proposition}
+\begin{proof}
+Both updates are increasing in each argument up to criticality. The derivative of the denominator of $U$ is negative. Moreover $U(r)\ge r$ because
+$(1+3r^2)^2-r^2(8+8r^2)=(1-r^2)^2$.
+Replacing a unary vertex by a binary one with an added leaf can only increase the value, since for $r<\sqrt3$
+\[
+ 8+8r^2-(\sqrt3+2r)^2=(2r-\sqrt3)^2+2>0.
+\]
+At higher arguments the binary update is already critical. Replacing a leaf by a larger branch increases the initial zero value or creates criticality. Apply these comparisons toward an unchanged root leaf. For an extension at the root leaf choose a different leaf of the old tree before applying the comparison.
+\end{proof}
+
+\begin{theorem}\label{th:skeleton}
+Suppose every vertex of a tree has degree one or three. It admits a zero precisely when the tree induced by the degree-three vertices contains a three-leaf star or a path on five vertices. In particular, every subcubic tree with at least five vertices of degree three admits a planar zero, even when edges have been subdivided.
+\end{theorem}
+\begin{proof}
+The induced tree is connected when nonempty. If it branches, a central vertex has three nonleaf neighbors. Retain two further edges at each of these neighbors. The resulting ten-vertex tree has three child slopes $1/\sqrt3$ at the center, so Corollary~\ref{cor:root} applies. If instead there are five consecutive trivalent vertices, keep a leaf on each middle vertex and two on each end. At the middle vertex the slopes are $\sqrt3/2,\sqrt3/2,0$, again sufficient. Extra edges preserve the zero.
+
+The only remaining nonempty induced trees are paths with at most four vertices. For one vertex the tree is a star. For two to four, test at a middle vertex. The largest possible sum is $1/\sqrt3+\sqrt3/2<\sqrt3$. The single-edge case has amplitude one. Finally, suppressing degree-two vertices in a general subcubic tree preserves its trivalent vertices. Apply Proposition~\ref{prop:monotone} after restoring the subdivisions.
+\end{proof}
+
+There is also a spectral interpretation in the absence of degree-two vertices. For the induced tree $K$ on the trivalent vertices, eliminate its end vertices in $\sqrt3 I-A_K$, where $A_K$ is its adjacency matrix. The resulting pivot at an internal vertex is $\sqrt3$ minus the sum of the reciprocal child pivots. These reciprocals are exactly the binary branch values. Positive pivots at every stage mean positive definiteness by successive completion of squares. A first nonpositive pivot gives a critical branch or the root threshold. Consequently the zero condition for nonempty $K$ is $\lambda_{\max}(A_K)\ge\sqrt3$. The combinatorial proof above requires no classification of graph spectra.
+
+\section{Caterpillars and a concrete zero}
+\begin{theorem}\label{th:cat}
+The least order of a subcubic caterpillar admitting a zero is twelve.
+\end{theorem}
+\begin{proof}
+Every tree of order $N$ has a centroid, a vertex whose removal leaves no component larger than $N/2$. Move toward a component larger than half whenever one exists. After moving, the component just left has fewer than half the vertices, so it cannot be entered again. Finiteness proves the assertion.
+
+If $N\le11$, each side at a centroid has size at most five. In a caterpillar rooted at a nonleaf centroid, each such branch has at most one nonleaf child at every step. Write $M_j$ for the largest resulting slope at size $j$. For $j=1,2$ the values are $0,1/\sqrt8$. Thereafter take the larger of $U(M_{j-1})$ and $V(M_{j-2},0)$. Substitution gives
+\[
+ M_3=1/\sqrt3,\qquad M_4=1/(\sqrt3-1/\sqrt8)<0.726,\qquad
+ M_5=\sqrt3/2 .
+\]
+At a degree-two centroid both slopes are below one, so the test fails. A degree-three centroid has at least one leaf child by the caterpillar property. The other sizes sum to at most nine, giving a slope sum at most $M_5+M_4<\sqrt3$. The exceptional one- and two-vertex trees have amplitude one. At order twelve the five consecutive trivalent vertices in Theorem~\ref{th:skeleton} form a caterpillar with a zero.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.84cm,y=1.15cm,thick,every node/.style={font=\small}]
+\draw[ink] (-2,0)--(2,0);
+\foreach \x/\y in {-2/-1,-2/1,-1/-1,0/1,1/-1,2/1,2/-1}{
+\draw[teal] (\x,0)--(\x,\y);
+\fill[teal] (\x,\y) circle(2.5pt);}
+\foreach \x in {-2,-1,0,1,2}{\fill[ink] (\x,0) circle(3pt);}
+\fill[rust] (0,0) circle(3.6pt);
+\foreach \x/\s in {-1/-,1/+}{
+\node[above] at (.5*\x,0) {$c_{\s}$};
+\node[above] at (1.5*\x,0) {$a_{\s}$};
+\node[right] at (\x,-.55) {$b_{\s}$};
+\node[right] at (2*\x,.55) {$c_{\s}$};
+\node[right] at (2*\x,-.55) {$c_{\s}$};}
+\node[right] at (0,.62) {$e_1$};
+\end{tikzpicture}
+\caption{Combinatorial diagram of the twelve-vertex witness. Edge labels specify spinors in the black-to-white convention. Geometric directions are obtained from their projectors.}
+\label{fig:cat}
+\end{figure}
+
+Here are full data for a direct check. On side $\epsilon\in\{-1,1\}$ set
+\[
+ h_\epsilon=\epsilon\sqrt6-\sqrt3,\qquad
+ c=(1,h_\epsilon)^T,\quad b=Jc,\quad a=c+\sqrt3 b .
+\]
+Use the spinors of Figure~\ref{fig:cat}, normalizing each. In the following calculation write $C=c/\norm c$, $B=JC$, $a_0=(C+\sqrt3 B)/2$.
+Two equal leaves with spinor $C$ give $2(I+2CC^*)a_0=3C+\sqrt3 B$ at the first interior vertex. Substitution at the next vertex with inputs $a_0,B$ and outputs $3C+\sqrt3 B,B$ gives $6C+3\sqrt3 B$ on edge $C$. Thus the normalized rank-one matrix for this side is
+\[
+ C(C+\sqrt3 B/2)^*=\frac14
+ \begin{pmatrix}1&\epsilon\sqrt6+\sqrt3\\
+ \epsilon\sqrt6-\sqrt3&3\end{pmatrix}.
+\]
+Its $x$ vector is $(\epsilon\sqrt6/2,0,-1/2)$ and $y=(0,\sqrt3/2,0)$. The leaf at the root has $x=(0,0,1)$ and $y=0$. The three real parts sum to zero and the imaginary parts sum to a vector of length $\sqrt3$, giving exact cancellation. Appendix~\ref{app:audit} gives the independent permutation calculation.

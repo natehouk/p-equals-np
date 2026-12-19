@@ -1,0 +1,230 @@
+\chapter{Rigidity at ten vertices in every degree}\label{app:rigidity}
+
+\begin{theorem}\label{th:rigidall}
+Among \emph{all} trees on ten vertices, the only shape admitting a zero has a central vertex with three forks. Its zero placements necessarily have overlapping edges. The smallest order admitting a straight-line embedded zero is eleven.
+\end{theorem}
+
+Only the exclusion of other shapes at order ten is new to this appendix. The upper examples are due to \cite[Theorem~3.1 and Proposition~3.4]{zeros}. The argument below uses exact finite arithmetic for the last three cases. Its purpose is to exclude zero. It gives no lower bound of one at order ten.
+
+\section{Reduction to a local question}
+Fix a centroid. Its branch sizes sum to nine and no size exceeds five. Write $u=1/\sqrt8$ and $t=1/\sqrt3$. For sizes one through four the maximum slopes are bounded by $0,u,t,3/4$ respectively by Chapter~\ref{ch:small}. Recall the convention of Chapter~\ref{ch:mom}. A slot is active if its branch has at least two vertices. To prove $\Re D_d>0$ it suffices to prove it with every slope equal to a specified cap. For fixed boundary columns, the normalized permanent is separately real affine on the disks of the perpendicular deviations. Its minimum occurs on the product of their circles. Only the normalized expression is being tested.
+
+\begin{lemma}\label{lem:tenpair}
+For four slots with slope caps $(1,u,0,0)$ one has $\Re\Phi>0$.
+\end{lemma}
+\begin{proof}
+Use the two ordinary unit vectors $x_3,x_4$, put $V=x_3+x_4$, $W=|V|^2\in[0,4]$, and take a unit $n$ along $V$ when $W>0$. At zero choose $n\perp x_3$. Set $k=4+W/2$, $A=4+W$ and $K=kI+x_3x_4^T+x_4x_3^T$. The eigenvalue along $n$ is $A$, and the other eigenvalues are $k$ and $2+W$. Expanding \eqref{eq:phi} gives
+\[
+ \Re\Phi=10+5W/2+5V\cdot(x_1+x_2)+x_1^TKx_2-y_1^TKy_2.
+\]
+Write $m=n\cdot x_2$, $C=10+5W/2-.354A$. Then $|x_1|=\sqrt2$, $|x_2|^2=9/8$ and $|y_1||y_2|=u<.354$. Cauchy--Schwarz on the terms containing $x_1$ gives
+\[
+ \Re\Phi\ge C+5\sqrt W\,m
+   -\sqrt{2\big((Am+5\sqrt W)^2+k^2(9/8-m^2)\big)}.
+\]
+The term before the radical is positive by minimizing $C-5\sqrt{9W/8}$ as a quadratic in $\sqrt W$. Subtract the radicand from its square. The result is a quadratic in $\sqrt W\,m$ with leading coefficient $17-3W/2$ and half-linear coefficient $5(C-2A)$. Its determinant is
+\[
+ J(W)=(17-3W/2)\big(C^2-2(25W+9k^2/8)\big)-25(C-2A)^2.
+\]
+This cubic is positive. Its four Bernstein coefficients exceed $114$ on $[0,2]$ and $44$ on $[2,4]$. For a cubic $f$ on $[v,w]$ these coefficients are
+\[
+ f(v),\quad f(v)+(w-v)f'(v)/3,\quad f(w)-(w-v)f'(w)/3,\quad f(w).
+\]
+They multiply the nonnegative functions $\binom3j z^j(1-z)^{3-j}$ with $z=(W-v)/(w-v)$. This verifies the sign throughout both intervals.
+\end{proof}
+
+\begin{lemma}\label{lem:tenarm}
+Every five-vertex branch has $p>0$ and slope strictly below one.
+\end{lemma}
+\begin{proof}
+With one child use $U(3/4)<1$. With two use $\max\{V(t,0),V(u,u)\}<1$. These local bounds use only the child messages, regardless of degrees farther down the branch. With four leaves use Lemma~\ref{lem:slot}. Three children have sizes $2,1,1$. Attach an artificial slot of slope at most one as in Chapter~\ref{ch:sub}. If $p=0$, a test of slope zero cancels. If $q\ge p>0$, a test of slope $p/q$ cancels. Either conclusion contradicts Lemma~\ref{lem:tenpair}.
+\end{proof}
+
+At degree two both arms have slope below one, so \eqref{eq:commoncut} excludes a zero. This use requires only that the two energies be positive. The unary update preserves their lower bounds. At degree three the size triples are the five in Proposition~\ref{prop:rigid}. Replacing its size-four cap by $3/4$ still gives sums strictly below $\sqrt3$ except at $(3,3,3)$. The largest other bound is $1+2u$. In the exceptional triple the argument of that proposition forces three forks and coinciding leaf rays. A centroid of degree $4$ through $9$ with at most one active slot is also safe. Indeed the largest values of $r(d-1)/(2\sqrt d)$ at these degrees are bounded using $r\le1,1,3/4,t,u,0$, respectively. All are less than one, so Lemma~\ref{lem:slot} applies.
+
+For at least two active slots the following list exhausts the possibilities by the size budget. Omit the zero slopes in the table.
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Degree & Slope caps\\
+\midrule
+4 & $(1,u)$, $(3/4,t)$, $(3/4,u,u)$, $(t,t,u)$, $(t,u,u,u)$\\
+5 & $(3/4,u)$, $(t,t)$, $(t,u,u)$, $(u,u,u,u)$\\
+6 & $(t,u)$, $(u,u,u)$\\
+7 & $(u,u)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first pair has already been treated. The next two sections handle the remaining rows.
+
+\section{A centered matrix estimate in degrees four and five}
+For this section write $X=\sum x_i$, $Y=\sum y_i$, $a=|X|^2$, $h=|Y|^2$, $R=\sum r_i^2$, $L=d+R$. With the bilinear convention, put
+\[
+ Z=X+\ii Y,\quad M=\sum z_i z_i^T,\quad
+ K=\Re(M-ZZ^T),\quad N=\sum x_i y_i^T-XY^T.
+\]
+Thus $\Im(M-ZZ^T)=N+N^T$. Let $\|\cdot\|_F$ denote the Frobenius norm. Set $p=a-h$ and
+\[
+ B_d(p)=15-\tfrac{13}4 d+\tfrac5{24}d^2+
+ \left(\tfrac72-\tfrac5{12}d\right)p-p^2/24 .
+\]
+This local $p$ is unrelated to the parallel magnitude.
+
+\begin{lemma}\label{lem:cent}
+For any representation $N=\sum_j v_j w_j^T$ by real columns and any $D\ge\sum_j|v_j||w_j|$,
+\begin{equation}\label{eq:center}
+ \Re\Phi\ge B_d(p)+
+ \tfrac14\left\|K-\tfrac{d-p}3 I\right\|_F^2-\tfrac12D^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The algebra of Lemma~\ref{lem:real}, now applied bilinearly to $z_i\cdot z_i=1$, gives
+\[
+ \Phi=15-\tfrac{13}4d+\tfrac18(Z^TZ-d)^2+
+ \tfrac72 Z^TZ-\tfrac14(Z^TZ)^2+\tfrac14\tr(M-ZZ^T)^2.
+\]
+The notation in the last term means the trace of the matrix square. Take real parts and separate the trace of $K$, which is $d-p$. The remaining contribution besides the first two terms of \eqref{eq:center} is
+$\tfrac12(X\cdot Y)^2-\|S\|_F^2$, where $S=(N+N^T)/2$ and $\tr S=-X\cdot Y$.
+
+Let $P,Q$ be the sum of the positive eigenvalues of $S$ and the sum of the magnitudes of its negative eigenvalues. Then
+\[
+ \|S\|_F^2-\tfrac12(\tr S)^2\le P^2+Q^2-\tfrac12(P-Q)^2
+    =\tfrac12(P+Q)^2 .
+\]
+In an orthonormal eigenbasis of $S$, the sum of the absolute diagonal entries of $N$ equals $P+Q$. A rank-one term contributes at most $|v_j||w_j|$ to that sum by Cauchy--Schwarz. This proves the claim.
+\end{proof}
+
+Two useful choices follow by Cauchy--Schwarz, first with $y_i-Y$, then with $y_i-Y/d$ and a separate term in $XY^T$,
+\begin{align}
+ D_1&=\sqrt{L(R+(d-2)h)},\label{eq:d1}\\
+ D_2&=\sqrt{L(R-h/d)}+(1-1/d)\sqrt{ah}.\label{eq:d2}
+\end{align}
+For $a>0$, testing $K$ on $X/\sqrt a$ gives a value at most $L-p$. Indeed $\sum x_i x_i^T$ has trace $L$, $-\sum y_i y_i^T$ is negative semidefinite and $YY^T$ has norm $h$. For a traceless symmetric three-by-three matrix, one diagonal entry of size at least $s$ forces squared norm at least $3s^2/2$ by the trace constraint. Thus the positive term in \eqref{eq:center} is at least
+\[
+ \tfrac38(2p/3-L+d/3)_+^2,\qquad v_+=\max(v,0).
+\]
+
+\subsection{Checks with rational coefficients}
+The table uses rational upper bounds $R_0,H$ on $R,h$. Ordinarily $h\le(\sum r_i)^2$. The row marked with a star first treats only $h\le2.6$. The parameter $A$ separates small and large $a$. The last two columns give strict lower bounds for the tests just below.
+\begin{center}\small
+\begin{tabular}{@{}clrrrrr@{}}
+\toprule
+$d$ & Nonzero caps & $R_0$ & $H$ & $A$ & Large $a$ & Small $a$\\
+\midrule
+4 & $3/4,t$ & .896&1.762&10&8.18&.364\\
+4 & $3/4,u,u$ & .813&2.124&10&6.18&.165\\
+4 & $t,t,u$ & .792&2.275&10&5.28&.055\\
+4 & $t,u,u,u$ $^*$ & .709&2.600&10&3.61&.030\\
+5 & $3/4,u$ & .688&1.218&12&5.80&.077\\
+5 & $t,t$ & .667&1.334&12&4.72&.032\\
+5 & $t,u,u$ & .584&1.650&12&2.04&.045\\
+5 & $u,u,u,u$ & .500&2.000&14&3.59&.069\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Put $L_0=d+R_0$, $z=7/2-5d/12$, $c=(1-1/d)^2/2$. For $a\ge A$ use \eqref{eq:d1}. The test in the large column is
+\[
+ B_d(p_0)+\tfrac38(2p_0/3-L_0+d/3)^2
+    -\tfrac12 L_0(R_0+(d-2)H),\qquad p_0=A-H.
+\]
+Indeed $p\ge p_0$, the positive part is active there, and the sum of the first two terms is increasing from $p_0$ onwards. Its derivative is $z+p/4-L_0/2+d/6$, positive at each $p_0$. This verifies the large column by substitution.
+
+For $0\le a\le A$ use \eqref{eq:d2}, drop the extra positive term in \eqref{eq:center}, and replace $-a^2/24$ by $-Aa/24$. Put
+\[
+ q(h)=z-A/24+h(1/12-c)>0,\qquad 0\le h\le H.
+\]
+The remaining bound is a quadratic in $\sqrt a$ with leading coefficient $q(h)$. Completing its square gives a lower bound of $J_0(h)/q(h)$, with
+\[
+ J_0(h)=B_d(-h)q(h)-
+ \tfrac12 L_0(R_0-h/d)(z-A/24+h/12).
+\]
+The small column bounds the least of the four Bernstein coefficients of $J_0$ on $[0,H]$. All entries follow by the endpoint formula in Lemma~\ref{lem:tenpair}. In particular the column concerns the numerator before division by $q$.
+
+\subsection{The four active slots near alignment}
+Only $d=4$, slopes $(t,u,u,u)$, and $h>2.6$ remain in this section. Put
+\[
+ \ell=t+3u,\qquad e=\ell^2-h,\qquad w=a+e.
+\]
+Then $0\le e<.084$, $p=w-\ell^2$ and
+\begin{equation}\label{eq:bclose}
+ B_4(p)>.114+2.056 w-w^2/24.
+\end{equation}
+For $a\ge10$ the large test above still gives a value above $3$ on replacing $H$ by $2.684$. Hence take $w<10.084$. Equation \eqref{eq:d2} gives $D_2\le.528+1.23\sqrt w$. For $.5\le w\le2$ and $2\le w\le10.084$ replace $w^2$ in \eqref{eq:bclose} by $2w$ and $10.084w$, respectively. After subtracting $(.528+1.23\sqrt w)^2/2$, the two quadratics in $\sqrt w$ are positive and increasing from the respective left endpoints.
+
+For $w\le.5$ use the weighted deviations $E_i=y_i-r_iY/\ell$. Thus
+$\sum |E_i|^2/r_i=e/\ell$ and
+\[
+ N=\sum x_i E_i^T+
+ \left(\frac{t-u}{\ell}x_1-\frac{\ell-u}{\ell}X\right)Y^T .
+\]
+Weighted Cauchy--Schwarz and $\sqrt h\le\ell$ give a valid upper bound on the sum of the rank-one costs in Lemma~\ref{lem:cent},
+\begin{align*}
+ D_3&=(t-u)\sqrt{1+t^2}+(\ell-u)\sqrt a+
+       \sqrt{e\,\sum r_i(1+r_i^2)/\ell}\\
+ &\le .259+\sqrt{2.85w}.
+\end{align*}
+Here $(\ell-u)^2+\sum r_i(1+r_i^2)/\ell<2.85$. Combining \eqref{eq:bclose} and \eqref{eq:center} now leaves
+\[
+ \Re\Phi>.114+2.035w-\tfrac12(.259+\sqrt{2.85w})^2
+   \ \ge\ .114-\frac{.259^2(2.035)}{4.07-2.85}>.002 .
+\]
+The last comparison follows by completing the square in $\sqrt w$. This proves strict positivity in degrees four and five.
+
+\section{An exact finite test in degrees six and seven}\label{sec:finitecertificate}
+The remaining cases have two or three active slots. We give an enclosure by rational matrices. Only positivity is needed. The ordinary leaf directions will be covered all at once by positivity of a Hermitian form.
+
+\paragraph{The form.}
+For each of the $k$ active slots let
+\[
+ A_j=I+z_j\cdot\sigma=2u_jv_j^*,\qquad
+ C(X,Y)=\prod_{j=1}^k
+   \big((A_j)_{00}+(A_j)_{10} X+(A_j)_{01}Y+(A_j)_{11}XY\big).
+\]
+Indices start at zero. Write $C_{pq}=[X^pY^q]C$, $m=d-k$, and define a matrix of order $m+1$ by
+\begin{equation}\label{eq:finiteH}
+ H_{ab}=\sum_{\substack{0\le p,q\le k\\a+p=b+q}}
+ C_{pq}\,(a+p)!\,(d-a-p)!,\qquad 0\le a,b\le m .
+\end{equation}
+If $Q_a$ is the coefficient with second-variable exponent $a$ in the product of the $m$ ordinary leaf forms, the polynomial pairing of Lemma~\ref{lem:slot} gives
+\[
+ 2^k D_d=\sum_{a,b} H_{ab}\,Q_a\overline{Q_b}.
+\]
+Indeed $X$ counts second components from the column factors and $Y$ from the conjugated row factors. Pairing equal monomials imposes exactly $a+p=b+q$. Since $Q$ is nonzero, positive definiteness of $H+H^*$ on arbitrary columns suffices, applied to the column $\overline Q$.
+
+\paragraph{The enclosure.}
+Replace $t$ and $u$ in the table of caps by $r=2b/(1-b^2)$ with $b=67/250$ and $b=43/250$ respectively. Both replacements enlarge the disks, as one checks by squaring. Now $\lambda=\sqrt{1+r^2}=(1+b^2)/(1-b^2)$ is rational. Rotate the first active slot to $x=(0,0,\lambda)$ and $y=(r,0,0)$, using the larger slope there if present. The spherical formula for $D_d$ is invariant under a common rotation of every direction. All rotations of a remaining frame have the form
+\begin{equation}\label{eq:euler}
+ x=\lambda(sU,sV,W),\qquad
+ y=r(UWg-Vh,VWg+Uh,-sg),
+\end{equation}
+where $(U,V),(W,s),(g,h)$ are cosine-sine pairs of the three Euler angles for rotations about the third, second and third axes. For each of the first two pairs use the polygon with vertices the four quarter-turn rotations of
+\[
+ (1,1/4),\quad (3/4,3/4),\quad (1/4,1).
+\]
+For the last pair use the four quarter-turn rotations of $(1,3/7)$ and $(3/7,1)$. Both polygons contain the closed unit disk. Up to symmetry the oblique supporting lines are $2x+y=9/4$ and $x+y=10/7$ respectively, of distance greater than one from the origin. The axial supports are tangent.
+
+With other pairs fixed, $H+H^*$ is real affine in each pair separately. Expand one convex combination at a time. The resulting matrices are convex combinations of the vertex matrices, whose positive definiteness suffices. Individual polygon vertices need not be physical frames. Testing the whole polygons is what excludes points between the samples. In \eqref{eq:euler}, negating $(U,V)$, $s$, and $(g,h)$ simultaneously leaves the frame unchanged. The full vertex list therefore reduces to $12\cdot6\cdot8=576$ choices per free slot using $s>0$. Two equal-cap free slots may also be exchanged.
+
+
+\paragraph{Integer calculation.}
+Use the following loop for each row. Clear the denominators of each $A_j$ by one positive integer. Multiplication and convolution in \eqref{eq:finiteH} then use Gaussian integers. For each vertex choice and every $j$ from $1$ to $m+1$ test the determinant of the leading $j$-by-$j$ submatrix of $H+H^*$. A positive real integer at every step proves positive definiteness by Sylvester's criterion. No decision uses an eigenvalue approximation.
+
+\begin{center}
+\begin{tabular}{@{}crlrr@{}}
+\toprule
+$d$ & $k$ & Original caps & Matrices & Leading minors\\
+\midrule
+6&2&$t,u$&576&2,880\\
+7&2&$u,u$&576&3,456\\
+6&3&$u,u,u$&166,176&664,704\\
+\midrule
+&&Total&167,328&671,040\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last count of matrices is $576\cdot577/2$. One exhaustive integer calculation found all $671{,}040$ leading minors positive. It used fraction-free elimination on each Hermitian matrix, checking every division for zero remainder. A separate check used the Leibniz formula at the $15$ reported minimizing witnesses. It verifies those determinants and their unscaled values, without repeating the search for minima. The finite computation is an explicit dependency of the theorem.
+
+\begin{proof}[Conclusion of Theorem~\ref{th:rigidall}]
+Positivity in the final three rows excludes all remaining centroids of degree at least four. The reduction above and Proposition~\ref{prop:rigid} leave only the three-fork shape, which has a zero and requires overlapping leaf rays for every zero. Theorem~\ref{th:small} excludes every smaller order. The embedded example at eleven vertices from \cite[Proposition~3.4]{zeros} supplies the matching upper bound.
+\end{proof}

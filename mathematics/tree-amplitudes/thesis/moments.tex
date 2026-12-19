@@ -1,0 +1,196 @@
+\chapter{Centroids of higher degree}\label{ch:mom}
+The constraint $\sum j_i\le8$ at the centroid keeps the number of perturbed slots small. Call a slot \emph{active} when its branch has at least two vertices. Write $k$ for their number. Then $k\le8-d$. A four-valent centroid can have four active slots, but a six-valent one can have only two. This observation limits the fourth-moment calculation to two degrees.
+
+\section{Two estimates for the fourth moment}
+For $d=4,5$ put $g_{ij}=z_i\cdot z_j$ and
+\begin{equation}\label{eq:phi}
+ \Phi(z)=15+5\sum_{i<j}g_{ij}
+ +\sum_{\{\{i,j\},\{k,l\}\}}g_{ij}g_{kl}.
+\end{equation}
+The last sum runs over unordered pairs of disjoint unordered pairs. For $t$ uniform on the sphere, $\E(t\cdot a)^4=|a|^4/5$ for real $a$, by integration on $[-1,1]$. Polarization gives the three pairings with coefficient $1/15$, extending by multilinearity to complex arguments. Thus Lemma~\ref{lem:mom} gives
+\[
+ D_4=\Phi/2,\qquad D_5=3\Phi/2.
+\]
+Use the letters
+\[
+\begin{gathered}
+ R=\sum r_i^2,\quad L=d+R,\quad X=\sum x_i,\quad a=|X|^2,\\
+ M=\sum x_ix_i^T,\quad T_0=\sum r_i^2 x_i,\quad Q=\sum r_i^4.
+\end{gathered}
+\]
+These $R,L,a$ are local to the present chapter.
+
+\begin{lemma}\label{lem:real}
+Write
+\[
+ B=15-\tfrac52 L-\tfrac34(d+2R+Q)+\tfrac5{24} L^2.
+\]
+For the polynomial on the real parts alone,
+\begin{align}
+ \Phi(x)&\ge B+(7/2-5L/12)a-a^2/24+T_0\cdot X,\label{eq:real1}\\
+ \Phi(x)&\ge B+(7/2-3L/4)a+a^2/8+T_0\cdot X.\label{eq:real2}
+\end{align}
+If at most three slots are active,
+\begin{equation}\label{eq:loss}
+ \Re\Phi(z)=\Phi(x)-\sum_{i<j} y_i^T K_{ij}y_j,
+ \quad K_{ij}=(5+s_{ij})I+VV^T-M_{ij},
+\end{equation}
+where $V,M_{ij},s_{ij}$ are the sum of vectors, sum of outer products and sum of pairwise dot products on the remaining slots, respectively.
+\end{lemma}
+\begin{proof}
+With $g_{ij}=x_i\cdot x_j$, put $s=\sum_{i<j}g_{ij}=(a-L)/2$ and $b_i=\sum_{j\ne i}g_{ij}$. The final sum in \eqref{eq:phi} is $(s^2-\sum b_i^2+\sum_{i<j}g_{ij}^2)/2$. Here
+$\sum b_i^2=X^TMX-2a-2T_0\cdot X+d+2R+Q$ and
+$2\sum_{i<j}g_{ij}^2=\tr M^2-d-2R-Q$.
+Use
+\[
+ \tfrac14\tr M^2-\tfrac12 X^TMX
+ =\tfrac14\tr(M-XX^T)^2-a^2/4\ge (L-a)^2/12-a^2/4
+\]
+for the first estimate. For the second use $\tr M^2\ge L^2/3$ and $X^TMX\le La$. Finally the real contribution involving imaginary terms must use exactly two of them when $k\le3$. Grouping by their indices yields \eqref{eq:loss}.
+\end{proof}
+
+\section{Four slots with at most two active}
+For $k\le2$ write $r,t$ for the active slopes, padding with zeros. The catalogue gives $R\le11/16$, $Q\le9R/16$, $|T_0|\le5R/4$. For $a\le9$, \eqref{eq:real1} bounds the coefficient of $a$ after including $-a^2/24$ below by $1.17$. Completing the square in $\sqrt a$ gives
+\[
+ \Phi(x)\ge \tfrac{16}3-\tfrac73R-\tfrac34Q+\tfrac5{24}R^2
+             -\frac{(5R/4)^2}{4(1.17)}
+ \ \ge\ \tfrac{16}3-2.85R.
+\]
+For $a\ge9$ use \eqref{eq:real2}. The contribution beyond $B$ is nonnegative since $7/2-3L/4\ge-0.016$, $a/8\ge9/8$ and $|T_0|/\sqrt a<0.29$. The same lower bound follows. The two unused vectors have unit length, so $\|K_{ij}\|_{\rm op}\le8$ by writing the last two terms of $K_{ij}$ as two cross products of unit columns with unit rows. Thus
+\begin{equation}\label{eq:two4}
+ \Re\Phi\ge16/3-2.85R-8rt\ge16/3-6.85R .
+\end{equation}
+We need $\Re\Phi>2/\prod p_i$. The right side of this target is at most $2-4R/3$ by \eqref{eq:short} and the arithmetic-geometric mean. This proves the claim for $R\le0.55$.
+
+If a size-four branch occurs, then $rt\le(3/4)(0.354)$ by the size budget. The first bound of \eqref{eq:two4} exceeds $2-4R/3$ even at $R=11/16$. In the remaining case $R>0.55$ requires two size-three branches. Two chains cannot reach it. If just one is a fork then $R<0.60$, so \eqref{eq:two4} exceeds $1.22$, while $2/\prod p_i\le(4/3)\sqrt{1-0.216}<1.19$ using the fork cost and the other squared slope greater than $0.216$. Two forks each have squared slope greater than $0.216$. The target is at most $2f(\sqrt{0.216})^2<0.64$, and \eqref{eq:two4} exceeds $0.76$ at $R=2/3$.
+
+\section{Four slots with three or four active}
+A different estimate keeps the dependence on the sum of the imaginary vectors. Use the orthogonal change of coordinates
+\[
+ \begin{pmatrix}Z_0\\Z_1\\Z_2\\Z_3\end{pmatrix}
+ =\frac12\begin{pmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix}
+ \begin{pmatrix}z_1\\z_2\\z_3\\z_4\end{pmatrix}.
+\]
+Write $Z_j=X_j+\ii Y_j$, $u=|X_0|^2$, $b=|Y_0|^2$, $m=\max_{j>0}|Y_j|^2$.
+In these cases $R\le0.585$ and $b\le1/2$ by the catalogue.
+For each complementary pair partition write $P_j$ for the half-sum of its two $g$ entries and $Q_j$ for the half-difference, taking the pair containing 1 first. The three partitions are ordered as in the last three rows above. As $z_i\cdot z_i=1$,
+\[
+ Q_j=Z_0\cdot Z_j,\quad 2P_j=Z_j\cdot Z_j+Z_0\cdot Z_0-2,\quad
+ \sum_{j=1}^3 P_j= Z_0\cdot Z_0-1.
+\]
+The last term in \eqref{eq:phi} is $\sum(P_j^2-Q_j^2)$. Cauchy--Schwarz gives $\sum(\Re P_j)^2\ge(u-b-1)^2/3$.
+Since $\sum_{j=0}^3 X_j\cdot Y_j=0$,
+\begin{align*}
+ \sum_{j=1}^3(\Im P_j)^2&=\sum_{j=0}^3 (X_j\cdot Y_j)^2
+ \le ub+(4+R)m,\\
+ \sum_{j=1}^3(\Re Q_j)^2&\le
+ \big(\sqrt{u(4+R)}+\sqrt{b(R-b)}\big)^2.
+\end{align*}
+Discarding the positive $u^2/3$ leaves a coefficient $10-2(1+b)/3-b\ge8.5$ on $u$ before the last square. Minimize $8.5u-(\sqrt{u(4+R)}+\sqrt{b(R-b)})^2$ over $\sqrt u$. Since $8.5/(8.5-4-R)<2.25$, we obtain
+\begin{equation}\label{eq:h4}
+ \Re\Phi\ge5-10b+(1+b)^2/3-(4+R)m-2.25 b(R-b).
+\end{equation}
+
+\subsection{Three active slots}
+Take $y_4=0$. Every $Y_j$, $j>0$, is up to sign $(y_i-y_l-y_h)/2$ for the other three indices. Hence
+\[
+ b+m\le H=\max_i\big(r_i^2+(r_l+r_h)^2\big)/2.
+\]
+The size budget allows just $(3,2,2,1)$ and $(2,2,2,1)$, up to order. The following bounds use $m\le H-b$ in \eqref{eq:h4}. For each row the resulting quadratic is decreasing on the stated interval, as is checked by differentiating.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Largest possible arm & $R$ at most & $H$ at most & $b$ at most & Lower bound\\
+\midrule
+Chain of size three & .517 & .442 & .375 & 1.45\\
+Fork & .585 & .497 & .414 & .986\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the chain row with $b\le0.2$ the same quadratic exceeds $2.24$. For $0.2\le b\le0.3$ it exceeds $1.77$ while the target is bounded by $2(1-2b/3)^{3/2}<1.62$ using \eqref{eq:short}, $R\ge4b/3$ and the arithmetic-geometric mean. For $b\ge0.3$ the target is less than $1.44$. These estimates include three size-two branches.
+
+For the fork row, if $b\le0.328$ the bound exceeds $1.34$ and the target is at most $4/3$. Otherwise the fork slope exceeds $2\sqrt{0.328}-0.708>0.437$ and the sum of the other two exceeds $2\sqrt{0.328}-0.578>0.567$. The target is at most $2 f(0.437)(1-0.567^2/2)<0.97$.
+
+\subsection{Four active slots}
+All four branches have size two, so $R\le1/2$ and $m\le R-b$. By \eqref{eq:h4}, $\Re\Phi\ge5-10b+(1+b)^2/3-6(R-b)$, minimized for $b=R$. By concavity of $g$ and the arithmetic-geometric mean the target is at most $2g(R/4)^4$. With $v=\sqrt{1-2R}$ the difference of these last bounds is
+\[
+ \tfrac34+\tfrac92v^2+v^4/12-(3+v)^4/128>0.
+\]
+Indeed on $[0,1]$ this is at least $(15-108v+510v^2)/128$, a strictly positive quadratic. This finishes degree four.
+
+\section{Five slots}
+We handle $k=2,3$ here. To obtain a lower bound for $\Re D_d$ one may enlarge individual slopes to their caps. For fixed $u_i$ the deviation $v_i-u_i$ lies in a complex line. The objective is real affine in each deviation separately. Its minimum on a product of closed disks is attained with every deviation on its boundary, by minimizing one coordinate at a time. This argument concerns only the normalized permanent. We retain the valid independent bounds $p_i\ge1$ on the actual branches.
+
+When $k=2$ use squared caps $(1/3,1/8)$, and when $k=3$ use $(1/8,1/8,1/8)$. The budget gives these caps even if some actual sizes are smaller. We prove $\Re\Phi>2/3$ in both cases. In \eqref{eq:loss} each $K_{ij}$ for an active pair is positive semidefinite. Indeed the remaining squared lengths sum to at most $25/8$, so $5+s_{ij}-\|M_{ij}\|_{\rm op}\ge5-3(25/8)/2>0$. Also $\|K_{ij}\|_{\rm op}\le5+3(9/8)+6(9/8)=15.125$ by the pair expansion. Substituting the caps gives
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$k$ & $L$ & $B$ exceeds & $7/2-5L/12$ exceeds & $|T_0|$ below\\
+\midrule
+2 & $131/24$ & 3 & 1.225 & .52\\
+3 & $43/8$ & 3.2 & 1.25 & .4\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $a\ge9$ with $k=2$, \eqref{eq:real2} gives $\Phi(x)\ge3+(-0.6+9/8-0.52/3)a>6.16$. The loss is at most $0.205(15.125)$. For $k=3$ the same estimate gives $\Phi(x)\ge3.2+(-0.532+9/8-0.4/3)a>7.33$, and the loss is at most $(3/8)15.125$. Both remainders exceed $2/3$. In the rest of the proof $a\le9$.
+
+\paragraph{Two active slots.}
+All three remaining unit vectors have $5+s_{12}\le8$. Put $n_i=y_i/r_i$. As $n_i\perp x_i$, $|n_i\cdot V|\le\sqrt a+|x_j|$ for the other active index $j$. For any positive semidefinite $K$, $2n_i^TK n_j\le n_i^TK n_i+n_j^TK n_j$. Thus the loss is at most
+\[
+ 0.205(8+a+2.25\sqrt a+4/3)
+\]
+using $1/\sqrt{24}<0.205$ and $\sqrt{4/3}+\sqrt{9/8}<2.25$. By \eqref{eq:real1} the real polynomial exceeds $3+0.85a-0.52\sqrt a$. The difference exceeds $0.7$ by completing the square.
+
+\paragraph{Three active slots.}
+Put $Z=x_1+x_2+x_3$, $W=x_4+x_5$. Then $X=Z+W$, $T_0=Z/8$, $|W|\le2$. Sum the previous positive semidefinite estimate over the three active pairs. The sum of $5+s_{ij}$ is $12+3|W|^2/2+Z\cdot W$. For the $VV^T$ terms, use $|n_i\cdot V|\le|X-x_j|$. The resulting sum of half-pairs is bounded by $\sum_{j=1}^3 |X-x_j|^2=3a-2X\cdot Z+27/8$. The total loss is therefore at most
+\[
+ \tfrac18(123/8+a+3X\cdot W+|W|^2/2).
+\]
+Subtracting this from \eqref{eq:real1}, with $a\le9$ and $T_0\cdot X=(a-X\cdot W)/8$, gives the lower bound
+$3.2-123/64-1/4+0.875a-\sqrt a>2/3$.
+This completes the proof for five slots with at least two active.
+
+\section{Remaining degrees}
+For $d\ge5$ with at most one active slot, Lemma~\ref{lem:slot} bounds the normalized permanent in modulus below by
+\[
+ (d+1)!e^{-d}\left(1-r\,\frac{d-1}{2\sqrt d}\right).
+\]
+Indeed the deviation is perpendicular to $u$ and pairs only with the perpendicular component of $Ku$. For $d=5,6,7,8$ use respectively $r\le3/4,1/\sqrt3,1/\sqrt8,0$. Each lower bound exceeds one.
+
+The last case is $d=6$, $k=2$, with sizes $(2,2,1,1,1,1)$. Enlarge both slopes to $1/\sqrt8$ as above. Write the two pairs of unit directions $u_i,v_i/\norm{v_i}$ as
+\[
+ \frac{a_i+t b_i}{\sqrt{1+t^2}},\quad
+ \frac{a_i-t b_i}{\sqrt{1+t^2}},\qquad
+ t=\tan\big(\tfrac12\arctan(1/\sqrt8)\big)<0.172
+\]
+with $a_i,b_i$ orthonormal in each pair. The normalized overlap is positive real, so taking sum and difference produces these frames. Multiply the four common linear forms into $Q_0$. Write $F=a_1a_2Q_0$, $G_1=b_1a_2Q_0$, $G_2=a_1b_2Q_0$, $H=b_1b_2Q_0$ in the polynomial norm of Lemma~\ref{lem:slot}. The real part of the unscaled pairing of the two products is
+\[
+ \norm{F+t^2H}^2-t^2\norm{G_1+G_2}^2 .
+\]
+We have $\norm{G_i}\le\sqrt6\norm F$ by one-slot multiplication. To control the even term we need a two-factor estimate.
+
+\begin{lemma}\label{lem:pair}
+In the notation above, $\norm H^2\le 15\norm F^2$.
+\end{lemma}
+\begin{proof}
+For homogeneous forms $P,Q$ of degrees two and four,
+\[
+ \norm P^2\norm Q^2\le \norm{PQ}^2\le\binom62\norm P^2\norm Q^2.
+\]
+The lower estimate is the classical homogeneous Bombieri inequality in the apolar norm \cite[Sections~1--2]{apolar}. We give both arguments to keep track of the factorials. For the upper bound identify a degree-$j$ form with its symmetric coefficient tensor. Its squared polynomial norm is $j!$ times the tensor norm squared by the monomial convention. Multiplication projects the tensor product orthogonally onto the symmetric subspace. For the lower bound let $M_P$ denote multiplication by $P$. The adjoint replaces each variable by its partial derivative and conjugates coefficients. The product rule on monomials, extended by linearity in one polynomial and conjugate linearity in the other, yields
+\[
+ M_P^*M_P=\sum_{\nu\in\mathbb N^2}
+ \frac1{\nu!} M_{\partial^\nu P} M_{\partial^\nu P}^* .
+\]
+For example, the coefficient when $\nu$ derivatives hit the multiplier is the product of the two falling factorials divided by $\nu!$, coordinate by coordinate. All terms are positive semidefinite and the terms $|\nu|=2$ sum to $\norm P^2 I$.
+Finally $\norm{a_1a_2}^2=1+|a_1^*a_2|^2=1+|b_1^*b_2|^2=\norm{b_1b_2}^2$ since taking orthogonal lines preserves absolute overlap in dimension two. Applying the upper bound to $H$ and the lower to $F$ proves the assertion.
+\end{proof}
+
+Restoring the four normalization denominators and the two lengths $\norm{v_i}=\sqrt{9/8}$ yields
+\[
+ \Re D_6\ge
+ \frac{9/8}{(1+t^2)^2}
+ \left[(1-\sqrt{15}\,t^2)^2-24t^2\right]\norm F^2 .
+\]
+For clarity, the denominator here is significant. We use $t=3-2\sqrt2<0.17158$, $\sqrt{15}<3.873$, and $e<2.719$. With $\norm F^2\ge5040e^{-6}$ from Lemma~\ref{lem:slot}, these rational bounds give a value greater than one. This completes the high-degree cases and hence the proof of Theorem~\ref{th:small}.
