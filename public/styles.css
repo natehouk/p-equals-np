@@ -531,7 +531,12 @@ nav {
   }
 
   .endmatter .research {
+    font-size: var(--text);
     break-inside: auto;
+  }
+
+  .research h2 {
+    break-after: avoid;
   }
 
   .research article {
