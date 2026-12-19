@@ -1,0 +1,12 @@
+Signed frames 1152 positive 576 distinct matrices 576
+Signed first axes checked by X and Z conjugation. Independent frame formulas agree.
+Direct Leibniz determinants at reported minima 15
+complex permanent 6 2 (7804648704, 5853243648) transpose distinguished
+complex permanent 6 3 (2457732864, -1200201984) transpose distinguished
+complex permanent 7 2 (4574120335872, 4135355733504) transpose distinguished
+rejected shrunk first cap ('cap', 66, 3)
+rejected shrunk second cap ('cap', 42, 8)
+rejected inscribed diamond ('disk', 1, 0, 0, 1)
+rejected imaginary off-diagonal indefinite ('pivot', 2, -3, 0)
+rejected singular ('pivot', 2, 0, 0)
+rejected inflated first cap ('pivot', 4, -711366632385173541659175870633920143150180545331200000000, 0)
