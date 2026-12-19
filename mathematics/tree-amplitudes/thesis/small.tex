@@ -1,0 +1,171 @@
+\chapter{The first possible order of cancellation}\label{ch:small}
+\begin{theorem}\label{th:small}
+Every spatial placement of a tree on at most nine vertices satisfies $|\A_T|\ge1$. Equality occurs exactly for a straight monotone path, including the trivial cases of one or two vertices. The minimum order for either a zero or a strict modulus violation is ten.
+\end{theorem}
+The upper example belongs to \cite[Theorem 3.1]{zeros}. Appendix~\ref{app:rigidity} classifies all shapes attaining a zero at order ten. For a short derivation, attach two leaves to each neighbor of a degree-three center. The three branches can each attain $1/\sqrt3$. Corollary~\ref{cor:root} gives a planar zero. For the lower bound we combine the angle with the size of the message. An angle alone can exclude a zero while giving little information about the modulus.
+
+\section{Two preliminary estimates}
+\begin{lemma}[One moving slot]\label{lem:slot}
+For $d$ slots with $d-1$ ordinary unit spinors fixed, the message at the remaining spinor $u$ is $Ku$ with $K$ positive definite and condition number at most $d$. In particular
+\[
+  \frac{\norm{Ku-(u^*Ku)u}}{u^*Ku}\le\frac{d-1}{2\sqrt d}.
+\]
+For $d$ ordinary unit spinors, $D_d\ge(d+1)!\exp(-d)$ in dimension two.
+\end{lemma}
+\begin{proof}
+Represent spinors as linear forms on two variables and give monomials $X^jY^k$ squared norm $j!k!$, with distinct monomials orthogonal. The inner product of two products of $d$ linear forms is the permanent of the matrix of pairings. Indeed, expand the monomials and count the $j!k!$ matchings of equal variables. Thus the product $Q$ of the fixed forms gives the positive quadratic form $\norm{uQ}^2=u^*Ku$. The norm is unitary invariant by the permanent formula and linearity. In a frame with $u=X$, multiplication by $X$ multiplies each squared monomial norm by $j+1\in[1,d]$. Hence $\norm Q^2 I\le K\le d\norm Q^2 I$.
+
+Scale to eigenvalues in $[1,d]$. If $p=u^*Ku$, then $u^*K^2u\le (d+1)p-d$ by the scalar inequality on that interval. Thus the squared ratio is at most $(d-p)(p-1)/p^2\le(d-1)^2/(4d)$.
+For the second assertion use $\E\log|h^*u|^2=\int_0^1\log t\dd t=-1$. Jensen's inequality applied to the product in Lemma~\ref{lem:mom} gives the claim. The logarithmic singularities are integrable.
+\end{proof}
+
+\begin{lemma}[Unary energy]\label{lem:energy}
+For a unary update let $a$ be the incoming unit spinor, $c$ the outgoing one and $s=|a^*c|^2$. If the incoming data are $p,q,E$ and the new data have primes, then
+\[
+ E'-E\ge s p^2,\qquad q'\le q+\sqrt s\, p.
+\]
+If $E\ge1+q^2/k$ for $k>0$, then $E'\ge1+(q')^2/(k+1)$. The same implication holds starting at a leaf with $k=0$ and $q=0$.
+\end{lemma}
+\begin{proof}
+In dimension two choose coordinates $a,c$ in successive orthonormal frames as in Chapter~\ref{ch:paths}. Up to input conjugation and unit phases the update on the two coefficients is
+\[
+ T=\begin{pmatrix}1+s&h\\ \bar h&1-s\end{pmatrix},
+ \qquad |h|^2=s(1-s).
+\]
+For example, write $c=za+wb$ with $b$ perpendicular to $a$. Formula \eqref{eq:message} gives $m'=\overline\alpha c+a(m^*c)$ with $m=\alpha a+\beta b$. Its first coefficient is $(1+s)\overline\alpha+\bar z w\overline\beta$. The second has the stated form after choosing its phase. For $J_0=\diag(1,-1)$,
+\[
+ T^*J_0T-J_0=s\begin{pmatrix}1+2s&2h\\2\bar h&3-2s\end{pmatrix}.
+\]
+The inner matrix has eigenvalues one and three. The second row gives the bound on $q'$. Apply Cauchy--Schwarz to $(q+\sqrt s\,p)^2\le(k+1)(q^2/k+sp^2)$, treating $q=0$ separately.
+\end{proof}
+
+\section{A catalogue for branches through four vertices}
+Root at a centroid as in Theorem~\ref{th:cat}. For order at most nine every child size is at most four. The following table covers all possible rooted shapes. In this chapter finite decimals are rational bounds. All displayed upper estimates are rounded outward.
+\begin{center}
+\small
+\begin{tabular}{@{}clcl@{}}
+\toprule
+Size $j$ & Children or shape & Bound on $r$ & Additional information\\
+\midrule
+1 & Leaf & 0 & $p=1$\\
+2 & One leaf & $1/\sqrt8<0.354$ & $1/p\le g(r^2)$\\
+3 & Chain & $U(1/\sqrt8)<0.516$ & \\
+3 & Two leaves (fork) & $1/\sqrt3<0.578$ & $1/p\le f(r)$\\
+4 & Chain & $U^2(1/\sqrt8)<0.612$ & \\
+4 & One fork child & $U(1/\sqrt3)<0.652$ & $E\ge9/4$\\
+4 & Sizes two and one & $V(1/\sqrt8,0)<0.726$ & Eq.~\eqref{eq:21}\\
+4 & Three leaves & $3/4$ & $p\ge120/e^4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here
+\[
+ g(t)=\frac{3+\sqrt{1-8t}}4,\qquad
+ f(r)=\frac{2(1-r^2)}{3-r^2}.
+\]
+All branches have $p>0$, and for $j\ge2$ they satisfy
+\begin{equation}\label{eq:short}
+ p^{-1}\le\sqrt{1-\frac{j}{j-1}r^2},\qquad
+ E\ge1+\frac{q^2}{j-1}.
+\end{equation}
+These last two statements are equivalent.
+
+\begin{proof}[Verification of the catalogue]
+The slope column follows from Theorem~\ref{th:branch} and Lemma~\ref{lem:slot} for three leaves. Chains satisfy \eqref{eq:short} by Lemma~\ref{lem:energy}. At size two, $p=1+s$ and $q^2=s(1-s)$, so solving for $1/p$ gives the larger-root bound $g$.
+
+For a fork, use the test in the proof of Theorem~\ref{th:branch} with $s=r$. The smallest resulting modulus is $p(1-r^2)$. Equation \eqref{eq:tri} gives $p(1-r^2)\ge(3-r^2)/2$. Hence $E\ge (3-r^2)^2/(4(1-r^2))\ge9/4$. Also $p\ge3/2$ and $1-3r^2/2\ge1/2$, proving \eqref{eq:short}. A unary update above a fork preserves the lower bound on $E$ and yields \eqref{eq:short}.
+
+For child sizes two and one the same test, using both child factors at least one, gives
+\begin{equation}\label{eq:21}
+ p(1-r^2)\ge\frac{3-(r+0.354)^2}{2}.
+\end{equation}
+To deduce \eqref{eq:short}, compare $[3-(r+0.354)^2]^2$ with $4(1-r^2)^2/(1-4r^2/3)$. For $r\le0.54$ the first is greater than four and the second at most four. On $[0.54,0.726]$ the second is less than $3.30$ by checking the endpoints (its only interior stationary point is a minimum), while the first exceeds $3.36$. Finally three leaves give $p\ge120/e^4>2$ and $1-4r^2/3\ge1/4$. All genuinely branching cases have $E>1$.
+\end{proof}
+
+\section{Centroids of degree at most three}
+At a degree-two centroid the incoming messages refer to different edge directions. First absorb the centroid into arm 1 by the unary update, taking the edge of arm 2 as its outgoing edge. Write $p'_1,q'_1,E'_1$ for the updated data. Lemma~\ref{lem:energy} gives $E'_1\ge E_1\ge1$. Both messages now refer to the same edge. The cut formula and the reverse triangle inequality give
+\begin{equation}\label{eq:commoncut}
+ |\A_T|\ \ge\ p'_1 p_2-q'_1 q_2\ \ge\sqrt{E'_1 E_2}\ \ge\sqrt{E_1 E_2}.
+\end{equation}
+The middle inequality holds because the difference of the squares is $(p'_1 q_2-q'_1p_2)^2$ and both energies are positive. Only the original two arms need the size bound from the catalogue. If either contains a branching vertex, its energy exceeds one. A path has equality only when each turn has $s=0$ by Lemma~\ref{lem:energy} applied from one end. The one-vertex and single-edge cases are immediate.
+
+\paragraph{Why the cut matters.} The analogous inequality using $p_1p_2-q_1q_2$ before updating can fail. On a four-vertex path take successive black-to-white spinors $(1,-4)^T/\sqrt{17}$, $(1,0)^T$, $(1,1)^T/\sqrt2$. At the first interior vertex the incoming messages are the first spinor and $(3/2,1/2)^T$. Thus $p_1p_2-q_1q_2=3/2$, but the permanent is $3/2+(3/2-2)/17=25/17$. The bound \eqref{eq:commoncut} applies because its two perpendicular components use the same reference line.
+
+At degree three put $L=\sum r_i$. We show
+\begin{equation}\label{eq:goal3}
+ (3-L^2)/2>\prod_i p_i^{-1}.
+\end{equation}
+This suffices by \eqref{eq:tri}. With $j_i$ the three sizes, define $W=\sum_i(j_i-1)/j_i$. Since $\sum j_i\le8$, concavity of $1-1/j$ or inspection gives $W\le11/6$, attained at $(3,3,2)$. Weighted Cauchy--Schwarz and the arithmetic-geometric mean applied to \eqref{eq:short} give
+\[
+ \prod p_i^{-1}\le(1-2L^2/11)^{3/2}.
+\]
+Leaf slots contribute a factor one. For $0\le L\le1.39$ this proves \eqref{eq:goal3}. The difference decreases as a function of $L^2$ and at $1.39$ the two sides are respectively greater than $0.533$ and less than $0.523$.
+
+For $L>1.39$ the catalogue leaves only $(4,2,2)$ and $(3,3,2)$ in decreasing order. Denote the slopes in the same order by $r_1,r_2,r_3$.
+\begin{itemize}
+\item For $(4,2,2)$ we have $r_1>0.682$. If the first branch has three leaves, its inverse factor is below $0.456$ and the other two have product at most $1-(0.64)^2/2$, since $r_2+r_3>0.64$. The left side of \eqref{eq:goal3} exceeds $0.437$ as $L<1.458$. Otherwise only child sizes two and one are possible. Then $r_1<0.726$ and \eqref{eq:21} bounds $1/p_1$ by $2(1-0.68^2)/(3-1.08^2)<0.587$. The other two give at most $1-0.664^2/2$, and the left side exceeds $0.471$ as $L<1.434$.
+\item For $(3,3,2)$ at least one size-three arm is a fork, since $2(0.516)+0.354<1.39$. With one fork and one chain their slopes exceed $0.52$ and $0.458$ respectively, and the last exceeds $0.296$. The product is at most
+$f(0.52)\sqrt{1-1.5(0.458)^2}\sqrt{1-2(0.296)^2}<0.41$,
+whereas $L<1.448$ gives a left side greater than $0.45$. With two forks each exceeds $0.458$, so the product is at most $f(0.458)^2<0.324$ and $L<1.51$ gives a left side greater than $0.359$.
+\end{itemize}
+This proves the assertion for these centroid degrees. The remaining estimates occupy Chapter~\ref{ch:mom}.
+
+\section{Rigidity at ten vertices}
+\begin{proposition}\label{prop:rigid}
+Among subcubic trees on ten vertices, the only shape admitting a zero has a central vertex with three forks. In every such zero, both leaves on each fork point along the same ray from their common parent. In particular no subcubic tree on at most ten vertices admits a zero with a straight-line drawing whose edges meet only at shared endpoints.
+\end{proposition}
+\begin{proof}
+A subcubic branch of size five has value at most
+$V(1/\sqrt8,1/\sqrt8)<1$. Indeed the other two possibilities have values at most $U(0.726)$ and $V(1/\sqrt3,0)$, both smaller. This precludes a degree-two centroid zero at order ten. For a degree-three centroid the sizes, in decreasing order, must be one of
+\[
+ (5,3,1),\ (5,2,2),\ (4,4,1),\ (4,3,2),\ (3,3,3).
+\]
+Using $1,0.726,0.578,0.354,0$ as upper bounds for sizes five down to one, the first four sums stay strictly below $\sqrt3$. In the last triple all three slopes must be $1/\sqrt3$. Each arm must be a fork, since a three-vertex chain has a smaller maximum.
+
+At a fork attaining its maximum, test the output at slope $\sqrt3$. Equality in \eqref{eq:tri} requires the real parts of its three vectors to sum to zero. The test vector has real-part length two. The other two real parts have unit length, so they coincide. These two are the projectors of the leaf spinors in the real three-coordinate representation. Thus the two leaf directions coincide and their segments overlap for positive length.
+\end{proof}
+\begin{corollary}
+The first order for a straight-line embedded subcubic zero is eleven.
+\end{corollary}
+\begin{proof}
+The upper example is due to \cite[Proposition 3.4]{zeros}. Here is a separate continuity argument using the same operation of extending a split leaf. In each fork use local spinors $c=(1,0)^T$ at the attaching edge and $d=(1,\sqrt3)^T/2$ at both leaves. The output is $(3,\sqrt3)^T$. On one fork extend the first leaf by an edge of spinor proportional to $Jd+\eta d$. At the formerly terminal vertex the new message, up to scale, is $d+tJd$ with $t=\eta/(1+2\eta^2)$, by the unary formula. Direct substitution into the fork sum gives, up to the same scale,
+\[
+ (3-\sqrt3 t/2,\ \sqrt3-3t/2)^T.
+\]
+Thus the derivative of the signed slope at $\eta=0$ is $-1/3$. Choose $\eta_0<0$ sufficiently close to zero to keep all signed slopes positive and the closing triangle used below nondegenerate under small splits. At $\eta_0$ the sum of the three slopes exceeds $\sqrt3$.
+
+Now split each equal pair by rotating the two spinors through opposite small angles, keeping the prescription for the extension relative to its new first spinor. At $\eta_0$ the strict excess persists by continuity. At zero the added edge merely continues the old geometric ray, and every split fork has slope strictly less than $1/\sqrt3$ by the equality argument just given. For small perturbations all signed slopes remain positive and the parallel factors stay nonzero throughout $[\eta_0,0]$. Choose an intermediate parameter giving sum exactly $\sqrt3$.
+
+Rotate each real branch as a whole so the three real parts $x_i$ close to a triangle in the first and third coordinate plane. Real spinor rotations rotate this plane by twice the spinor angle and preserve the common direction of the imaginary parts. Thus \eqref{eq:tri} gives a zero. The rotations can be chosen near the original equally spaced ones, since the triangle tends to a nondegenerate equilateral triangle as the perturbations shrink. The three central rays are distinct. At each fork the two split rays are distinct and neither points back along the central segment. Place the three centers at unit distance and take the leaf segments short enough to lie in disjoint small disks avoiding the other central segments. Finally choose the extension sufficiently short to avoid all segments not incident at its base. It points near the forward continuation, so cannot overlap the preceding segment. This realizes an embedded planar zero.
+\end{proof}
+
+\section{The first modulus violation on a subcubic caterpillar}
+The caterpillar threshold in Theorem~\ref{th:cat} can be strengthened. The following proof uses only the low-degree estimates.
+
+\begin{theorem}\label{th:catmod}
+Every subcubic caterpillar on at most eleven vertices has modulus at least one. Hence twelve is also the least order of a strict modulus violation in this class.
+\end{theorem}
+\begin{proof}
+For slopes $r,s<1$ put
+\[
+ G(r,s)=\frac{3-(r+s)^2}{2\sqrt{1-r^2}\sqrt{1-s^2}}
+ =1+\frac{1-2rs+(\sqrt{1-r^2}-\sqrt{1-s^2})^2}
+ {2\sqrt{1-r^2}\sqrt{1-s^2}} .
+\]
+At a trivalent centroid with one leaf and two arms of slopes $r,s$, \eqref{eq:tri} gives a modulus at least $G(r,s)\sqrt{E_1E_2}$. At a trivalent step with one leaf, incoming slope $s$ and outgoing slope $r$, the same argument with an artificial test of slope $r$ gives $\sqrt{E_{\rm out}}\ge G(r,s)\sqrt{E_{\rm in}}$. Indeed the test gives $p_{\rm out}(1-r^2)$ on its left side.
+
+Branches of size through four have $E\ge1$. At size five a unary step preserves this. A binary step has one leaf and an arm of size three with $s\le1/\sqrt3$. Its output satisfies $r\le\sqrt3/2$ by the caterpillar recursion, so $2rs\le1$ and $G\ge1$. Thus every centroid arm has $E\ge1$. Further, a size-five arm with slope exceeding $0.823$ must have a fork below a binary step, since $U(0.726)<0.760$ and $V(0.516,0)<0.823$. This gives $\sqrt E\ge1.5$.
+
+A nonchain caterpillar arm of size at most four has $\sqrt E>1.37$. For a fork or a unary step over it this follows from $E\ge9/4$. For child sizes two and one use $s\le1/\sqrt8$ and
+\[
+ G(r,s)\ge 1+\frac{\sqrt{1-4s^2}}{2\sqrt{1-s^2}}>1.37.
+\]
+Here $(1-2rs)^2-(1-r^2)(1-4s^2)=(r-2s)^2$.
+
+At degree two apply \eqref{eq:commoncut}, first absorbing the centroid by a unary update. Both incoming energies are at least one, as required. At degree three name the smaller arm by size first, ignoring one leaf. Its size is at most four, the larger at most five. Thus $r<0.726$ and $s\le\sqrt3/2$. Only $2rs>1$ needs attention. In that case the last expression for $G$ gives the lower bound $1-(2rs-1)/(2\sqrt{1-r^2}\sqrt{1-s^2})$, decreasing in both arguments.
+\begin{itemize}
+\item If the smaller arm is a chain then $1/\sqrt3<r<0.612$ and $G>0.922$ using $s<0.867$. By \eqref{eq:short}, $E_1\ge 1+q_1^2/3=1+E_1 r^2/(3(1-r^2))$, so $E_1>6/5$. Thus $G\sqrt{E_1}>1$.
+\item Otherwise $\sqrt{E_1}>1.37$. If $s\le0.823$ then $G>0.750$. If $s>0.823$ then $G>0.622$ using $s<0.867$, and $\sqrt{E_2}\ge1.5$. Both products exceed one.
+\end{itemize}
+The witness in Figure~\ref{fig:cat} finishes the proof.
+\end{proof}

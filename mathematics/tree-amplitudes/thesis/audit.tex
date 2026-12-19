@@ -1,0 +1,58 @@
+\chapter{Reproduction and proof audit}\label{app:audit}
+\section{Exact sums independent of the branch calculation}
+Use the original permutation sum \eqref{eq:cross}. The following checks were run during drafting in an arithmetic scratch calculation. They use no optimization. An independent implementation can use the procedure below.
+\begin{enumerate}
+\item Index the edges in any fixed order. Color the vertices by the parity of their distance from a chosen vertex. Build the unnormalized Gram matrix $H$ from the supplied columns.
+\item At every vertex list all permutations of its incident edges. Iterate the Cartesian product of those lists. For each tuple set $\pi$ to the product of the black local permutations and $\tau$ to the product of the white ones. Disjoint supports within each color make the order immaterial.
+\item For every tuple add $\prod_e H_{\pi(e),\tau(e)}$ to the numerator. Count the tuples and the nonzero summands. Divide once by $\prod_e H_{ee}$ to obtain the normalized amplitude.
+\end{enumerate}
+For the ten-vertex zero take central edges $c=(1,0),(1,\sqrt3),(-1,\sqrt3)$ and assign $c+\sqrt3 Jc$ to both outer edges on the corresponding arm. This is a real-spinor realization of the construction of \cite{zeros}. For the ten-vertex positive example use Theorem~\ref{th:gap}. For the caterpillar use Figure~\ref{fig:cat}. For a negative control change just one outermost $c_+$ to $Jc_+$.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Example & Tuples & Nonzero & Numerator & Denominator\\
+\midrule
+Ten, three forks & 1,296 & 1,296 & 0 & 16,777,216\\
+Ten, two centers & 576 & 576 & 831,168 & 1,690,000\\
+Twelve, caterpillar & 7,776 & 1,956 & 0 & 275,365,888\\
+Twelve, altered leaf & 7,776 & 904 & 4,956,585,984 & 275,365,888\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last quotient is exactly 18. The zero numerator in the first row concerns the full contraction, even though no individual summand vanishes. This differs from the much shorter permanent after evaluating each arm.
+
+Use four integer coordinates for $1,\sqrt2,\sqrt3,\sqrt6$. To multiply basis elements, add the exponents of $\sqrt2,\sqrt3$ and replace any exponent two by a factor two or three. Conjugation of the real spinors here is trivial. The four coordinates of each resulting numerator except the constant one vanish. For example the caterpillar has squared norms $d_\pm=10\mp6\sqrt2$ on the $c_\pm$ edges and on $b_\pm$. The $a_\pm$ have squared norm $4d_\pm$. Thus the denominator is $16(d_+d_-)^5=16(28)^5$, agreeing with the table.
+
+\section{Two ways to check the path formulas}
+The following are numerical illustrations. Each row gives the real part from iterating the vector update \eqref{eq:message} on the spinors \eqref{eq:spinspiral}. The first azimuth rule is $\phi_j=2\pi j/n$, the second is $\phi_j=4j\delta/\sqrt3$. All angles are radians.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\delta$ & $n$ & First rule & $n$ & Second rule\\
+\midrule
+0.10 &20 &0.98035531&32 &$-0.12010179$\\
+0.05 &28 &0.99945607&58 &$-0.01366573$\\
+0.02 &49 &0.99974531&140&$-0.02724364$\\
+0.01 &76 &0.99993724&276&$-0.01458928$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are feasible lengths in a family, with rounded floating-point values. In the initial calculation the scalar recurrence \eqref{eq:constant} reproduced all eight real parts within $2\cdot10^{-12}$. A binary64 replay differed by $2.137\cdot10^{-12}$ at $276$ turns. Evaluating the scalar recurrence at 50-digit precision for the same floating-point inputs reduced the discrepancy to $6.8\cdot10^{-16}$. All displayed digits agreed. These tolerances depend on the implementation. The table does not certify the smallest integer length at any fixed aperture. For a separate finite check take $\delta=0.3$ and the first rule with $n=3,4,8,11,13$. Summing all $2^n$ choices of adjacent swaps gave real parts within $10^{-12}$ of the vector update. With the color order fixed in that calculation the even-$n$ outputs needed conjugation. Sign of the imaginary part has no effect on the two tests.
+
+\section{What has been independently checked}
+The accompanying Lean 4.36.0 file \texttt{Verify.lean} checks the two- and three-slot permutation lists, coverage without duplication, the product enumeration and the exact slot sums for the twelve-vertex witness, its altered leaf and the two-center example. Its four-coordinate multiplication evaluates correctly in a commutative ring with chosen roots squaring to two and three. The common diagonal product in the two twelve-vertex instances is nonzero. Separate results cover the four-vertex regression, the scalar arithmetic of the common-edge comparison, and the transfer entries and recurrence under their algebraic hypotheses. The audited declarations used only subsets of \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The formal calculation is stated on ordered local slots. Passing between the local lists and the corresponding global subgroup permutations, interpreting the ring in $\R$, forming the normalized real quotient and recovering the spatial placements are mathematical steps outside the file. The three-fork row and counts of nonzero products were checked computationally. No general minimality theorem, embedding theorem, analytic estimate or integer matrix enclosure in Appendix~\ref{app:rigidity} has a complete Lean derivation.
+
+A separate AI review used the alternating half-edge form for the finite examples. A path review checked 240 real and complex Gram samples, including rank-deficient cases, and compared the five direct swap sums and all eight tabulated path values at higher precision. A further replay compared all 24 scaled values of Chapter~\ref{ch:precision} via two methods. A mathematical review of the original draft exposed the invalid comparison of incoming data at a bivalent centroid. The counterexample and repair are now recorded next to \eqref{eq:commoncut}. These checks are internal to the project.
+
+\section{Where a proof could fail}
+\begin{description}
+\item[Independence of directions.] The root construction avoids finitely many forbidden lengths per edge. An analogous argument on a cycle would need closure and is not used.
+\item[Test slot.] A test vector is an auxiliary linear functional. Attainment of its bound in a genuine tree depends on realizing child pairs independently, rotating their real frames and allowing reflections. Chapter~\ref{ch:sub} supplies these ingredients.
+\item[Fourth moment.] The two-pair sum uses unordered disjoint pairs once. Repeating the pair order doubles that term and changes the threshold. In degree six the retained denominator $(1+t^2)^2$ is part of the estimate.
+\item[Approximation.] The cone upper bounds use actual forward directions. Allowing arbitrary transfer phases only in the lower bounds enlarges the admissible class safely. The $O(1)$ errors require control of the endpoint $|B_n|$ in the area estimate and a transverse crossing in the phase estimate.
+\item[Scope of verification.] The existing Lean artifact \cite{project} verifies the earlier 39-index example. Its scope is separate from the new checks above.
+\end{description}

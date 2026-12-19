@@ -1,0 +1,115 @@
+\documentclass[11pt,oneside,openany]{book}
+\usepackage[letterpaper,left=1.2in,right=1.15in,top=1.15in,bottom=1.12in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm,booktabs,graphicx,tikz,xcolor,fancyhdr,titlesec}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{rust}{HTML}{A13F22}
+\definecolor{pale}{HTML}{EFF6F5}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=rust,bookmarksnumbered=true,pdftitle={Cancellation and phase in tree amplitudes},pdfauthor={AI-generated research draft prepared for Nate Houk}]{hyperref}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{ink}\huge}{\color{teal}\large CHAPTER \thechapter}{6pt}{}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\Large}{\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{teal}\large}{\thesubsection}{.65em}{}
+\titlespacing*{\chapter}{0pt}{4pt}{19pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\sffamily\color{ink}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{teal}RESEARCH DRAFT 2}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\arsinh}{arsinh}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\half}{\tfrac12}
+\setcounter{tocdepth}{1}
+\begin{document}
+\frontmatter
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\noindent{\color{teal}\sffamily\bfseries MATHEMATICS \quad / \quad RESEARCH MANUSCRIPT \hfill 19 DEC 2026}
+\vspace{1.0in}
+
+\noindent{\fontsize{34}{38}\selectfont\bfseries\sffamily\color{ink}Cancellation and phase\\[3pt] in tree amplitudes\par}
+\vspace{.22in}
+\noindent{\Large\color{teal}Small trees, sharp branch bounds and nearly straight paths\par}
+\vfill
+\begin{center}
+\begin{tikzpicture}[x=1.26cm,y=1cm,line cap=round]
+\draw[ink,line width=1.6pt] (0,0)--(4,0);
+\foreach \x/\y in {0/1,0/-1,1/-1,2/1,3/-1,4/1,4/-1}{
+\draw[teal,line width=1.15pt] (\x,0)--(\x,\y);
+\fill[teal] (\x,\y) circle (2.7pt);}
+\foreach \x in {0,1,2,3,4}{\fill[ink] (\x,0) circle (3.4pt);}
+\fill[rust] (2,0) circle (3.7pt);
+\draw[ink!20] (5,-1.3)--(5,1.3);
+\draw[ink!50,->] (5.45,0)--(8.35,0);
+\draw[ink!50,->] (6.85,-1.4)--(6.85,1.45);
+\draw[teal,line width=1.15pt] (6.85,0) circle (1.14);
+\foreach \x in {0,30,...,330}{\fill[ink] ($(6.85,0)+(\x:1.14)$) circle (2pt);}
+\fill[rust] ($(6.85,0)+(0:1.14)$) circle (3pt);
+\end{tikzpicture}
+\end{center}
+\vfill
+\noindent\textcolor{ink}{\rule{\linewidth}{.8pt}}\\[9pt]
+{\sffamily\Large Prepared for Nate Houk\par}
+\noindent Doctoral research draft for study and independent examination\\[9pt]
+\noindent\small Generated with substantive mathematical and editorial work by OpenAI Codex.
+No degree submission, institutional endorsement or claim of human sole authorship is made.
+This is AI-generated research with no external specialist review. All theorems are proposed. No priority claim is made.
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\chapter*{Abstract}
+A tree amplitude combines unit spinors on edges by summing local permutations. A cut leaves a two-component vector. For trees of maximum degree at most three this manuscript computes the sharp angle between that vector and its original edge spinor. The resulting recursion decides whether cancellation is possible. A refinement gives the minimum modulus over all spatial placements and proves it is attained in a plane. This fails at degree four. A twelve-vertex caterpillar attains zero. Every smaller subcubic caterpillar has modulus at least one.
+
+For trees of arbitrary degree the manuscript gives a lower bound of one for the modulus on at most nine vertices. The known ten-vertex example therefore reaches the first possible order both for vanishing and for failure of the modulus bound. A different ten-vertex tree is zero-free with minimum modulus approximately $0.450685$. A classification at ten vertices uses a centroid, spherical moments and an exact positivity test on $167{,}328$ small matrices. Every ten-vertex zero requires overlapping edges, and eleven vertices suffice for an embedding.
+
+Paths admit sharper conclusions. A transfer estimate extends a path modulus bound to Gram matrices of any rank and proves the real matrix inequality for path partitions. In space, even a cone of arbitrarily small positive half-angle $\delta$ allows paths whose real part falls below one and then, at a different scale, below zero. The least numbers of turns for these two events are respectively
+\[
+ \left\lceil(2\pi/\delta)^{2/3}+2+o(1)\right\rceil
+ \quad\text{and}\quad
+ \left\lceil\frac{\pi\sqrt3}{2\delta}+3+o(1)\right\rceil
+ \qquad(\delta\downarrow0).
+\]
+Near integers the errors can affect rounding. The leading scales arise from signed area and a length minimization for a limiting differential equation.
+
+\medskip
+\noindent\textbf{Evidence and attribution.} The assertions above are conclusions of the written arguments in this draft. Lean checks specified finite sums and algebraic lemmas. The general proofs have yet to undergo independent external review. The previous ten-vertex construction and two-dimensional path estimate belong to the anonymous preprint \cite{zeros}. The earlier 39-index project concerns another inequality and supplies no proof of the results here.
+\tableofcontents
+\mainmatter
+\input{setting}
+\input{branches}
+\input{small}
+\input{moments}
+\input{planar}
+\input{paths}
+\input{cones}
+\input{precision}
+\input{discussion}
+\appendix
+\input{audit}
+\input{rigidity}
+\input{references}
+\end{document}

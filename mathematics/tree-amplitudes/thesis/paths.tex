@@ -1,0 +1,97 @@
+\chapter{Path partitions in arbitrary rank}\label{ch:paths}
+\section{The matrix question}
+For a positive semidefinite Hermitian matrix $H$ and two partitions of its indices, let $P,Q$ permute indices inside their respective classes. The proposed lower bound on the real part of \eqref{eq:cross} is $|P\cap Q|\prod H_{ii}$. The term \emph{path partitions} means that the indices correspond to the edges of a path and the classes are incident edge sets at the two vertex colors. The intersection is trivial. A path has no requirement that its Gram vectors occupy a two-dimensional space when considered solely as a matrix problem.
+
+\begin{theorem}\label{th:rank}
+For path partitions on $m\ge1$ indices and any positive semidefinite Hermitian $H$ with positive diagonal, set $s_j=|H_{j,j+1}|^2/(H_{jj}H_{j+1,j+1})$ in path order. Then
+\begin{equation}\label{eq:pathbound}
+ |F_T(H)|\ge\prod_{j=1}^m H_{jj}
+ \prod_{j=1}^{m-1}\left(s_j+\sqrt{1-s_j+s_j^2}\right).
+\end{equation}
+For real $H$ the absolute value on the left may be removed. Equality with the diagonal product holds exactly when every adjacent overlap vanishes. A zero diagonal entry makes the original sum and diagonal product both zero.
+\end{theorem}
+
+\begin{proof}
+A zero diagonal entry forces the corresponding Gram vector to vanish. Otherwise normalize each Gram vector and restore the product of squared lengths at the end. Consider the unary update in Lemma~\ref{lem:energy}. Decompose the message into its projection onto the span of $a,c$ and an orthogonal remainder. Formula \eqref{eq:message} discards the remainder, and the incoming energy of the projection increases by its squared norm. If $a,c$ are collinear, include a spare orthogonal direction, enlarging the space if necessary.
+
+In the resulting two-dimensional calculation use $s=|a^*c|^2$, $g=s+\sqrt{1-s+s^2}$ and $D=\sqrt{1-s+s^2}$. Direct multiplication gives the local estimate of \cite[Lemma 5.1]{zeros} in our phases,
+\[
+ T^*J_0T-g^2 J_0
+ =2s\begin{pmatrix}1-D&h\\ \bar h&1+D\end{pmatrix}\succeq0.
+\]
+Both diagonal entries are nonnegative and $1-D^2=|h|^2$. Therefore $E'\ge g^2 E$ also in the original dimension. Start from a leaf with $E=1$ and end with $p^2\ge E$. This proves \eqref{eq:pathbound}.
+
+For real normalized $H$, the segment from $I$ to $H$ consists of real correlation matrices, and $F_T$ is a real polynomial along it. Its modulus stays at least one, so its sign is positive since $F_T(I)=1$. Finally $g>1$ if $s>0$. If all overlaps are zero the input remains parallel at each step by direct induction, giving exactly one after normalization.
+\end{proof}
+
+The proof extends by multiplication to disjoint unions of paths. It does not cover cycles. The argument also explains a distinction with the earlier 39-index example. A general complex Gram matrix for a path may have negative real part even when the modulus is large.
+
+\begin{proposition}[Rank one, arbitrary partitions]
+For $H=uu^*$ one has $F_T(H)=|P||Q|\prod_i H_{ii}$ for any two partitions, even without a path. Thus the real-part inequality holds.
+\end{proposition}
+\begin{proof}
+In each summand the factors from $u$ and from its conjugate run through all indices once. Multiply them and count the choices of permutations.
+\end{proof}
+
+\section{Tracking the phase}
+From this point through the cone estimates we work in dimension two. The upper energy increment used here need not hold before projection in higher rank. For example, take $a,c$ orthogonal and $m$ perpendicular to both. The update then discards $m$ even though $s=0$. The transfer below agrees, up to placement of the phase and the choice of conjugation, with the matrix in \cite[Section~2]{panorias} at $a^2=s$. We give the derivation to track phase choices. Let $n$ count the turns and index edges by $j=0,\ldots,n$. At edge $j$ choose a unit vector $a_j$ representing the black-to-white spinor and a unit orthogonal partner $b_j$. At an update write
+\[
+ a_{j+1}=z a_j+w b_j,\quad
+ b_{j+1}=\lambda(-\bar w a_j+\bar z b_j),\qquad |\lambda|=1.
+\]
+If $m=\alpha a_j+\beta b_j$, then $m'=\bar\alpha a_{j+1}+a_j(m^*a_{j+1})$, so the new coefficients are
+\begin{equation}\label{eq:raw}
+ \alpha'=(1+|z|^2)\bar\alpha+\bar z w\bar\beta,\qquad
+ \beta'=-\bar\lambda w(z\bar\alpha+w\bar\beta).
+\end{equation}
+Conjugate both coordinates at odd edge indices to undo the successive conjugations. Choose the next partner's phase to make $-\bar\lambda w^2=|w|^2$. For $w=0$ the lower row is zero and any phase suffices. The resulting recurrence is
+\begin{equation}\label{eq:step}
+ \binom{A_{j+1}}{B_{j+1}}=
+ \begin{pmatrix}1+s_j&h_j\\\bar h_j&1-s_j\end{pmatrix}
+ \binom{A_j}{B_j},\qquad
+ s_j=|z|^2,\quad |h_j|^2=s_j(1-s_j).
+\end{equation}
+Here $A_0=1$, $B_0=0$ and the final amplitude is $A_n$ or its conjugate. If $\theta_j$ is the angle between successive \emph{forward} edge directions, the alternating coloring reverses one direction, whence $s_j=\sin^2(\theta_j/2)$. The index of $s$ here starts at zero.
+
+For $E_j=|A_j|^2-|B_j|^2$, the two eigenvalues in Lemma~\ref{lem:energy} give the useful two-sided estimate
+\begin{equation}\label{eq:energyboth}
+ s_j(|A_j|^2+|B_j|^2)\le E_{j+1}-E_j
+ \le 3s_j(|A_j|^2+|B_j|^2).
+\end{equation}
+The exact quadratic form there, including its off-diagonal entries, will determine the leading energy cost of a small turn.
+
+\section{A family of realizable controls}\label{sec:controls}
+An arbitrary choice of phases in \eqref{eq:step} need not stay in a prescribed cone. The upper bounds will use actual directions. Fix a cone about the third axis with half-angle $\delta$, let $C=\cos(\delta/2)$, $S=\sin(\delta/2)$ and take forward spinors
+\begin{equation}\label{eq:spinspiral}
+ t_j=(C,(-1)^j S e^{\ii\phi_j})^T .
+\end{equation}
+Their forward directions all have polar angle $\delta$. For even $j$ take $(a_j,b_j)=(t_j,Jt_j)$ and for odd $j$ take $(a_j,b_j)=(Jt_j,t_j)$. Use conjugated coordinates on odd edges as before, but keep these partners fixed. Formula \eqref{eq:raw} gives a convenient version of the recurrence,
+\begin{align}
+ \binom{A_{j+1}}{B_{j+1}}
+ &=\begin{pmatrix}1+|z_j|^2&\bar z_j w_j\\
+                       z_j w_j&w_j^2\end{pmatrix}\binom{A_j}{B_j},\label{eq:physical}\\
+ z_j&=CS(e^{\ii\phi_j}+e^{\ii\phi_{j+1}}),\qquad
+ w_j=C^2-S^2 e^{\ii(\phi_{j+1}-\phi_j)}.\nonumber
+\end{align}
+For example, on an even step the two coefficients of $a_{j+1}$ in the old frame are $\bar z_j,\bar w_j$, and $\lambda=-1$. On an odd step they are $z_j,w_j$, again with $\lambda=-1$. The last row differs from the Hermitian transfer by a unit factor $w_j/\bar w_j$ when $w_j\ne0$. All energy identities are unchanged. The two forms of the recurrence serve different purposes. Equation \eqref{eq:step} bounds every allowed path, and \eqref{eq:physical} constructs paths inside the cone.
+
+\section{A constant matrix for rotating paths}
+The helical family and the scalar recurrence are already in \cite[Section~6, Eqs.~(6.1)--(6.3)]{zeros}. In that paper's notation set $p=C^2$, $q=-e^{\ii\omega}$ and $m=n+1$. We derive the recurrence in our frame to specify how the aperture enters it. For $\phi_j=j\omega$ introduce
+\[
+ \zeta=CS(1+e^{\ii\omega}),\quad
+ w=C^2-S^2e^{\ii\omega},\quad s=|\zeta|^2,\quad
+ d=e^{-\ii\omega}w^2 .
+\]
+Then $z_j=e^{\ii j\omega}\zeta$ and the substitution $\widehat B_j=e^{-\ii j\omega}B_j$ makes \eqref{eq:physical} independent of $j$. Its matrix is
+\[
+ M=\begin{pmatrix}1+s&\bar\zeta w\\
+ e^{-\ii\omega}\zeta w&d\end{pmatrix}.
+\]
+It has determinant $d$ and trace $1+s+d$. Its characteristic equation gives the scalar recurrence
+\begin{equation}\label{eq:constant}
+ A_0=1,\quad A_1=1+s,\qquad
+ A_{j+2}=(1+s+d)A_{j+1}-d A_j.
+\end{equation}
+This holds even for repeated eigenvalues. In particular at $\omega=\pi$ the alternating signs in \eqref{eq:spinspiral} cancel the rotation and $s=0$, so induction gives the straight-path value one.
+
+For $s>0$ the first two-step value is $A_2=(1+s)^2+sd$. Its imaginary part may be nonzero even for a four-vertex path. The unit lower bound on the modulus therefore leaves a genuine phase variable from very short paths onward. In the next chapter the two feasible constructions use $\omega=2\pi/n$ and $\omega=4\delta/\sqrt3$. Formula \eqref{eq:constant} provides a check on both without assembling any edge permutations.

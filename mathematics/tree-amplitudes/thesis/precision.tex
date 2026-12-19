@@ -1,0 +1,224 @@
+\chapter{A sharper count of turns}\label{ch:precision}
+\section{Statement and meaning of the rounding}
+For a path whose forward edge directions lie in a common cone of half-angle $\delta$ radians, let $N_b(\delta)$ count the least number of turns for which $\Re\A<b$. Straight junctions count as turns. A path with $n$ turns has $n+2$ vertices. Let $N_b^{\rm loc}(\delta)$ be the count with only the local restriction $\theta_j\le2\delta$. All limiting assertions are as $\delta\downarrow0$. This chapter sharpens Theorem~\ref{th:cone}.
+
+\begin{theorem}\label{th:offset}
+With a possibly different real error tending to zero inside each ceiling,
+\[
+ \boxed{\displaystyle
+ N_1(\delta)=\left\lceil(2\pi/\delta)^{2/3}+2+o(1)\right\rceil,\quad
+ N_0(\delta)=\left\lceil\frac{\pi\sqrt3}{2\delta}+3+o(1)\right\rceil.}
+\]
+The same formulas hold for $N_b^{\rm loc}$ with possibly different errors.
+\end{theorem}
+
+More precisely, if $x$ is the leading term and $c$ the indicated correction, then for every $\epsilon>0$ and small enough $\delta$, no integer $n\le x+c-\epsilon$ admits the violation and every integer $n\ge x+c+\epsilon$ admits it. This is equivalent to the ceiling notation, allowing for an arbitrarily small adjustment near an integer. It does not choose a side at exact equality. Appending a straight continuation preserves the real part, so proving both assertions in a bounded window around $x+c$ is sufficient. To see this explicitly, put $y=x+c$. For $0<\epsilon<1$ test impossibility at $\lfloor y-\epsilon\rfloor$ and existence at $\lceil y+\epsilon\rceil$. Both indices are within two of $y$. For a local-only path one may choose the last edge length to avoid finitely many old vertices. These tests give $y-\epsilon<N\le\lceil y+\epsilon\rceil$, so $(N-1,N]$ contains a point within $\epsilon$ of $y$. This proves the claimed representation. When $y$ is an integer the possibilities left by the estimate are $y$ and $y+1$. The offsets are unique since the leading term varies continuously through all large real values.
+
+For every fixed $b<1$ we will give the corresponding correction explicitly. The transition at $b=1$ is singular. One cannot put $b=1$ in the fixed-level formula.
+
+\section{The continuous minimum at a prescribed time}
+Consider the complex system
+\begin{equation}\label{eq:ode}
+ \dot A=\bar u B,\qquad \dot B=u A,\qquad |u|\le1,\qquad
+ (A(0),B(0))=(1,0).
+\end{equation}
+Controls are measurable. The solutions preserve $|A|^2-|B|^2=1$. The system arises in the geometry of $\mathrm{SU}(1,1)$ studied by Grong and Vasil'ev \cite[Section 4.1, Theorem 3]{grong}. Inversion interchanges right and left conventions while preserving the half-trace $\Re A$. The rotating controls below have a precedent in their normal geodesics. We derive a direct inequality for the half-trace and characterize all cases of equality.
+
+For each horizon $T>0$ write $\lambda=\pi/T$, $\mu=1-\lambda^2$ and let $S(t)$ solve $S''=\mu S$, $S(0)=0$, $S'(0)=1$. Set $C=S'$. Dependence on $T$ will be implicit. In particular $S(t)>0$ for $0<t\le T$, since in the oscillatory case $\sqrt{-\mu}\,T<\pi$.
+
+\begin{lemma}\label{lem:continuous}
+The minimum of $\Re A(T)$ is
+\[
+ F(T)=-C(T)=\begin{cases}
+ -\cos\sqrt{\pi^2-T^2}&0<T\le\pi,\\
+ -\cosh\sqrt{T^2-\pi^2}&T\ge\pi .
+ \end{cases}
+\]
+An extremal control is $u(t)=e^{2\ii\lambda t}$. Every minimizing control agrees almost everywhere with this one up to multiplication by a constant phase and complex conjugation.
+\end{lemma}
+\begin{proof}
+Substitution gives the extremal candidate
+\[
+ A_*(t)=e^{-\ii\lambda t}(C(t)+\ii\lambda S(t)),\qquad
+ B_*(t)=e^{\ii\lambda t}S(t),\qquad A_*'(t)=e^{-\ii\lambda t}S(t).
+\]
+Thus $\Re A_*(T)=-C(T)$ and $A_*'(T)=-S(T)$. All trajectories satisfy $|A'|^2\le |A|^2-1$ with equality for the candidate. Set $w=1/S^2$. Direct differentiation gives $(wA_*')'+w A_*=0$. Write $D=A-A_*$. Integrating the difference of the two squared-speed inequalities by parts yields
+\begin{equation}\label{eq:pic}
+ 0\ge -2\frac{\Re D(T)}{S(T)}
+    +\int_0^T w\big(|D'|^2-|D|^2\big)\dd t .
+\end{equation}
+The boundary term at zero vanishes because $B=O(t)$, $D=O(t^2)$ and $D'=O(t)$.
+
+Let $Y=-\Im A_*$. Then $(wY')'+wY=0$, $Y'=S(t)\sin(\lambda t)>0$ in the interior, $Y(0)=0$ and $Y'(T)=0$. Completing the square gives
+\[
+ \int_0^T w\big(|D'|^2-|D|^2\big)\dd t=
+ \int_0^T wY^2|(D/Y)'|^2\dd t+
+ \left[w\,\frac{Y'}{Y}|D|^2\right]_0^T.
+\]
+At zero the boundary expression is $O(t)$ since $Y\sim\lambda t^3/3$. All integrals can first be taken from a positive lower endpoint and then passed to the limit. The right side is nonnegative, proving minimality.
+
+Equality requires $D$ to be a constant multiple of $Y$ with zero real part. Thus $A$ has the real part of $A_*$ and imaginary part $kY$ for a real constant $k$. The speed inequality must hold with equality almost everywhere. Subtraction gives $(k^2-1)((Y')^2-Y^2)=0$, hence $k=\pm1$ by the expansion near zero. As $S(t)>0$ for positive $t$, the control has modulus one almost everywhere and $B'/B=A/A'$ on the open interval. This determines $B$ up to a constant phase by the differential equation and its prescribed modulus. Consequently the controls have precisely the stated freedom.
+\end{proof}
+
+Define $F(0)=1$. The derivative with respect to the horizon is $F'(T)=-S(T)<0$ for $T>0$, including by continuity at $\pi$. A trajectory of duration $T$ with $P=\int_0^T |u(t)|\dd t$ satisfies $\Re A(T)\ge F(P)$ by changing to accumulated control length. For step controls this is simply the identity $e^{\Delta H(u)}=e^{\Delta |u|H(u/|u|)}$ for nonzero $u$, where
+$H(u)=\left(\begin{smallmatrix}0&\bar u\\u&0\end{smallmatrix}\right)$. Step controls suffice for every use below. For general controls approximate in $L^1$ by step functions in the disk. The integral equation gives continuity of the propagator by the exponential bound on its norm and the same bound on differences after one insertion of the generator difference.
+
+\section{A discrete expansion uniform over paths}
+Chapter~\ref{ch:paths} derives the following discrete transfer from the original permutation sum. See also \cite[Section 2]{panorias}. The two-component state starts at $(1,0)^T$. Its first component after $n$ steps has real part $\Re\A$. The $j$th step is
+\[
+ M_j=\begin{pmatrix}1+\rho_j^2&\bar v_j\delta\sqrt{1-\rho_j^2}\\
+ v_j\delta\sqrt{1-\rho_j^2}&1-\rho_j^2\end{pmatrix},
+ \qquad \rho_j=\delta|v_j|=\sin(\theta_j/2),
+\]
+where $\theta_j\le2\delta$ is the angle at the junction. Thus $|v_j|\le1$. This representation includes a change of phase of the transverse component at each step. Put $T=n\delta$ and take $u=v_j$ on $[j\delta,(j+1)\delta)$. Let $U(t,s)$ denote the propagator of \eqref{eq:ode} and $D_0=\operatorname{diag}(1/2,-3/2)$. Define
+\[
+ K(u,T)=\int_0^T |u(t)|^2
+  \Re[U(T,t)D_0U(t,0)]_{11}\dd t.
+\]
+Here $[\,]_{11}$ denotes the top left entry.
+\begin{lemma}\label{lem:approx}
+For every fixed $M$, uniformly for $0<T\le M$ and with the implied constant allowed to depend on $M$,
+\begin{equation}\label{eq:expansion}
+ \Re\A=\Re A(T)+\delta K(u,T)+O(T\delta^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $H(v)^2=|v|^2 I$,
+\[
+ M_j=e^{\delta H(v_j)}+\delta^2|v_j|^2D_0+O(\delta^3).
+\]
+Every partial product has norm bounded by $e^{O(T)}$. Summing the single remainders costs $O(T\delta^2)$ and summing terms with at least two corrections costs $O(T^2\delta^2)$ by the binomial bound. Moving either endpoint of the propagators in a single correction by at most $\delta$ changes its matrix coefficient by $O(\delta)$. Averaging over that interval gives \eqref{eq:expansion}.
+\end{proof}
+
+We will need an upper construction with an actual geometric cone. Use \eqref{eq:spinspiral} with $\phi_j=2\pi j/n$. All the forward directions have polar angle $\delta$. This is the helix of \cite[Section 6]{zeros}, here retuned at each $n$ even for the sign change. The sign witness of Chapter~\ref{ch:cone} has fixed angular increment at a given aperture. The frequencies agree at the reference horizon $T_0$. Let $u_*(t)=e^{2\pi\ii t/T}$ and
+\[
+ G(T)=K(u_*,T)=\frac{T}{2} F(T)+2\int_0^T S(t)S(T-t)\dd t .
+\]
+Indeed $D_0=I/2-2e_2e_2^*$ and in the rotating frame the off-diagonal entries of the constant propagator are $S$. For the two original propagators the product of the relevant entries is $e^{-\ii\lambda T}S(t)S(T-t)=-S(t)S(T-t)$.
+
+\begin{lemma}[Realizable upper estimate]\label{lem:upper}
+For these physical directions and $n\to\infty$ with $T$ bounded,
+\begin{equation}\label{eq:upper}
+ \Re\A=F(T)+\delta G(T)+O(T\delta^2+\delta^2/n).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Here the error must be smaller than $\delta^2$ when $T\to0$. Let $\beta=\pi/n$, $\psi_j=(2j+1)\beta$, and $a=\beta\cot\beta=1+O(n^{-2})$. The physical transfer, before making its bottom row Hermitian, is
+\[
+ L_j=\begin{pmatrix}1+|z|^2&\bar z w\\zw&w^2\end{pmatrix},\qquad
+ z=\sin\delta\cos\beta\,e^{\ii\psi_j},\qquad
+ w=1-\sin^2(\delta/2)(1+e^{2\ii\beta}).
+\]
+Compare with the exact propagator $U_a$ of the smooth control $a u_*$.
+On this step the integral of $a u_*$ is exactly $\delta\cos\beta\,e^{\ii\psi_j}$. Thus the linear off-diagonal terms match to $O(\delta^3)$ even as the frequency grows. In the exact second-order iterated integral the diagonal entries integrate $a^2e^{\pm 2\ii\lambda(t-s)}$ over a triangle of area $\delta^2/2$. Their real parts are $\delta^2/2+O(\delta^2/n^2)$ and imaginary parts $O(\delta^2/n)$. All terms of order three and above are $O(\delta^3)$ since the generator has norm at most one. Expanding $w$ now gives
+\[
+ L_j=U_a((j+1)\delta,j\delta)+\delta^2 D_0
+    +\ii\,\operatorname{diag}(b_j,c_j)+O(\delta^3+\delta^2/n^2)
+\]
+for real $b_j,c_j=O(\delta^2/n)$. Replacing $D_0$ by $a^2D_0$ is within this remainder. In a single insertion of the imaginary diagonal matrix, each surrounding propagator is $I+O(T)$, so its contribution to the \emph{real} first entry is $O(T\delta^2/n)$. The product expansion in Lemma~\ref{lem:approx} therefore gives
+\[
+ \Re\A=F(aT)+\delta K(a u_*,T)+O(T\delta^2+\delta^2/n).
+\]
+The time change to $aT$ gives the extremal rotation for that horizon. Since $|F'(t)|=O(t^3)$ on bounded intervals, $F(aT)-F(T)=O(T^4/n^2)=O(T\delta^2)$ there. The change in $K$ is $O(T/n^2)$, from the change in $|u|^2$ and the propagator integral equation. Multiplication by $\delta$ finishes the proof.
+\end{proof}
+\section{Fixed levels below one}
+\begin{proposition}\label{prop:levels}
+For every fixed $b<1$, let
+\[
+ T_b=\begin{cases}
+ \sqrt{\pi^2-\arccos(-b)^2},&-1\le b<1,\\
+ \sqrt{\pi^2+\operatorname{arcosh}(-b)^2},& b<-1.
+ \end{cases}
+\]
+Then $N_b(\delta)=\lceil T_b/\delta+G(T_b)/S(T_b)+o(1)\rceil$, where $S$ uses horizon $T_b$. This holds separately for $N_b^{\rm loc}$. The error can depend on $b$ and is not asserted uniform as $b\uparrow1$.
+\end{proposition}
+\begin{proof}
+Write $n=T_b/\delta+c$ with bounded $c$. The physical upper estimate is $b+\delta(G(T_b)-c S(T_b))+o(\delta)$. For the reverse estimate take any sequence of violations in this window. Since the continuous minimum is $F(T)$ and \eqref{eq:expansion} has bounded first-order coefficient, the associated continuous real parts tend to $b$.
+
+Here are details of the compactness step that fixes the first-order coefficient. Rescale to $[0,1]$, writing $v(x)=u(Tx)$. Extract a weakly convergent subsequence in $L^2$. The limit belongs to the closed convex set $|v|\le1$ almost everywhere. The propagators from zero are uniformly bounded and equicontinuous, hence have a uniformly convergent subsequence. In their integral equations one may pass to the limit by uniform convergence of the state followed by weak convergence of the control against each fixed square-integrable test function. The limiting propagator solves the equation at $T_b$ with the weak limit as control. Two-point propagators also converge uniformly by inversion, since the determinant is one.
+
+The limit attains $F(T_b)$, so Lemma~\ref{lem:continuous} gives a control of modulus one. Its $L^2$ norm is one, forcing strong convergence by the norm bound on the sequence. In particular squared moduli converge in $L^1$. Multiplication of the limiting control by a constant phase conjugates the propagator by a constant diagonal unitary. Conjugation of the control conjugates the propagator entrywise. Neither changes $K$. Thus $K\to G(T_b)$ along every such subsequence. Equation \eqref{eq:expansion} gives
+\[
+ \Re\A\ge b+\delta(G(T_b)-cS(T_b))+o(\delta).
+\]
+This excludes any sequence with $c\le G(T_b)/S(T_b)-\epsilon$. The physical estimate supplies every $c\ge G(T_b)/S(T_b)+\epsilon$ in the bounded window, and straight continuation proves the rest.
+\end{proof}
+For $b=0$ the horizon is $T_0=\pi\sqrt3/2$. Here $S(t)=\sqrt3\sin(t/\sqrt3)$, $S(T_0)=\sqrt3$, and $G(T_0)=3\sqrt3$ by the convolution above. This gives the correction three. At $b=-1$ one has $T_b=\pi$ and $S(t)=t$, so the correction is $\pi^2/3-1/2$.
+
+\section{The level one}
+Now let $n_*=(2\pi/\delta)^{2/3}$, $n=n_*+c$ with bounded $c$ and $T=n\delta$. We have $T\to0$, $nT^2\to4\pi^2$ and $\delta\sim T^3/(4\pi^2)$. The horizon shrinks and $F'(T)$ tends to zero, so the preceding fixed-horizon rigidity argument no longer suffices. Instead we use equality in the planar area bound.
+
+\begin{lemma}\label{lem:circle}
+Along any sequence of violations $\Re\A<1$ in this window, put $P=\int_0^T |u(t)|\dd t$ and $v(x)=u(Tx)$ for $x\in[0,1]$. Then $P/T\to1$ and
+\begin{equation}\label{eq:kexp}
+ K(u,T)=\frac{T}2\int_0^1 |v(x)|^2\dd x+
+          T^3\big(1/\pi^2+o(1)\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Recall Lemma~\ref{lem:area}. The real part is positive in this small-time window, and a violation rules out $P=0$. With $P=\sum\rho_j$ and $b_n=|B_n|$ from the discrete recursion, a violation implies
+\[
+  P^2/n+b_n^2<(\Im A_n)^2,\quad
+  \Im A_n=\Im\sum_j\overline{\Delta B_j}B_j+O(P^4).
+\]
+The closing segment contributes zero to the signed area and the perimeter is at most $P+b_n+O(P^3)$. Since $b_n=O(P^2)$, the signed area bound gives $nP^2\ge4\pi^2(1-o(1))$. Since $P\le T$ and $nT^2\to4\pi^2$, $P/T\to1$. In particular $|v|^2\to1$ in $L^1$, since $1-|v|^2\le2(1-|v|)$.
+
+Define $Z(x)=\int_0^x v(y)\dd y$. These Lipschitz paths start at zero and have speed at most one. At each time $j/n$ their values differ from $B_j/T$ by $O(T^2)$ uniformly. Indeed the summed error in replacing $\Delta B_j$ by $\delta v_j$ is $O(T^3)$, using $A_j-1=O(T^2)$ and $B_j=O(T)$, with the factor $\sqrt{1-\rho_j^2}$ giving a further error at most $O(T\delta^2)$. Thus $Z(1)\to0$ and
+\[
+ \frac{\Im A_n}{T^2}=\Im\int_0^1\overline{v(x)}Z(x)\dd x+o(1).
+\]
+For the integral on each segment the term quadratic in its own velocity is real. The violation inequality forces the limiting absolute value of this integral's imaginary part to be at least $1/(2\pi)$.
+
+Take any subsequential uniform limit of $Z$ after also extracting weak convergence of the velocities in $L^2$. The limit is closed, with derivative the weak limit, and the integral passes to the limit. The signed area inequality gives equality. In detail, for the limiting path $Z_0$ subtract its mean $m$. Then
+\[
+ \left|\Im\int_0^1\overline{Z_0'}(Z_0-m)\dd x\right|
+ \le\|Z_0'\|_2\|Z_0-m\|_2\le\frac{\|Z_0'\|_2^2}{2\pi}
+ \le\frac1{2\pi}.
+\]
+Equality in complex Cauchy--Schwarz and in taking the imaginary part yields $Z_0'=\pm2\pi\ii(Z_0-m)$. The initial value and speed fix a circle of radius $1/(2\pi)$ through the origin, traversed once at unit speed. Every such limit has $\int_0^1 |Z_0(x)|^2\dd x=1/(2\pi^2)$.
+
+To compute $K$, write $D_0=I/2-2e_2e_2^*$. Expanding the propagator by iterated integrals gives, uniformly in $x$ and $v$,
+\begin{align*}
+ \Re U_{11}(T,0)&=1+\tfrac12 T^2|Z(1)|^2+O(T^4),\\
+ U_{12}(T,Tx)&=T\overline{(Z(1)-Z(x))}+O(T^3),\\
+ U_{21}(Tx,0)&=TZ(x)+O(T^3).
+\end{align*}
+Only even powers occur in the diagonal, and the real second-order coefficient is half the integral over the full unit square by conjugate symmetry. The $T^3$ coefficient in $K$ therefore tends to $2\int |Z_0|^2=1/\pi^2$. This gives \eqref{eq:kexp} because every convergent subsequence yields the same number.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:offset} at level one]
+By Lemmas~\ref{lem:approx} and \ref{lem:circle}, time change, and $\int_0^1|v|^2\ge(P/T)^2$, a violating sequence in this window satisfies
+\[
+ \Re\A\ge F(P)+P^2/(2n)+\delta T^3/\pi^2+o(T^6).
+\]
+Here $T\delta^2=o(T^6)$. On $[P,T]$, the derivative of $F(x)+x^2/(2n)$ is
+$-x^3/(2\pi^2)+x/n+O(x^5)<0$ eventually by $P/T\to1$ and $nT^2\to4\pi^2$. Replace $P$ by $T$ for a lower bound.
+
+For the matching upper construction use Lemma~\ref{lem:upper}. The same expansion of $K$ applies to the exact rotating control with $Z(1)=0$ and a circle, giving $G(T)=T/2+T^3/\pi^2+O(T^5)$. Thus the upper construction and the lower bound for a violation have the same expression up to $o(\delta^2)$,
+\[
+ F(T)+\delta T/2+\delta T^3/\pi^2.
+\]
+Use $F(T)=1-T^4/(8\pi^2)-T^6/(16\pi^4)+O(T^8)$. Put $T_* =n_*\delta$ so that $T_*^3=4\pi^2\delta$. At $T=T_*+c\delta$ the expression is
+\[
+ 1+\delta^2(3-3c/2)+o(\delta^2).
+\]
+The leading quartic and linear terms cancel at $T_*$. Their combined derivative contributes $-3c/2$, the sixth-order term contributes $-1$ and the remaining energy term contributes $4$. This excludes $c\le2-\epsilon$ and constructs violations for $c\ge2+\epsilon$ in the bounded window. The straight extension argument proves the statement.
+\end{proof}
+
+\section{Numerical checks and limits}
+Take the physical family $\phi_j=2\pi j/n$. For the first three columns choose $\delta=2\pi/k^{3/2}$ and report $(\Re\A-1)/\delta^2$. For the last three choose $\delta=\pi\sqrt3/(2k)$ and report $\Re\A/(\sqrt3\delta)$. The column labels give the number of turns. These are floating-point illustrations from the physical transfer.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $k+1$ & $k+2$ & $k+3$ & $k+2$ & $k+3$ & $k+4$\\
+\midrule
+50   &2.126&0.603&$-1.050$&1.420&0.450&$-0.602$\\
+200  &1.650&0.137&$-1.407$&1.106&0.108&$-0.910$\\
+1000 &1.530&0.027&$-1.482$&1.021&0.021&$-0.982$\\
+2000 &1.515&0.013&$-1.491$&1.011&0.011&$-0.991$\\
+\midrule
+Limit &1.5&0&$-1.5$&1&0&$-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two central columns within the groups approach zero. Their finite signs do not settle the rounding for the best possible path. Establishing that next correction would require tighter control of discrete near-minimizers. No priority is claimed for the continuous control result. A second implementation of the wedge contraction and scalar recurrence reproduced the table at 55 decimal digits. The analytic proofs still require independent specialist review.

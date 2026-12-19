@@ -1,0 +1,147 @@
+\chapter{Two scales for nearly straight paths}\label{ch:cone}
+\section{A cone of forward directions}
+Let $0<\delta<\pi/2$ be measured in radians. Among paths whose \emph{forward} directions all lie within angle $\delta$ of one common axis, let $N_b(\delta)$ be the least number of turns for which $\Re\A<b$. Allow the value infinity. The subscript $b$ will be one or zero. Such paths have distinct points because their projection on the axis increases strictly. Their polygonal lines also have no nonadjacent intersections.
+
+\begin{theorem}\label{th:cone}
+As $\delta$ decreases to zero,
+\begin{equation}\label{eq:maincone}
+ N_1(\delta)=(2\pi/\delta)^{2/3}+O(1),\qquad
+ N_0(\delta)=\frac{\pi\sqrt3}{2\delta}+O(1).
+\end{equation}
+Both are finite for every positive half-angle. The same asymptotics hold if only the individual turns are required to be of angle at most $2\delta$.
+\end{theorem}
+The lower estimates below use only the individual bound, since $s_j\le\sin^2\delta\le\delta^2$. Both upper estimates use \eqref{eq:spinspiral} with an actual common axis. Thus even a narrow cone with nonempty interior permits a violation. If the boundary is excluded, one can use $\delta-\delta^3$ for the constructions without changing the assertions.
+
+\section{An area bound for the first violation}
+Write $\rho_j=\sqrt{s_j}$, $P=\sum_{j=0}^{n-1}\rho_j$ and $D=\sum_j\rho_j^2$. First use the Hermitian transfer \eqref{eq:step}. All error constants in this section are uniform in the number of turns and in the allowed directions when $P$ is small.
+
+\begin{lemma}\label{lem:area}
+For $P\to0$, $\max_j|B_j|=O(P)$ and $\max_j|A_j-1|=O(P^2)$. With $b=|B_n|$ one has
+\[
+ |\Im A_n|\le \frac{(P+b+O(P^3))^2}{2\pi}+O(P^4).
+\]
+\end{lemma}
+\begin{proof}
+Each transfer has operator norm at most $1+\rho_j$, since its difference from $I$ squares to $\rho_j^2 I$. Thus all states have norm at most $e^P$. Summing the increments of $B$ gives $O(P)$ and then summing those of $A$ gives $O(D+P^2)=O(P^2)$. Write $\Delta B_j=B_{j+1}-B_j$. Then
+\[
+ \sum|\Delta B_j-\bar h_j|\le O(P^2)\sum\rho_j+O(P)D=O(P^3).
+\]
+The increment $s_j A_j$ contributes only $O(P^4)$ to the total imaginary part. Hence
+\begin{equation}\label{eq:area}
+ \Im A_n=\Im\sum_j \overline{\Delta B_j}\, B_j+O(P^4).
+\end{equation}
+Close the polygon $B_0,\ldots,B_n$ by a line to the origin. This adds no signed area, and the perimeter is at most $P+b+O(P^3)$. With counterclockwise area taken as positive, the leading term in \eqref{eq:area} is \emph{minus} twice the signed area.
+
+For completeness a closed, possibly self-intersecting, polygon of length $\ell$ has twice its absolute signed area at most $\ell^2/(2\pi)$. Parametrize by arc length and subtract the mean. Cauchy--Schwarz bounds the integral of $\Im(\bar u u')$ in absolute value by $\norm u_2\norm{u'}_2$. Expanding the mean-zero periodic function in Fourier modes gives $\norm u_2\le\ell\norm{u'}_2/(2\pi)$, while $\norm{u'}_2^2=\ell$. Constant polygons are immediate. This proves the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:one}
+The first estimate in \eqref{eq:maincone} holds.
+\end{proposition}
+\begin{proof}
+Put $n_*=(2\pi/\delta)^{2/3}$. For a lower bound it suffices to consider $n\le2n_*$. Thus $P\le n\delta=O(\delta^{1/3})$. If $\Re A_n<1$, then $\Re A_n>0$ for small $\delta$ by Lemma~\ref{lem:area}, and \eqref{eq:energyboth} implies
+\[
+ D+b^2\le E_n-1+b^2<(\Im A_n)^2 .
+\]
+In particular $P>0$ and $b=O(P^2)$. Squaring the area bound, retaining the term linear in $b$, yields
+\[
+ P^2/n+b^2 < P^4/(4\pi^2)+O(P^3b+P^6).
+\]
+Here $D\ge P^2/n$ and terms $P^2b^2$ are $O(P^6)$. Absorb $CP^3b\le b^2/2+C^2P^6/2$ to obtain $nP^2\ge 4\pi^2(1-O(P^2))$. It follows that
+$n^3\delta^2\ge4\pi^2(1-O(\delta^{2/3}))$, hence $n\ge n_*-O(1)$.
+
+For the other direction take $\phi_j=2\pi j/n$ in \eqref{eq:spinspiral}. Uniformly for $n_*/2\le n\le2n_*$ write $L=n\delta$. We have $\delta=O(L^3)$, $1/n=O(L^2)$ and
+\[
+ z_j=\sin\delta\cos(\pi/n)e^{2\pi\ii(j+1/2)/n},
+ \qquad w_j=1+O(\delta^2).
+\]
+Set $v_j=\delta e^{2\pi\ii(j+1/2)/n}$, $U_j=\sum_{k<j}v_k$. Then
+$\sum|z_j-v_j|=O(L(\delta^2+n^{-2}))=O(L^5)$.
+By \eqref{eq:physical} the states are uniformly bounded, $B_j=O(L)$ and $A_j-1=O(L^2)$ as before. In the lower row, summing the errors from $A_j-1$, $w_j-1$ and $z_j-v_j$ gives
+$\sum|\Delta B_j-v_j|=O(L^3)$. Hence $B_j=U_j+O(L^3)$ and $B_n=O(L^3)$.
+
+The upper row gives $\Im A_n=\Im\sum\bar v_j U_j+O(L^4)$. The regular polygon of side length $\delta$ has twice its area equal to $n\delta^2\cot(\pi/n)/2$, by dividing into triangles. Consequently
+\[
+ |\Im A_n|=L^2/(2\pi)+O(L^4),\qquad
+ E_n-1=n\delta^2(1+O(L^2)).
+\]
+For the latter equality, use the exact form in Lemma~\ref{lem:energy}. After division by $s_j$ its value is $1+O(L^2)$ because $B_j=O(L)$, $|h_j|=O(\delta)$ and $A_j=1+O(L^2)$. Also $s_j=\delta^2(1+O(\delta^2+n^{-2}))$. Changing the phase of the last row leaves the calculation unchanged. It follows that
+\begin{equation}\label{eq:threshold}
+ (\Re A_n)^2-1=n\delta^2\left[1-\left(\frac{n}{n_*}\right)^3+O(1/n_*)\right].
+\end{equation}
+The errors are uniform in the specified interval. Thus choosing $n=\lceil n_*+K\rceil$ for a sufficiently large fixed $K$ makes the right side negative. This proves $N_1\le n_*+O(1)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+\begin{scope}[shift={(-3.2,0)}]
+\draw[ink!40,->] (-1.6,0)--(1.7,0);
+\draw[ink!40,->] (0,-1.55)--(0,1.65);
+\draw[teal] (0,0) circle (1.3);
+\foreach \j in {0,...,10}{
+\fill[ink] ({360*\j/11+180*\j}:1.3) circle (1.8pt);}
+\foreach \j in {0,1,2}{
+\draw[rust,->,thick,shorten >=3pt] ({360*\j/11+180*\j}:1.3)--({360*(\j+1)/11+180*(\j+1)}:1.3);}
+\node[below,font=\small] at (0,-1.72) {Forward directions from above};
+\end{scope}
+\begin{scope}[shift={(3.2,0)}]
+\draw[ink!40,->] (-1.6,0)--(1.7,0);
+\draw[ink!40,->] (-1.28,-1.55)--(-1.28,1.65);
+\fill[pale] (180:1.28) \foreach \j in {1,...,11}{--({180+360*\j/11}:1.28)} -- cycle;
+\foreach \j in {0,...,10}{
+\draw[teal,thick,->,shorten >=1pt] ({180+360*\j/11}:1.28)--({180+360*(\j+1)/11}:1.28);}
+\fill[rust] (180:1.28) circle (2.8pt);
+\node[left] at (180:1.28) {$0$};
+\node[below,font=\small] at (0,-1.72) {Leading polygon of $B_j$};
+\end{scope}
+\end{tikzpicture}
+\caption{A slowly rotating azimuth combined with alternating signs. The regular polygon is the leading term of the transfer calculation. Its signed area controls the imaginary part. Both drawings are schematic.}
+\end{figure}
+
+\section{The cost of a negative real part}
+For a sign change the total turning scale $n\delta$ is of order one. Consider the differential system
+\begin{equation}\label{eq:flow}
+ \dot A=\bar u B,\qquad \dot B=u A,\qquad |u|\le1,\qquad (A(0),B(0))=(1,0).
+\end{equation}
+It preserves $|A|^2-|B|^2=1$. The system is a horizontal motion on $\mathrm{SU}(1,1)$, a setting with classical sub-Riemannian distance formulas \cite{grong}. We include a direct calculation for the free endpoint condition on $\arg A$, to avoid dependence on metric normalization. We allow measurable controls and absolutely continuous solutions. For a lower bound each discrete path is compared with a continuous motion. For an upper bound we need to approximate only the particular rotating control. The endpoint phase is prescribed and the transverse coordinate is free.
+
+\begin{lemma}[Cost of phase]\label{lem:cost}
+Let $\theta$ be the continuous argument of $A$ starting at zero. If $\Theta=|\theta(T)|$ for a solution of \eqref{eq:flow}, then
+\[
+ T\ge\sqrt{\Theta^2+\pi\Theta}.
+\]
+Equality can be attained for every $\Theta>0$.
+\end{lemma}
+\begin{proof}
+Write $\rho=\arsinh |B|$, so $A=e^{\ii\theta}\cosh\rho$. Both $\rho$ and $\theta$ are absolutely continuous. Where $\rho>0$, $|\dot A|\le\sinh\rho$ gives
+\[
+ (\dot\rho)^2+\coth^2\rho\,(\dot\theta)^2\le1.
+\]
+At $\rho=0$, $\dot\theta=0$ and $|\dot\rho|\le1$ almost everywhere. If $M=\max\rho>0$ choose $\lambda=\coth M>1$. Apply Cauchy--Schwarz to the last inequality with the unit vector $(\sqrt{1-\lambda^2\tanh^2\rho},\lambda\tanh\rho)$ and absolute speeds. The path reaches $M$, hence
+\[
+ T\ge\lambda\Theta+\int_0^M\sqrt{1-\lambda^2\tanh^2 r}\dd r
+ =\lambda\Theta+\tfrac\pi2\big(\lambda-\sqrt{\lambda^2-1}\big).
+\]
+For the integral substitute $\lambda\tanh r=\sin v$. This gives $\lambda\int_0^{\pi/2}\cos^2v/(\lambda^2-\sin^2v)\dd v$ and the remaining elementary integral follows by putting $x=\tan v$. Minimizing over $\lambda>1$ yields the bound. The case $M=0$ is immediate.
+
+For attainment let $\kappa=\sqrt{\lambda^2-1}$ with $\lambda/\kappa=1+2\Theta/\pi$. Take $u=e^{2\ii\lambda t}$. Substitution gives
+\[
+ A=e^{-\ii\lambda t}(\cos\kappa t+\ii(\lambda/\kappa)\sin\kappa t),
+ \qquad B=e^{\ii\lambda t}\sin(\kappa t)/\kappa .
+\]
+At $T=\pi/(2\kappa)=\sqrt{\Theta^2+\pi\Theta}$ the continuous phase is $-\Theta$. The real part inside the parentheses stays nonnegative up to this time, fixing the argument branch.
+\end{proof}
+
+\begin{proposition}\label{prop:zero}
+The second estimate in \eqref{eq:maincone} holds.
+\end{proposition}
+\begin{proof}
+Set $T_0=\pi\sqrt3/2$. For the lower bound assume $n\delta\le T_0+1$ and take $u=\bar h_j/\delta$ on each time interval of length $\delta$. Its modulus is at most one. For $G(u)=\left(\begin{smallmatrix}0&\bar u\\u&0\end{smallmatrix}\right)$ the discrete transfer in \eqref{eq:step} differs from $\exp(\delta G(u))$ by $O(\delta^2)$ uniformly, since $s_j\le\delta^2$. Each factor has norm at most $e^\delta$. Telescoping the product difference bounds the final error by $O(n\delta^2)=O(\delta)$. If the discrete real part is negative, the continuous endpoint has real part at most $O(\delta)$. As $|A|\ge1$, its continuous argument has absolute value at least $\pi/2-O(\delta)$. Lemma~\ref{lem:cost} gives $n\delta\ge T_0-O(\delta)$.
+
+For the upper bound use the trajectory in Lemma~\ref{lem:cost} at $\Theta=\pi/2$, so $\lambda=2/\sqrt3$. Take the physical spinors \eqref{eq:spinspiral} with $\phi_j=2\lambda j\delta$. Then $z_j=\delta e^{2\ii\lambda j\delta}+O(\delta^2)$ and $w_j=1+O(\delta^2)$. Each physical step differs by $O(\delta^2)$ from the exact smooth flow on the corresponding time interval. Indeed $G$ is bounded with bounded derivative, so the integral equation gives the first-order expansion with that remainder. Telescoping again gives a uniform $O(\delta)$ endpoint error up to time $T_0+1$.
+
+At $T_0$, $\Re A=0$ and $\Re\dot A=-1/\kappa=-\sqrt3$ by the explicit solution. Taking $n=\lceil T_0/\delta+K\rceil$ for a sufficiently large fixed $K$ forces the discrete real part below zero. This proves the upper bound. The construction for arbitrarily small apertures is also available inside every larger cone.
+\end{proof}
+
+The constants in \eqref{eq:maincone} therefore describe two distinct phenomena. An almost closed excursion of the transverse component can make the real part slightly smaller than one. Moving the phase through a right angle requires a longer path. In each case the error term bounds an additive number of turns. Chapter~\ref{ch:precision} determines the two additive offsets up to an error tending to zero before rounding.
