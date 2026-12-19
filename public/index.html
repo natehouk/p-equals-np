@@ -36,6 +36,11 @@
 <body>
   <div class="page">
 
+    <nav aria-label="On this page">
+      <a href="#thesis">Thesis</a>
+      <a href="#research">Other Mathematics Research</a>
+    </nav>
+
     <header class="masthead masthead--source">
       <h1><span class="eq">P = NP</span></h1>
       <p class="standfirst">A thesis on the asymptotic and quantum resolution of <span class="cc">P</span> versus <span class="cc">NP</span></p>
@@ -100,6 +105,34 @@
       <section aria-labelledby="h-cite">
         <h2 id="h-cite">Cite as</h2>
         <p>N. J. Houk, “<span class="eq">P = NP</span>: a thesis on the asymptotic and quantum resolution of P versus NP,” 26 November 2026. <a href="https://pequalsnp.org/">https://pequalsnp.org</a></p>
+      </section>
+
+      <section class="research" id="research" aria-labelledby="h-research" tabindex="-1">
+        <h2 id="h-research">Other Mathematics Research</h2>
+
+        <article>
+          <h3>A connected 39-index counterexample to Malkoun’s Conjecture D</h3>
+          <p>Take a Hermitian positive semidefinite matrix and two groups of permutations, each preserving its own partition of the indices. For each allowed pair of row and column permutations, multiply the resulting diagonal entries. Conjecture D asks whether the real part of the sum is at least the original diagonal product times the number of permutations common to both groups.</p>
+          <p>Here the allowed swaps form one path through 39 indices. Only the identity belongs to both groups. The matrix has 13 orthogonal blocks, so every term that swaps across blocks vanishes. Each block contributes 16 + 2i. Raising this to the thirteenth power gives a real part of −228,147,982,434,304, below the diagonal product of 2,541,865,828,329.</p>
+          <p>Lean checks the path, the Gram identity and the exact sum. The written proof explains separately why a complex Gram matrix is positive semidefinite. This AI-assisted example makes no priority claim. Refuting D alone leaves the geometric tree question open.</p>
+          <ul>
+            <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/proof.md">Mathematical proof</a></li>
+            <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/Counterexample.lean">39-index certificate in Lean</a></li>
+            <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/literature.md">Prior counterexamples and scope</a></li>
+          </ul>
+        </article>
+
+        <article>
+          <h3>Cancellation and phase in tree amplitudes</h3>
+          <p><strong>AI-generated thesis, draft 2.</strong> The results are proposed and have had no external specialist review. No priority is claimed.</p>
+          <p>Can the terms of a tree’s permutation sum cancel completely? The thesis gives a branching tree with 12 vertices whose normalized sum is zero. Changing one leaf raises it to 18. For paths with positive diagonal entries, the thesis proposes that the magnitude of the sum divided by the diagonal product is at least one. A complex number can have large magnitude even when its real part is negative.</p>
+          <p>Lean checks the full sum for that example and a squared path bound given Gram vectors and the required square roots. Constructing those inputs from a positive semidefinite matrix is outside Lean. Separate integer checks cover a finite test for ten vertices. The geometric reduction and the thesis as a whole have no complete formal verification.</p>
+          <ul>
+            <li><a href="https://raw.githubusercontent.com/natehouk/p-equals-np/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/thesis/Thesis.pdf">Read the thesis (PDF)</a></li>
+            <li><a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/GENERAL.md">Proofs and hypotheses</a> · <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/REPORT.md">Finite checks</a> · <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/order-ten/report.md">Ten-vertex test</a></li>
+            <li>Lean sources for the <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/Verify.lean">local sums</a>, <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/Global.lean">branching tree</a>, <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/Path.lean">path bound</a>, <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/Sharp.lean">equality case</a> and <a href="https://github.com/natehouk/p-equals-np/blob/93c1113761208b8dfdf09f31a6a5bd37cf615255/mathematics/tree-amplitudes/Colors.lean">global path sum</a></li>
+          </ul>
+        </article>
       </section>
 
       <p class="colophon">© 2026 Nathaniel J. Houk. Set in Libertinus Serif and Libertinus Sans. The rule in the margin draws the argument as a graph: one path, a branch that holds both answers, and its collapse. <a href="https://github.com/natehouk/p-equals-np">Source on GitHub</a>.</p>
