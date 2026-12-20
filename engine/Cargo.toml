@@ -1,0 +1,9 @@
+[package]
+name = "engine"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde_json = { version = "1", features = ["raw_value"] }
+serde_yaml_ng = "0.10.0"
+sha2 = "0.10"

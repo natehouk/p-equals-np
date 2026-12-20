@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{TITLE}</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/census.css">
+</head><body><main class="census">
+<nav aria-label="Research"><a href="/">Home</a><a href="/census/">Paper index</a>
+<a download="square-free-census.html" href="index.html">Download paper (HTML)</a>
+<a href="data.json" download>Data (JSON)</a></nav>
+<article>
+<p>Computational notes · Extremal graph theory</p>
+<h1>{TITLE}</h1>
+<p>Source snapshot <time datetime="{DATE}">{DATE}</time> UTC</p>
+<h2>Abstract</h2>
+<p>We enumerate labelled simple graphs without four-cycles on 4 through {N} vertices,
+grouped by minimum degree. A second enumeration by edges checks every frequency.
+We recover small cycle–star Ramsey numbers from this distribution and measure
+how many labelled graphs attain the threshold. This finite replication makes
+no claim of novelty or resolution.</p>
+<h2>Two questions about one distribution</h2>
+<p>Let C₄ be a cycle on four distinct vertices. Extra edges among these vertices
+are allowed. On the fixed vertex set 0,…,n−1, write H(n,d) for the number of
+undirected loopless C₄-free graphs with minimum degree exactly d. Let D(n)
+be the greatest occupied d. The least minimum degree forcing a C₄ is then
+f(n) = D(n)+1. <a href="https://www.erdosproblems.com/85">Erdős 85</a>
+asks whether f(n+1) ≥ f(n) for all sufficiently large n.</p>
+<p>Let R(m) be the least order of a complete graph in which every red–blue
+edge colouring contains a red C₄ or a blue star with m leaves.
+<a href="https://www.erdosproblems.com/552">Erdős 552</a> asks for R(m),
+including whether for every c &gt; 0 infinitely many m satisfy
+R(m) ≤ m + √m − c. Both entries were marked open in the linked
+<a href="{STATUS}">Erdős registry</a> at retrieval. We matched the
+<a href="{GRAPH}">graph catalogue</a> by number and reviewed statement.</p>
+<p>Take the red graph G. Its blue complement has maximum degree
+n−1−δ(G), where δ denotes minimum degree. Hence the number of colourings
+avoiding both targets is the sum of H(n,d) over d ≥ n−m.
+The sum vanishes exactly when n−D(n) &gt; m. The first vanishing order
+gives R(m), since an avoiding colouring restricts to every smaller order.
+At order three the all-red triangle avoids both targets for every positive m.</p>
+<h2>Enumeration and checks</h2>
+<p>Insert vertices in label order. For each new vertex try every subset S of old
+vertices as neighbours. Reject S exactly when an old vertex has at least two
+neighbours in S. Those two edges and the two new edges close a square.
+Conversely any newly formed square gives such a pair adjacent to the new
+vertex. Each graph has a unique insertion history by deletion of the last label.
+We keep one maximizer and count every leaf by minimum degree.</p>
+<p>Separately we branch on absence or presence of each unordered pair in
+lexicographic order in a Boolean matrix. We suppress a present branch if
+a three-edge path already joins the endpoints. With r undecided pairs after this
+choice, exactly 2ʳ completions are excluded. The excluded mass plus visited leaves
+must equal 2 raised to n(n−1)/2. We check the full histograms, symmetry,
+diagonal, cycle exclusion and degree of each recorded witness.</p>
+<h2>Results</h2>
+<table><caption>Labelled graphs by minimum degree. Higher bins are empty.</caption>
+<thead><tr><th scope="col">n</th><th scope="col">d = 0</th><th scope="col">d = 1</th><th scope="col">d = 2</th><th scope="col">f(n)</th></tr></thead>
+<tbody>{ROWS}</tbody></table>
+<p>{RAMSEY} These agree with the table on page 80 of
+<a href="https://www.renyi.hu/~p_erdos/1989-32.pdf">Burr, Erdős, Faudree,
+Rousseau and Schelp, Some Complete Bipartite Graph–Tree Ramsey Numbers</a>,
+Annals of Discrete Mathematics 41 (1989), 79–90.</p>
+<p>For example, at m = 3 the 27 avoiding colourings on five vertices disappear
+at six because the required red minimum degree rises from two to three.
+The 27 can also be understood directly. A triangle-free example needs a cycle
+by minimum degree, hence a spanning pentagon with no chord, giving 12 choices.
+With a triangle, each outside vertex meets at most one triangle vertex to avoid
+a square. The two outside vertices must therefore be adjacent and attach to the
+same triangle vertex, again to avoid a square. The resulting two triangles
+sharing a centre give five choices of centre and three pairings, hence 15 more.</p>
+<h2>Scope and reproducibility</h2>
+<p>The plateau beginning at order five gives no evidence sufficient to infer
+eventual monotonicity. A <a href="https://hexagonmath.org/pdf/2611.00091v2">2026
+verification report on order 49</a> describes a finite drop from 48 to 49.
+Our computation does not check that report or control the infinitely many
+orders in either question. Both implementations share a compiler and the
+same mathematical reduction.</p>
+<p>From the <a href="https://github.com/natehouk/p-equals-np/tree/master/engine">Rust source</a>
+run <code>cargo run --release --locked --manifest-path engine/Cargo.toml -- reproduce {N}</code>.
+Compare the resulting JSON array with the rows in the data download.
+Witness entry i encodes the neighbours of i by setting bit j for neighbour j,
+starting with the least significant bit. Counts start at degree zero.</p>
+<p><strong>AI disclosure.</strong> An OpenAI coding agent selected the cases,
+wrote the programs and drafted this paper. The cross-checks are computational.
+No human peer review is implied.</p>
+</article></main></body></html>
