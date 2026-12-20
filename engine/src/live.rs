@@ -31,9 +31,11 @@ fn save_queue(path: &Path, t: u64, mut snapshot: Value, dry: bool) {
         snapshot["items"].as_array().unwrap().len()
     );
     if old != body && !dry {
-        let tmp = path.with_extension(format!("tmp-{}", std::process::id()));
+        let stage = stage_dir(path.parent().unwrap());
+        let tmp = stage.join("snapshot");
         write(&tmp, &body);
         fs::rename(tmp, path).unwrap();
+        fs::remove_dir(stage).unwrap();
     }
 }
 
@@ -60,8 +62,7 @@ fn cube_note(dir: &Path, t: u64, candidate: &Value, dry: bool) {
         assert_eq!(regular(&dir.join("data.json")), manifest);
         assert_eq!(regular(&dir.join("index.html")), html);
     } else if !dry {
-        let tmp = dir.with_extension(format!("stage-{}", std::process::id()));
-        fs::create_dir(&tmp).unwrap();
+        let tmp = stage_dir(dir.parent().unwrap());
         write(&tmp.join("data.json"), &manifest);
         write(&tmp.join("index.html"), &html);
         fs::rename(tmp, dir).unwrap();

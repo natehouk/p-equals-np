@@ -90,9 +90,31 @@ fn write(p: &Path, s: &str) {
     f.write_all(s.as_bytes()).unwrap();
     f.sync_all().unwrap()
 }
+// Never reuse a pre-existing path, even if an interrupted process had our PID.
+fn stage_dir(parent: &Path) -> std::path::PathBuf {
+    let base = format!(".stage-{}", std::process::id());
+    for i in 0..128 {
+        let path = if i == 0 {
+            parent.join(&base)
+        } else {
+            parent.join(format!("{base}-{i}"))
+        };
+        match fs::create_dir(&path) {
+            Ok(()) => return path,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => panic!("cannot create stage: {e}"),
+        }
+    }
+    panic!("no available stage directory")
+}
+
 fn publish(root: &Path, t: u64, sources: Value, dry: bool) {
     let n = limit(t);
-    let data = rows(n);
+    publish_verified(root, t, sources, dry, &rows(n))
+}
+
+fn publish_verified(root: &Path, t: u64, sources: Value, dry: bool, data: &Value) {
+    let n = limit(t);
     let mut orders = vec![];
     let idx = root.join("index.html");
     if exists(root) {
@@ -131,22 +153,23 @@ fn publish(root: &Path, t: u64, sources: Value, dry: bool) {
             pending = Some((dir, body, manifest))
         }
     }
-    let current = if exists(&idx) {
-        regular(&idx)
-    } else {
-        String::new()
+    // Validate against the archive before adding a new edition. Only one
+    // completed rename can be outstanding, including the first publication.
+    let current = exists(&idx).then(|| regular(&idx));
+    let archived = index(&orders);
+    let repair = match current.as_deref() {
+        Some(body) if !orders.is_empty() && body == archived => false,
+        Some(body) if orders.len() >= 2 && body == index(&orders[..orders.len() - 1]) => true,
+        None if orders.len() <= 1 => !orders.is_empty(),
+        _ => panic!("index mismatch"),
     };
     if pending.is_some() {
-        assert!(current == index(&orders) || (orders.is_empty() && current.is_empty()));
-        orders.push(n)
-    }
-    let next = index(&orders);
-    if current == next {
+        orders.push(n);
+    } else if !repair {
         println!("Verified through {n}. No changes.");
         return;
     }
-    // Recover an interrupted run after the immutable directory rename.
-    assert!(current.is_empty() || current == index(&orders[..orders.len() - 1]));
+    let next = index(&orders);
     println!(
         "{} edition n{n}",
         if dry { "Would publish" } else { "Publishing" }
@@ -157,8 +180,13 @@ fn publish(root: &Path, t: u64, sources: Value, dry: bool) {
     if !exists(root) {
         fs::create_dir(root).unwrap()
     }
-    let stage = root.join(format!(".stage-{}", std::process::id()));
-    fs::create_dir(&stage).unwrap();
+    let stage = stage_dir(root);
+    // Repair first so another interruption cannot leave the index two behind.
+    if repair && pending.is_some() {
+        let tmp = stage.join("repair");
+        write(&tmp, &archived);
+        fs::rename(tmp, &idx).unwrap();
+    }
     if let Some((dir, body, manifest)) = pending {
         let tmp = stage.join("edition");
         fs::create_dir(&tmp).unwrap();
@@ -200,4 +228,87 @@ fn pipeline() {
     fs::write(file, "{}").unwrap();
     assert!(std::panic::catch_unwind(|| publish(&dir, START + 1, Value::Null, false)).is_err());
     fs::remove_dir_all(dir).unwrap()
+}
+
+#[cfg(test)]
+mod recovery {
+    use super::*;
+    // Exercise filesystem transitions with synthetic rows for the two largest orders.
+    fn fixture() -> Value {
+        let mut data = rows(6);
+        for n in 7..=8 {
+            data.as_array_mut().unwrap().push(json!({
+                "n":n,"histogram":[0,0,1],"f":3,"first_forced_star_limit":n-3
+            }));
+        }
+        data
+    }
+    #[test]
+    fn across_windows() {
+        let data = fixture();
+        for k in [6, 7] {
+            let root = stage_dir(&env::temp_dir());
+            let idx = root.join("index.html");
+            let run = |n: u64, dry| {
+                publish_verified(&root, START + (n - 6) * WEEK, Value::Null, dry, &data)
+            };
+            run(6, false);
+            if k == 6 {
+                fs::remove_file(&idx).unwrap()
+            } else {
+                run(7, false);
+                fs::write(&idx, index(&[6])).unwrap();
+            }
+            run(k + 1, true);
+            assert!(!root.join(format!("n{}", k + 1)).exists());
+            if k == 6 {
+                assert!(!exists(&idx))
+            } else {
+                assert_eq!(regular(&idx), index(&[6]))
+            }
+            run(k + 1, false);
+            let orders: Vec<_> = (6..=k as usize + 1).collect();
+            assert_eq!(regular(&idx), index(&orders));
+            run(k + 1, false);
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+    #[test]
+    fn reject_invalid_index_and_archive() {
+        let root = stage_dir(&env::temp_dir());
+        let idx = root.join("index.html");
+        let data = fixture();
+        let run =
+            |n: u64| publish_verified(&root, START + (n - 6) * WEEK, Value::Null, false, &data);
+        for k in 6..=8 {
+            run(k)
+        }
+        for bogus in [index(&[6]), index(&[7, 8]), String::new()] {
+            fs::write(&idx, &bogus).unwrap();
+            assert!(std::panic::catch_unwind(|| run(8)).is_err());
+            assert_eq!(regular(&idx), bogus);
+        }
+        fs::remove_file(&idx).unwrap();
+        assert!(std::panic::catch_unwind(|| run(8)).is_err());
+        fs::write(&idx, index(&[6, 7])).unwrap();
+        fs::write(root.join("n8/index.html"), "changed").unwrap();
+        assert!(std::panic::catch_unwind(|| run(8)).is_err());
+        assert_eq!(regular(&idx), index(&[6, 7]));
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn leave_stale_paths_intact() {
+        let root = stage_dir(&env::temp_dir());
+        let name = format!(".stage-{}", std::process::id());
+        let stale = root.join(&name);
+        fs::create_dir(&stale).unwrap();
+        write(&stale.join("marker"), "keep");
+        let collision = root.join(format!("{name}-1"));
+        write(&collision, "other");
+        publish(&root, START, Value::Null, false);
+        assert_eq!(regular(&stale.join("marker")), "keep");
+        assert_eq!(regular(&collision), "other");
+        assert_eq!(regular(&root.join("index.html")), index(&[6]));
+        fs::remove_dir_all(root).unwrap();
+    }
 }
