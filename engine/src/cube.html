@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deleting one edge per square in small hypercubes</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/census.css">
+</head><body><main class="census">
+<nav aria-label="Research"><a href="/">Home</a><a href="/census/">Paper index</a>
+<a download="cube.html" href="index.html">Download paper (HTML)</a>
+<a download href="data.json">Witnesses (JSON)</a></nav>
+<article><p>Computational notes · Extremal graph theory</p>
+<h1>Deleting one edge per square in small hypercubes</h1>
+<p>Source snapshot <time datetime="{DATE}">{DATE}</time> UTC</p>
+<h2>Abstract</h2>
+<p>We count the labelled spanning subgraphs of the two-, three- and four-dimensional
+cubes attaining the elementary incidence bound for avoiding a four-cycle.
+Two enumerations agree on the complete sets of extremizers. These small cases
+illustrate when local constraints can be tight simultaneously.</p>
+<h2>Question and context</h2>
+<p>The graph Q<sub>d</sub> has binary strings of length d as vertices.
+Edges join strings differing in one place. Of its M = d·2<sup>d−1</sup>
+edges, how many can we keep without a cycle on four distinct vertices?
+Write E(d) for the maximum. <a href="https://www.erdosproblems.com/86">Erdős 86</a>
+asks whether E(d)/M tends to one half. The
+<a href="{GRAPH}">graph catalogue</a> and <a href="{STATUS}">community registry</a>
+listed the question as open at the recorded snapshot.</p>
+<p>The half-density benchmark has a simple construction. Keep the edges whose
+endpoint of lower Hamming weight (number of ones) has even weight.
+Each square has edges starting at two consecutive weights, so it loses two edges.
+Counting edges by direction gives half the edges in each direction for d ≥ 2.
+In contrast, <a href="https://arxiv.org/abs/2603.29127">Minamoto (2026)</a>
+gives explicit lower bounds in dimensions seven and eight.
+<a href="https://hexagonmath.org/pdf/2612.01960v1">Sharp Density Bounds for
+Quadratic Boolean Edge Rules in Square-Free Hypercubes (2026)</a>
+studies restricted constructions. Here we permit arbitrary edge choices in much smaller hosts.</p>
+<h2>A finite upper bound</h2>
+<p>A four-step return must flip each used coordinate an even number of times.
+Distinct vertices force two alternating coordinates, so every four-cycle is a
+two-dimensional face. Each edge belongs to d−1 faces, one per other coordinate.
+Thus there are M(d−1)/4 faces. Each must lose at least one edge, and one deletion
+covers d−1 faces. At least M/4 deletions are necessary. Equality requires exactly
+one deletion on each face. Conversely any such set leaves a square-free graph
+with 3M/4 edges.</p>
+<h2>Enumeration and results</h2>
+<p>Choose the first face still untouched and branch on its four possible deletions.
+Reject an edge that touches a face already hit. Each feasible completion selects
+exactly one branch, and the number of untouched faces strictly decreases.
+Independently, iterate all masks of M/4 deletions in numerical order, reconstruct
+adjacency from Hamming distance, and reject any vertex pair with two common
+neighbours. Such a pair is precisely a pair of opposite corners of a square.
+Check the number of masks against the binomial coefficient and compare both
+sorted solution lists, including multiplicity.</p>
+<table><caption>Extremizers on fixed binary labels, without quotienting by symmetry</caption>
+<thead><tr><th scope="col">d</th><th scope="col">M</th><th scope="col">Masks</th>
+<th scope="col">E(d)</th><th scope="col">Count</th></tr></thead>
+<tbody>{ROWS}</tbody></table>
+<p>All three dimensions attain density 3/4. The eight solutions in dimension
+three can also be counted by pairing the six faces. Each deleted edge pairs
+two incident faces. A fixed face has four possible partners. Among the remaining
+four faces exactly one pair is opposite, ruling out one of three pairings.
+The product is eight. In dimension four each deletion covers three faces,
+so this pairing argument no longer applies.</p>
+<h2>Scope and reproduction</h2>
+<p>These are finite replication results. No novelty or asymptotic conclusion
+is claimed. The two programs share an edge ordering and run in the same binary.
+From the <a href="https://github.com/natehouk/p-equals-np/tree/master/engine">Rust source</a>
+run <code>cargo run --release --locked --manifest-path engine/Cargo.toml -- cube</code>
+and compare the resulting array to rows in the download. Bit i of a deletion mask,
+starting at zero, removes pair i from edge_order. Vertices are integers whose binary
+expansions are padded to d digits.</p>
+<p><strong>AI disclosure.</strong> An OpenAI coding agent implemented both
+enumerations and drafted this note. No human peer review is implied.</p>
+</article></main></body></html>
