@@ -1,0 +1,20 @@
+<h2>An independent count on six vertices</h2>
+<p>We can recover H(6,2) without enumeration. With minimum degree at least
+two there is a cycle. In the triangle-free case a pentagon cannot occur:
+its outside vertex would have two neighbours on it, forming a triangle or
+square. A spanning hexagon has no possible chord for the same reason.
+This gives 6!/12 = 60 cycles.</p>
+<p>Otherwise fix a triangle. Each outside vertex has at most one neighbour
+on it, since two would give a square through the third triangle vertex.
+The outside triple therefore induces either a triangle or a path.
+For two triangles, two cross edges with distinct endpoints give a square,
+and two sharing an endpoint give one via the third opposite vertex.
+There are ten unordered partitions into triples and ten choices of zero
+or one cross edge, giving 100 graphs. The triangles are uniquely determined.</p>
+<p>For a path, both ends must attach to the triangle and must choose distinct
+vertices to avoid a square through the path. Any attachment of the middle
+vertex differs from at least one end’s choice and makes a square with that end.
+The resulting graph has a unique triangle and the shortest cycle crossing the
+partition has length five. Choosing the triangle, middle vertex and ordered
+attachments gives 20 × 3 × 6 = 360 graphs. Each construction has minimum
+degree exactly two, and 60 + 100 + 360 = 520.</p>

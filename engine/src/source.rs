@@ -88,7 +88,7 @@ impl Adapter {
         }
     }
 }
-fn discover(graph: &str, status: &str) -> Value {
+pub fn discover(graph: &str, status: &str) -> Value {
     let records: Vec<&RawValue> = serde_json::from_str(graph).unwrap();
     let states: Vec<Value> = serde_yaml_ng::from_str(status).unwrap();
     let blocks: Vec<_> = status.split("\n- number: ").collect();
@@ -138,7 +138,7 @@ fn discover(graph: &str, status: &str) -> Value {
     let matches: Vec<_> = matches.into_iter().map(|(_, record)| record).collect();
     json!({"catalog":GRAPH,"registry":STATUS,"records":matches})
 }
-pub fn fetch() -> Value {
+pub fn fetch() -> (String, String) {
     assert_eq!(
         get(ROBOTS, "404"),
         "404: Not Found",
@@ -147,7 +147,7 @@ pub fn fetch() -> Value {
     std::thread::sleep(Duration::from_secs(2));
     let graph = get(GRAPH, "200");
     std::thread::sleep(Duration::from_secs(2));
-    discover(&graph, &get(STATUS, "200"))
+    (graph, get(STATUS, "200"))
 }
 #[test]
 #[should_panic(expected = "statement record changed")]

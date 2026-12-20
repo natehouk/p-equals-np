@@ -1,3 +1,6 @@
+mod cube;
+mod live;
+mod queue;
 mod search;
 mod source;
 use serde_json::{Value, json};
@@ -25,6 +28,14 @@ fn rows(n: usize) -> Value {
 fn title(n: usize) -> String {
     format!("Four-cycles and stars on 4 to {n} vertices")
 }
+fn utc(t: u64) -> String {
+    let date = Command::new("/usr/bin/date")
+        .args(["-u", "-d", &format!("@{t}"), "+%FT%TZ"])
+        .output()
+        .unwrap();
+    assert!(date.status.success());
+    String::from_utf8(date.stdout).unwrap().trim().to_owned()
+}
 fn paper(n: usize, t: u64, data: &Value) -> String {
     let mut table = String::new();
     let mut numbers = vec![];
@@ -40,14 +51,10 @@ fn paper(n: usize, t: u64, data: &Value) -> String {
             numbers.push(format!("R({m}) = {}", row["n"]));
         }
     }
-    let date = Command::new("/usr/bin/date")
-        .args(["-u", "-d", &format!("@{t}"), "+%FT%TZ"])
-        .output()
-        .unwrap();
-    assert!(date.status.success());
     include_str!("paper.html")
         .replace("{TITLE}", &title(n))
-        .replace("{DATE}", String::from_utf8(date.stdout).unwrap().trim())
+        .replace("{DATE}", &utc(t))
+        .replace("{SIX}", include_str!("six.html").trim())
         .replace("{N}", &n.to_string())
         .replace("{ROWS}", &table)
         .replace("{RAMSEY}", &format!("We obtain {}.", numbers.join(", ")))
@@ -56,7 +63,7 @@ fn paper(n: usize, t: u64, data: &Value) -> String {
 }
 fn index(orders: &[usize]) -> String {
     let mut html = String::from(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Graph census</title><link rel=\"stylesheet\" href=\"/styles.css\"><link rel=\"stylesheet\" href=\"/census.css\"></head><body><main class=\"census\"><nav aria-label=\"Research\"><a href=\"/\">Home</a><a href=\"/#research\">Other mathematics research</a></nav><h1>Graph census</h1><p>Computational notes on Erdős problems 85 and 552. Each edition includes a downloadable paper, labelled graph counts and witnesses. The questions remain beyond the scope of these finite checks.</p><ol>\n",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Graph census</title><link rel=\"stylesheet\" href=\"/styles.css\"><link rel=\"stylesheet\" href=\"/census.css\"></head><body><main class=\"census\"><nav aria-label=\"Research\"><a href=\"/\">Home</a><a href=\"/#research\">Other mathematics research</a></nav><h1>Graph census</h1><p>Computational notes on Erdős problems 85, 552 and 86. Each edition includes a downloadable paper, labelled graph counts and witnesses. The questions remain beyond the scope of these finite checks.</p><p><a href=\"cube/\">Deleting one edge per square in small hypercubes</a></p><ol>\n",
     );
     for &n in orders.iter().rev() {
         html += &format!("<li><a href=\"n{n}/\">{}</a></li>\n", title(n))
@@ -167,26 +174,13 @@ fn publish(root: &Path, t: u64, sources: Value, dry: bool) {
 fn main() {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd] if cmd == "cube" => println!("{}", cube::rows()),
         [cmd, n] if cmd == "reproduce" => println!(
             "{}",
             serde_json::to_string_pretty(&rows(n.parse().unwrap())).unwrap()
         ),
-        [cmd] if cmd == "run" || cmd == "--dry-run" => {
-            let public = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .parent()
-                .unwrap()
-                .join("public");
-            directory(&public);
-            limit(source::now());
-            let sources = source::fetch();
-            publish(
-                &public.join("census"),
-                source::now(),
-                sources,
-                cmd == "--dry-run",
-            )
-        }
-        _ => panic!("expected run | --dry-run | reproduce 6..8"),
+        [cmd] if matches!(cmd.as_str(), "run" | "--dry-run" | "discover") => live::run(cmd),
+        _ => panic!("expected run | --dry-run | discover | cube | reproduce 6..8"),
     }
 }
 #[test]

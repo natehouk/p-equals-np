@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-run}" in
-  run|--dry-run) ;;
+  run|--dry-run|discover) ;;
   *) exit 2 ;;
 esac
 exec 9<.
