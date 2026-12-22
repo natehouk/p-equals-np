@@ -1,0 +1,8 @@
+# P = NP
+
+> Nathaniel J. Houk’s thesis on P versus NP. The arguments are the author’s claims.
+
+## Pages
+
+- [Thesis](https://pequalsnp.org/)
+- [Graph census](https://pequalsnp.org/census/)
