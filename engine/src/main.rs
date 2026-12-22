@@ -63,7 +63,7 @@ fn paper(n: usize, t: u64, data: &Value) -> String {
 }
 fn index(orders: &[usize]) -> String {
     let mut html = String::from(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Graph census</title><link rel=\"stylesheet\" href=\"/styles.css\"><link rel=\"stylesheet\" href=\"/census.css\"></head><body><main class=\"census\"><nav aria-label=\"Research\"><a href=\"/\">Home</a><a href=\"/#research\">Other mathematics research</a></nav><h1>Graph census</h1><p>Computational notes on Erdős problems 85, 552 and 86. Each edition includes a downloadable paper, labelled graph counts and witnesses. The questions remain beyond the scope of these finite checks.</p><p><a href=\"cube/\">Deleting one edge per square in small hypercubes</a></p><ol>\n",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Graph census</title><link rel=\"canonical\" href=\"https://pequalsnp.org/census/\"><link rel=\"stylesheet\" href=\"/styles.css\"><link rel=\"stylesheet\" href=\"/census.css\"></head><body><main class=\"census\"><nav aria-label=\"Research\"><a href=\"/\">Home</a><a href=\"/#research\">Other mathematics research</a></nav><h1>Graph census</h1><p>Computational notes on Erdős problems 85, 552 and 86. Each edition includes a downloadable paper, labelled graph counts and witnesses. The questions remain beyond the scope of these finite checks.</p><p><a href=\"cube/\">Deleting one edge per square in small hypercubes</a></p><ol>\n",
     );
     for &n in orders.iter().rev() {
         html += &format!("<li><a href=\"n{n}/\">{}</a></li>\n", title(n))
