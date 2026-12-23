@@ -1,0 +1,15 @@
+/* TEAM */
+Founder/Engineer: Nathaniel Houk
+Organization: Epsilon Records
+Location: Amsterdam, Netherlands
+Contact: hello@epsilonrecords.com
+Site: https://pequalsnp.org/
+Credits: Design and engineering of the P = NP thesis site, including the typeset thesis, the CSS-drawn margin graph and the finite-graph census editions.
+
+/* SITE */
+Last update: 2026-12-23
+Language: English
+Doctype: HTML5
+Standards: HTML5, CSS3
+Components: Libertinus Serif, Libertinus Sans, SVG, CSS
+Software: Static HTML and CSS, Netlify hosting, Rust census engine, Python verification
