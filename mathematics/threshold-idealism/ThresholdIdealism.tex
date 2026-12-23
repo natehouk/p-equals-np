@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage[T1]{fontenc}
+\newtheorem{proposition}{Proposition}
+\title{Threshold Idealism\\\large Temporal Attractors, Phenomenal Consciousness, and the Limits of Oracle Computation}
+\author{Research manuscript for Nathaniel J. Houk\\Draft for author review; not peer reviewed}
+\date{23 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We formulate Threshold Idealism as a metaphysical conjecture and develop a separable empirical research programme for temporal integration in artificial systems. Building on the Houk Threshold and Mathematical Assertion Delay proposals, we distinguish epistemic confidence from mathematical truth, and functional indicators from phenomenal experience. A randomized perturbation experiment estimates an unknown critical parameter and compares threshold models against smooth and architectural alternatives. We give constructive arguments for witness extraction with a SAT decision oracle and for the insufficiency of finite black-box testing. Neither establishes $P=NP$ or resolves the hard problem of consciousness. The proposed experiments have not been conducted.
+\end{abstract}
+\section{Foundations and scope}
+Subjective idealism treats physical objects as dependent on perception. Threshold Idealism adds the conjecture that individuated experience corresponds to a transition in a recursively structured underlying reality. The stronger proposal that this reality is atemporal or fractal is metaphysical: no metric, scaling law or observation currently identifies it. The term God may denote this proposed ground rather than a physical mechanism. A distinction between fundamental ground and individual experience is needed to avoid simultaneously asserting and denying consciousness of the same entity in the same sense.
+
+Houk's temporal attractor preprint \cite{ht} specifies six architectural conditions: enduring world representation, recursive self-representation, dynamical persistence, multimodal integration, epistemic stability and an identity-critical substrate. Importantly, the original paper explicitly limits its account to third-person functional properties, not qualia. The present phenomenal interpretation is therefore an additional hypothesis, not a result of that paper. The MAD preprint \cite{mad} connects elapsed verification time to confidence. Its example concerning persistent failure to resolve $P$ versus $NP$ favors separation as evidence, not equality as a theorem. We reinterpret this as epistemology rather than changing mathematical truth.
+
+Information theory supplies measures of uncertainty and dependence, not an automatic theory of experience. For discrete variables, $I(X;Y)=H(X)-H(X\mid Y)$. Temporal mutual information can be high even in a simple copying system; it is therefore not sufficient evidence of experience.
+\section{Epistemic delay and identifiability}
+Let $H$ be a fixed mathematical hypothesis and $E_t$ the evidence collected by time $t$. If likelihoods are specified, Bayesian updating gives
+\[
+\frac{\Pr(H\mid E_t)}{\Pr(\neg H\mid E_t)}=\frac{\Pr(H)}{\Pr(\neg H)}\frac{\Pr(E_t\mid H)}{\Pr(E_t\mid\neg H)}.
+\]
+Time alone supplies no likelihood ratio. Repeated failures by correlated solvers cannot be treated as independent evidence. For an unresolved theorem, a checked derivation is categorically different from increasing confidence. An empirical threshold in confidence does not imply a threshold in ontology.
+\begin{proposition}
+If two phenomenal hypotheses induce the same distribution of every available observation under every allowed intervention, no test using those observations distinguishes them.
+\end{proposition}
+\begin{proof}
+For any rejection region $R$, the probability of observing data in $R$ is identical under the two hypotheses. Thus the power against the alternative equals the test's size. The result also holds for randomized tests by integrating their rejection probabilities.
+\end{proof}
+This conditional result does not prove that consciousness is untestable. It identifies the need for a bridge principle that predicts distinct observations.
+\section{Temporal Attractor Consciousness Experiment}
+We propose a preregistered study of a functional transition, followed by an independent test of the proposed phenomenal bridge. Let $x_{t+1}=F_\theta(x_t,u_t)$, where $\theta\in[0,1]$ is a controlled recurrent-state retention gate. The unknown $\theta_c$ is an estimand, not a known universal constant. Other unknowns include the state representation, measurement validity and the functional-to-phenomenal bridge.
+
+\paragraph{Design.} Train matched recurrent and feedforward controls on a synthetic partially observable environment with delayed cues, conflicting evidence and identity-independent memory tasks. Match parameter counts, training tokens and inference budgets as closely as possible; report residual differences. Use 30 independent training seeds per architecture as an initial planning target, subject to a pilot-based power calculation. Evaluate 21 gate levels in randomized order on each seed, with reset between episodes. Include a shuffled-memory control and a matched external retrieval control. Keep task generators and test seeds separate from training. Use reversible perturbations only; no human alteration of consciousness is required.
+
+\paragraph{Primary endpoint.} After a fixed, randomized perturbation of hidden state, measure normalized delayed-cue accuracy over a fixed recovery horizon. Secondary outcomes include temporal mutual information, recovery time, calibrated uncertainty, and compression-based perturbational complexity inspired by PCI \cite{pci}. Score behavior automatically and blind analysts to architecture labels. Use independent seeds as the unit of inference, not individual correlated trials.
+
+\paragraph{Competing models.} Fit a smooth monotone spline, a continuous hinge, and a discontinuous change-point model with seed-level random effects. For example,
+\[
+Y_{ij}=a_i+b\theta_j+\delta\mathbf{1}_{\theta_j\geq c}+\epsilon_{ij}.
+\]
+The null is no discontinuity ($\delta=0$); the alternative is a reproducible nonzero jump. Since $c$ is unidentified under the null, calibrate the maximum likelihood-ratio statistic over a prespecified interior grid by a seed-level parametric bootstrap under the fitted null, rather than a naive chi-square test. Use a two-sided 0.05 threshold, 95\% bootstrap intervals, and held-out predictive likelihood. Predefine a practically meaningful jump of 0.10 in normalized accuracy; use pilot simulation to determine sample size for 90\% power. Secondary endpoints receive multiplicity correction.
+
+\paragraph{Strong inference.} A jump unique to recurrence supports a specific functional mechanism; a similar jump in retrieval controls weakens that mechanism. A smooth model with superior held-out performance favors graded integration. Architecture-dependent thresholds weaken universality. If no model predicts held-out results, revise the state variables rather than declaring success. Replicate on a separately trained architecture before generalizing. Release seeds, configurations, raw measurements and analysis code.
+
+\paragraph{Phenomenal bridge.} Compare predictions against independently collected, ethically approved human sleep/wake datasets with contemporaneous experience reports where available. Such reports and PCI are imperfect proxies. A cross-substrate association supports a bridge hypothesis only conditional on its assumptions; it cannot establish that an artificial system feels anything. No coma induction, sleep deprivation or purported dimensional travel is part of this protocol.
+\section{Complexity and oracle computation}
+Let $P$ and $NP$ denote the usual deterministic and nondeterministic polynomial-time decision classes. By Cook's theorem \cite{cook}, a deterministic polynomial-time SAT decision procedure would establish $P=NP$. The black-swan analogy distinguishes an existential certificate from universal quantification, but does not establish a lower bound on search. Structure can make search efficient.
+\begin{proposition}[Conditional witness extraction]
+Given a correct SAT decision oracle, a satisfying assignment for a satisfiable Boolean formula on $n$ variables can be constructed with at most $n+1$ oracle calls and polynomial additional work.
+\end{proposition}
+\begin{proof}
+Query satisfiability first. If false, return unsatisfiable. Otherwise fix variables successively. At each step query the residual formula with the next variable set to false. If satisfiable, retain false; otherwise retain true. The invariant is satisfiability of the residual formula, since at least one of the two assignments extends the existing prefix. After $n$ steps the complete assignment satisfies the original formula. Each substitution and query encoding is polynomial in the input length. This proves an oracle-relative bound only; it does not bound the cost of implementing the oracle.
+\end{proof}
+Baker, Gill and Solovay \cite{bgs} construct recursive oracles $A,B$ with $P^A=NP^A$ and $P^B\ne NP^B$. These are different computational models, not physical dimensions. A proposed extra resource must be implemented and its cost charged before an ordinary polynomial-time claim follows. Quantum computation likewise does not supply a known general polynomial-time SAT algorithm. Imagining an algorithm does not construct it.
+\begin{proposition}[Finite-test limitation]
+No finite set of black-box SAT tests establishes universal correctness over all formula encodings.
+\end{proposition}
+\begin{proof}
+Choose an encoding outside the finite test set. Modify a correct decider to flip its answer on that encoding and agree everywhere else. Both deciders pass the same tests, but one is incorrect. Likewise, a program can behave efficiently on tested lengths and incur exponential delay beyond them. Finite tests alone cannot establish a worst-case polynomial bound.
+\end{proof}
+\section{Algorithm discovery and formal verification}
+A concrete discovery pipeline uses a fixed candidate solver, held-out random and structured SAT families, independently verified satisfying assignments or unsatisfiability certificates, and instrumented operation counts. Freeze candidate code before evaluation; record timeouts as censored observations. Compare against exhaustive search and established SAT solvers. Fit polynomial and exponential scaling models on training sizes and evaluate on larger held-out sizes. Failure can refute a particular claimed bound if an explicit counterexample violates it; success cannot prove the asymptotic claim. A final theorem must specify encoding, machine model, correctness for all inputs and a uniform polynomial bound. Zero-knowledge proofs can attest to a precisely encoded witness or derivation under their soundness assumptions; they cannot turn finite performance into an asymptotic theorem.
+
+The companion Lean4 file formalizes elementary counterexample logic and supplies an executable finite-tree search. It is intentionally not a formalization of complexity classes. The Lean compiler was unavailable during preparation, so compilation is not certified. No admitted theorem or purported proof of $P=NP$ is included.
+\section{Discussion and conclusion}
+The strongest defensible result is conditional: a polynomial implementation of a SAT oracle would give polynomial witness extraction. No such implementation has been found here. A measurable temporal transition could advance functional consciousness research, but neither a positive experiment nor an oracle-relative equality establishes phenomenal experience or a metaphysical origin of spacetime. Claims about reincarnation, interdimensional agents, memory transfer or time travel remain speculative and are not premises of the mathematical results. The constructive proofs in this manuscript concern limited propositions only. The unrelativized $P$ versus $NP$ problem and the hard problem remain unresolved.
+\begin{thebibliography}{9}
+\bibitem{ht} N. J. Houk. The Houk Threshold: A Temporal Attractor Theory of Artificial Consciousness. Preprint, 2025. \href{https://doi.org/10.13140/RG.2.2.24891.68648}{doi:10.13140/RG.2.2.24891.68648}.
+\bibitem{mad} N. J. Houk. The Computational Emergence of Consciousness: Oracle-Based Sentience and Probabilistic Truth. Preprint, February 2025. \url{https://natehouk.net/papers/MAD/MAD.pdf}.
+\bibitem{bgs} T. Baker, J. Gill, R. Solovay. Relativizations of the $P=?NP$ Question. SIAM J. Comput. 4(4), 431--442, 1975. \href{https://doi.org/10.1137/0204037}{doi:10.1137/0204037}.
+\bibitem{cook} S. A. Cook. The complexity of theorem-proving procedures. STOC, 151--158, 1971.
+\bibitem{pci} A. G. Casali et al. A theoretically based index of consciousness independent of sensory processing and behavior. Sci. Transl. Med. 5, 198ra105, 2013. \href{https://doi.org/10.1126/scitranslmed.3006294}{doi:10.1126/scitranslmed.3006294}.
+\end{thebibliography}
+\end{document}
