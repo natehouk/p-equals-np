@@ -91,7 +91,9 @@ class Tests(unittest.TestCase):
                 c,
                 "_read",
                 side_effect=lambda path: (
-                    b"tampered" if path.startswith("/census/") else original(path)
+                    b"tampered"
+                    if path.endswith(("data.json", "paper.txt"))
+                    else original(path)
                 ),
             ):
                 for asset in ["paper", "data"]:

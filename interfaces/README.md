@@ -17,13 +17,13 @@ curl -fsS "$base/api/v1/n6/metadata.json"
 curl -fsS "$base/api/v1/n6/6/15.json"
 curl -fsS "$base/api/v1/cube/verification.json"
 curl -fsS "$base/census/cube/data.json"
-curl -fsS "$base/census/cube/"
+curl -fsS "$base/api/v1/cube/paper.txt"
 ```
 
 After deployment use https://pequalsnp.org as the base. Follow the index to
 discover published editions. Missing paths return 404. Query strings do not
 select data. The metadata lists sizes, page counts, retrieval time, raw paper
-and data byte lengths and SHA-256 digests. Page numbers start at zero and end
+and data byte lengths and SHA-256 digests. The paper.txt download preserves exact HTML source as plain text because Netlify previews inject markup into HTML responses. Page numbers start at zero and end
 before `pages`. Each page holds at most 512 graphs in deterministic order.
 
 * **n6 and later n editions** cover Erdős 85 and 552. Size means order.
@@ -47,15 +47,17 @@ eight-second socket timeout and redirects disabled.
 
 ```python
 from interfaces.census import Client
+
 c = Client()
 print(c.editions())
 print(c.metadata("n6")["sizes"][-1]["count"])  # 7984
 rows = c.graphs("n6", 6, 1)["graphs"][0]
-edges = [(i,j) for i,r in enumerate(rows) for j in range(i) if r & (1 << j)]
+edges = [(i, j) for i, r in enumerate(rows) for j in range(i) if r & (1 << j)]
 print(c.verify("n6")["methods"])
 paper = c.download("cube", "paper")  # checksum-checked bytes
 # In a Sage Python kernel
 from sage.all import Graph
+
 g = Graph([list(range(len(rows))), edges], format="vertices_and_edges")
 ```
 

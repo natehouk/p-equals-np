@@ -159,7 +159,7 @@
         }
       }
     },
-    "/census/{edition}/": {
+    "/api/v1/{edition}/paper.txt": {
       "get": {
         "operationId": "getPaper",
         "parameters": [
@@ -182,7 +182,7 @@
           "200": {
             "description": "Paper",
             "content": {
-              "text/html": {
+              "text/plain": {
                 "schema": {
                   "type": "string"
                 }

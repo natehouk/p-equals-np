@@ -70,6 +70,8 @@ fn main() {
             sizes.push(json!({"size":size,"count":count,"pages":index,"row":row}));
         }
         let problems = if cube { json!([86]) } else { json!([85, 552]) };
+        // Deploy previews inject a toolbar into HTML responses. Serve exact bytes as text.
+        fs::copy(src.join("index.html"), dir.join("paper.txt")).unwrap();
         let download = asset(&src, "data.json");
         save(
             &dir,

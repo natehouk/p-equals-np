@@ -75,7 +75,9 @@ class Client:
             raise ValueError("unknown asset")
         expected = self.metadata(edition)[asset]
         raw = self._read(
-            f"/census/{edition}/" + ("data.json" if asset == "data" else "")
+            f"/census/{edition}/data.json"
+            if asset == "data"
+            else f"/api/v1/{edition}/paper.txt"
         )
         if expected != {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}:
             raise ValueError("checksum mismatch")
