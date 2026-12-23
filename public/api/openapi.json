@@ -1,0 +1,626 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Finite graph census",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://pequalsnp.org"
+    }
+  ],
+  "paths": {
+    "/api/v1/index.json": {
+      "get": {
+        "operationId": "getIndex",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Index",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Index"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/metadata.json": {
+      "get": {
+        "operationId": "getMetadata",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metadata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/verification.json": {
+      "get": {
+        "operationId": "getVerification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/{size}/{page}.json": {
+      "get": {
+        "operationId": "getGraphs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "size",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 524287
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Graphs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Graphs"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/census/{edition}/": {
+      "get": {
+        "operationId": "getPaper",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paper",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/census/{edition}/data.json": {
+      "get": {
+        "operationId": "getData",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "rows"
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Row"
+                      },
+                      "minItems": 1,
+                      "maxItems": 5
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Asset": {
+        "type": "object",
+        "required": [
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Row": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "n",
+              "histogram",
+              "coverage",
+              "witness",
+              "f",
+              "first_forced_star_limit"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 8
+              },
+              "histogram": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "coverage": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "witness": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "f": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "first_forced_star_limit": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "dimension",
+              "checked",
+              "count",
+              "deleted_masks",
+              "edge_order",
+              "faces",
+              "host_edges",
+              "maximum"
+            ],
+            "properties": {
+              "dimension": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 8
+              },
+              "checked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deleted_masks": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "edge_order": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1,
+                  "maxItems": 2
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "faces": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "host_edges": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maximum": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Index": {
+        "type": "object",
+        "required": [
+          "editions",
+          "page_size"
+        ],
+        "properties": {
+          "editions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "edition",
+                "problems"
+              ],
+              "properties": {
+                "edition": {
+                  "type": "string",
+                  "enum": [
+                    "cube",
+                    "n6",
+                    "n7",
+                    "n8"
+                  ]
+                },
+                "problems": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "enum": [
+                      85,
+                      552,
+                      86
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 2
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "page_size": {
+            "type": "integer",
+            "enum": [
+              512
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Metadata": {
+        "type": "object",
+        "required": [
+          "edition",
+          "problems",
+          "retrieved_unix",
+          "encoding",
+          "paper",
+          "data",
+          "sizes"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "enum": [
+                85,
+                552,
+                86
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "retrieved_unix": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "deleted_mask",
+              "adjacency_rows"
+            ]
+          },
+          "paper": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "size",
+                "count",
+                "pages",
+                "row"
+              ],
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 8
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "row": {
+                  "$ref": "#/components/schemas/Row"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "Verification": {
+        "type": "object",
+        "required": [
+          "edition",
+          "verified",
+          "data",
+          "rows",
+          "methods"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "verified": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 2
+          }
+        },
+        "additionalProperties": false
+      },
+      "Graphs": {
+        "type": "object",
+        "required": [
+          "edition",
+          "size",
+          "page",
+          "graphs"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "graphs": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1,
+                  "maxItems": 8
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 512
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

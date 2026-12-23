@@ -1,7 +1,8 @@
-mod cube;
+mod cube_paper;
+use engine::cube;
 mod live;
 mod queue;
-mod search;
+use engine::rows;
 mod source;
 use serde_json::{Value, json};
 use std::{env, fs, io::Write, path::Path, process::Command};
@@ -14,16 +15,6 @@ fn limit(t: u64) -> usize {
         "review window expired or clock invalid"
     );
     6 + ((t - START) / WEEK).min(2) as usize
-}
-fn rows(n: usize) -> Value {
-    assert!((6..=8).contains(&n));
-    let mut result = vec![];
-    for k in 4..=n {
-        let c = search::census(k);
-        assert!(c.best <= 2, "expand the reviewed table");
-        result.push(json!({"n":k,"histogram":&c.counts[..k],"witness":&c.witness[..k],"f":c.best+1,"first_forced_star_limit":k-c.best-1,"coverage":1u64<<(k*(k-1)/2)}));
-    }
-    Value::Array(result)
 }
 fn title(n: usize) -> String {
     format!("Four-cycles and stars on 4 to {n} vertices")

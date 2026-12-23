@@ -5,8 +5,9 @@ pub struct Census {
     pub witness: [u8; 8],
     pub best: usize,
 }
-fn extend(n: usize, k: usize, g: &mut [u8; 8], out: &mut Census) {
+fn extend(n: usize, k: usize, g: &mut [u8; 8], out: &mut Census, visit: &mut impl FnMut(&[u8])) {
     if k == n {
+        visit(&g[..n]);
         let d = g[..n]
             .iter()
             .map(|x| x.count_ones() as usize)
@@ -31,7 +32,7 @@ fn extend(n: usize, k: usize, g: &mut [u8; 8], out: &mut Census) {
                 *r |= 1 << k
             }
         }
-        extend(n, k + 1, g, out);
+        extend(n, k + 1, g, out, visit);
         for r in &mut g[..k] {
             *r &= !(1 << k)
         }
@@ -93,10 +94,10 @@ fn validate(n: usize, c: &Census, a: &Audit) {
         Some(c.best)
     );
 }
-pub fn census(n: usize) -> Census {
+pub fn enumerate(n: usize, mut visit: impl FnMut(&[u8])) -> Census {
     assert!((4..=8).contains(&n));
     let mut c = Census::default();
-    extend(n, 0, &mut [0; 8], &mut c);
+    extend(n, 0, &mut [0; 8], &mut c, &mut visit);
     let mut a = Audit::default();
     let edges: Vec<_> = (0..n)
         .flat_map(|i| (i + 1..n).map(move |j| (i, j)))
@@ -138,4 +139,8 @@ fn incomplete() {
             covered: 63,
         },
     )
+}
+
+pub fn census(n: usize) -> Census {
+    enumerate(n, |_| {})
 }

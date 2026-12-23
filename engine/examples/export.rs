@@ -1,0 +1,91 @@
+//! Generate into a new directory only. The checkout is a trusted input.
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{fs, path::Path};
+
+fn save(dir: &Path, name: &str, value: Value) {
+    fs::write(dir.join(name), format!("{value}\n")).unwrap();
+}
+
+fn asset(dir: &Path, name: &str) -> Value {
+    let bytes = fs::read(dir.join(name)).unwrap();
+    json!({"bytes":bytes.len(),"sha256":format!("{:x}",Sha256::digest(bytes))})
+}
+
+fn main() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public/census");
+    let out = std::env::args_os().nth(1).expect("new output directory");
+    let out = Path::new(&out);
+    fs::create_dir(out).unwrap();
+    let mut editions = vec![];
+    for id in ["cube", "n6", "n7", "n8"] {
+        let src = root.join(id);
+        if !src.try_exists().unwrap() {
+            assert!(matches!(id, "n7" | "n8"));
+            continue;
+        }
+        let dir = out.join(id);
+        fs::create_dir(&dir).unwrap();
+        let data: Value =
+            serde_json::from_slice(&fs::read(src.join("data.json")).unwrap()).unwrap();
+        let rows = &data["rows"];
+        assert!(engine::verify(id, rows));
+        let cube = id == "cube";
+        let mut sizes = vec![];
+        for row in rows.as_array().unwrap() {
+            let size = row[if cube { "dimension" } else { "n" }].as_u64().unwrap() as usize;
+            let pages = dir.join(size.to_string());
+            fs::create_dir(&pages).unwrap();
+            let mut page = Vec::new();
+            let mut count = 0usize;
+            let mut index = 0;
+            let mut flush = |page: &mut Vec<Value>| {
+                if !page.is_empty() {
+                    save(
+                        &pages,
+                        &format!("{index}.json"),
+                        json!({"edition":id,"size":size,"page":index,"graphs":page}),
+                    );
+                    index += 1;
+                    page.clear();
+                }
+            };
+            let mut emit = |graph| {
+                count += 1;
+                page.push(graph);
+                if page.len() == 512 {
+                    flush(&mut page);
+                }
+            };
+            if cube {
+                for mask in row["deleted_masks"].as_array().unwrap() {
+                    emit(mask.clone());
+                }
+                assert_eq!(count, row["count"]);
+            } else {
+                let c = engine::search::enumerate(size, |g| emit(json!(g)));
+                assert_eq!(count as u64, c.counts.iter().sum::<u64>());
+            }
+            flush(&mut page);
+            sizes.push(json!({"size":size,"count":count,"pages":index,"row":row}));
+        }
+        let problems = if cube { json!([86]) } else { json!([85, 552]) };
+        let download = asset(&src, "data.json");
+        save(
+            &dir,
+            "metadata.json",
+            json!({"edition":id,"problems":problems,"retrieved_unix":data["retrieved_unix"],"sizes":sizes,"encoding":if cube{"deleted_mask"}else{"adjacency_rows"},"paper":asset(&src,"index.html"),"data":download}),
+        );
+        save(
+            &dir,
+            "verification.json",
+            json!({"edition":id,"verified":true,"data":download,"rows":rows,"methods":if cube{["face covers","common neighbours"]}else{["vertex insertion","edge decisions"]}}),
+        );
+        editions.push(json!({"edition":id,"problems":problems}));
+    }
+    save(
+        out,
+        "index.json",
+        json!({"editions":editions,"page_size":512}),
+    );
+}

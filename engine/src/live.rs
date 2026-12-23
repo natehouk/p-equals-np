@@ -51,7 +51,7 @@ fn cube_note(dir: &Path, t: u64, candidate: &Value, dry: bool) {
         t
     };
     let rows = cube::rows();
-    let html = cube::paper(&rows, &utc(stamp));
+    let html = cube_paper::paper(&rows, &utc(stamp));
     let manifest = serde_json::to_string_pretty(&json!({
     "rows":rows,"retrieved_unix":stamp,"catalog":source::GRAPH,"registry":source::STATUS,
     "source":candidate

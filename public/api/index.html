@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph census API</title><link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/census.css"></head>
+<body><main class="census"><nav><a href="/">Home</a> <a href="/census/">Papers</a></nav>
+<h1>Graph census API</h1>
+<p>Explore finite labelled graphs for Erdős 85, 552 and 86.
+Start with the <a href="v1/index.json">edition index</a> or
+<a href="openapi.json">OpenAPI 3.1 specification</a>.</p>
+<h2>Four-cycles and stars</h2>
+<p>Read the <a href="v1/n6/metadata.json">counts and witnesses</a>,
+<a href="v1/n6/6/0.json">first page at order six</a> or
+<a href="v1/n6/verification.json">audit results</a>.
+Each graph is an array of adjacency rows. Bit j of row i records edge ij, starting at zero.</p>
+<h2>Hypercubes</h2>
+<p>Read the <a href="v1/cube/metadata.json">edge order and witnesses</a>,
+<a href="v1/cube/4/0.json">dimension four solutions</a> or
+<a href="v1/cube/verification.json">audit results</a>.
+Set bits in each integer mark deleted edges, starting with the low bit.</p>
+<p>These are static GET resources. Verification records come from two offline enumerations.
+See the <a href="https://github.com/natehouk/p-equals-np/tree/master/interfaces">client and reproduction guide</a>.</p>
+</main></body></html>
