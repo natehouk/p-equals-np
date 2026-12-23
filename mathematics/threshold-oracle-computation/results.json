@@ -1,0 +1,1568 @@
+{
+ "ratio": 4.26,
+ "experiment_a": {
+  "rows": [
+   {
+    "n": 20,
+    "instances": 60,
+    "sat_fraction": 0.6833333333333333,
+    "median_steps": 29.0,
+    "mean_steps": 48.166666666666664,
+    "max_steps": 123,
+    "seconds": 0.1
+   },
+   {
+    "n": 30,
+    "instances": 60,
+    "sat_fraction": 0.5,
+    "median_steps": 136.0,
+    "mean_steps": 137.35,
+    "max_steps": 352,
+    "seconds": 0.1
+   },
+   {
+    "n": 40,
+    "instances": 60,
+    "sat_fraction": 0.6333333333333333,
+    "median_steps": 243.0,
+    "mean_steps": 254.93333333333334,
+    "max_steps": 680,
+    "seconds": 0.3
+   },
+   {
+    "n": 50,
+    "instances": 60,
+    "sat_fraction": 0.5,
+    "median_steps": 583.0,
+    "mean_steps": 600.5333333333333,
+    "max_steps": 1623,
+    "seconds": 0.8
+   },
+   {
+    "n": 60,
+    "instances": 60,
+    "sat_fraction": 0.65,
+    "median_steps": 806.5,
+    "mean_steps": 981.75,
+    "max_steps": 2985,
+    "seconds": 1.4
+   },
+   {
+    "n": 70,
+    "instances": 60,
+    "sat_fraction": 0.65,
+    "median_steps": 1127.5,
+    "mean_steps": 1480.9,
+    "max_steps": 4193,
+    "seconds": 2.3
+   },
+   {
+    "n": 80,
+    "instances": 60,
+    "sat_fraction": 0.5166666666666667,
+    "median_steps": 3262.5,
+    "mean_steps": 3260.5833333333335,
+    "max_steps": 12232,
+    "seconds": 5.8
+   },
+   {
+    "n": 90,
+    "instances": 60,
+    "sat_fraction": 0.5833333333333334,
+    "median_steps": 5512.5,
+    "mean_steps": 6125.633333333333,
+    "max_steps": 23910,
+    "seconds": 12.1
+   },
+   {
+    "n": 100,
+    "instances": 60,
+    "sat_fraction": 0.7,
+    "median_steps": 3753.0,
+    "mean_steps": 7215.183333333333,
+    "max_steps": 30297,
+    "seconds": 15.5
+   },
+   {
+    "n": 110,
+    "instances": 60,
+    "sat_fraction": 0.45,
+    "median_steps": 23162.5,
+    "mean_steps": 24003.8,
+    "max_steps": 77790,
+    "seconds": 55.7
+   },
+   {
+    "n": 120,
+    "instances": 60,
+    "sat_fraction": 0.6,
+    "median_steps": 28812.0,
+    "mean_steps": 33020.11666666667,
+    "max_steps": 99539,
+    "seconds": 79.3
+   },
+   {
+    "n": 130,
+    "instances": 60,
+    "sat_fraction": 0.5833333333333334,
+    "median_steps": 35284.5,
+    "mean_steps": 43349.816666666666,
+    "max_steps": 183465,
+    "seconds": 111.5
+   },
+   {
+    "n": 140,
+    "instances": 60,
+    "sat_fraction": 0.5666666666666667,
+    "median_steps": 85000.0,
+    "mean_steps": 84624.46666666666,
+    "max_steps": 266598,
+    "seconds": 268.8
+   }
+  ],
+  "train_max": 100,
+  "fits": {
+   "exponential": {
+    "intercept": 2.891763221404901,
+    "slope": 0.060687269800430786,
+    "train_rmse_log": 0.4174164960876372,
+    "heldout_rmse_log": 0.2913626284203828,
+    "heldout_predictions": {
+     "110": 14290.680627878999,
+     "120": 26218.894591744178,
+     "130": 48103.407494246094,
+     "140": 88254.59076699996
+    }
+   },
+   "polynomial": {
+    "intercept": -6.075859829718827,
+    "slope": 3.16737612338853,
+    "train_rmse_log": 0.2542166597636098,
+    "heldout_rmse_log": 1.3556009013699033,
+    "heldout_predictions": {
+     "110": 6716.546913879236,
+     "120": 8847.827319928876,
+     "130": 11400.956888244036,
+     "140": 14417.245742250108
+    }
+   }
+  }
+ },
+ "experiment_b": {
+  "runs": [
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     91,
+     19
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 608,
+    "ratio": 0.7319078947368421,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     262,
+     45
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1440,
+    "ratio": 0.6201388888888889,
+    "model_total_work": 1013
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     44,
+     20
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 640,
+    "ratio": 0.6453125,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     154,
+     36
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1152,
+    "ratio": 0.7751736111111112,
+    "model_total_work": 1013
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     26,
+     27
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 416,
+    "ratio": 0.49278846153846156,
+    "model_total_work": 247
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     64,
+     35
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 1024,
+    "ratio": 0.4033203125,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     29,
+     19
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 464,
+    "ratio": 0.4418103448275862,
+    "model_total_work": 247
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     135,
+     35
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1120,
+    "ratio": 0.7973214285714286,
+    "model_total_work": 1013
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     545,
+     75
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 2400,
+    "ratio": 0.7454166666666666,
+    "model_total_work": 2036
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     60,
+     18
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 576,
+    "ratio": 0.7170138888888888,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     67,
+     20
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 640,
+    "ratio": 0.6953125,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     233,
+     45
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1440,
+    "ratio": 0.6201388888888889,
+    "model_total_work": 1013
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     1335,
+     94,
+     27
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 864,
+    "ratio": 0.5150462962962963,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     1480,
+     30
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 960,
+    "ratio": 0.4635416666666667,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     44,
+     22
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 704,
+    "ratio": 0.5866477272727273,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     21,
+     15
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 336,
+    "ratio": 0.6101190476190477,
+    "model_total_work": 247
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     204,
+     45
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1440,
+    "ratio": 0.6201388888888889,
+    "model_total_work": 1013
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     59,
+     19
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 608,
+    "ratio": 0.6792763157894737,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     32,
+     38
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 512,
+    "ratio": 0.400390625,
+    "model_total_work": 247
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     1784,
+     66
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 2112,
+    "ratio": 0.8470643939393939,
+    "model_total_work": 2036
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     29,
+     18
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 464,
+    "ratio": 0.4418103448275862,
+    "model_total_work": 247
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     10,
+     17
+    ],
+    "phase": 5,
+    "winner": "walksat",
+    "fuel_allotted": 101,
+    "theorem_bound": 160,
+    "ratio": 0.63125,
+    "model_total_work": 120
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     86,
+     19
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 608,
+    "ratio": 0.7319078947368421,
+    "model_total_work": 502
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     118,
+     114
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1888,
+    "ratio": 0.4390889830508475,
+    "model_total_work": 1013
+   },
+   {
+    "n": 20,
+    "standalone_steps": [
+     null,
+     19,
+     53
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 304,
+    "ratio": 0.6743421052631579,
+    "model_total_work": 247
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     93,
+     109
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1488,
+    "ratio": 0.5571236559139785,
+    "model_total_work": 1013
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     23,
+     42
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 368,
+    "ratio": 0.5570652173913043,
+    "model_total_work": 247
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     237,
+     88
+    ],
+    "phase": 9,
+    "winner": "walksat",
+    "fuel_allotted": 1661,
+    "theorem_bound": 2816,
+    "ratio": 0.58984375,
+    "model_total_work": 2036
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     746,
+     29
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 928,
+    "ratio": 0.4795258620689655,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     684,
+     218
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 6976,
+    "ratio": 0.5133314220183486,
+    "model_total_work": 4083
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     1713,
+     29
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 928,
+    "ratio": 0.4795258620689655,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     347,
+     46
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1472,
+    "ratio": 0.6066576086956522,
+    "model_total_work": 1013
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     11,
+     27
+    ],
+    "phase": 5,
+    "winner": "walksat",
+    "fuel_allotted": 101,
+    "theorem_bound": 176,
+    "ratio": 0.5738636363636364,
+    "model_total_work": 120
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     152,
+     29
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 928,
+    "ratio": 0.4795258620689655,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     1534,
+     70
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 2240,
+    "ratio": 0.7986607142857143,
+    "model_total_work": 2036
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     1334,
+     69
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 2208,
+    "ratio": 0.8102355072463768,
+    "model_total_work": 2036
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     426,
+     108
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3456,
+    "ratio": 0.5176504629629629,
+    "model_total_work": 2036
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     41,
+     244
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 656,
+    "ratio": 0.6295731707317073,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     2587,
+     144
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 4608,
+    "ratio": 0.7771267361111112,
+    "model_total_work": 4083
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     127,
+     38
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1216,
+    "ratio": 0.6817434210526315,
+    "model_total_work": 1013
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     19,
+     46
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 304,
+    "ratio": 0.6743421052631579,
+    "model_total_work": 247
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     46,
+     131
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 736,
+    "ratio": 0.561141304347826,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     77,
+     31
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 992,
+    "ratio": 0.4485887096774194,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     57,
+     27
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 864,
+    "ratio": 0.47800925925925924,
+    "model_total_work": 502
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     7,
+     81
+    ],
+    "phase": 4,
+    "winner": "walksat",
+    "fuel_allotted": 49,
+    "theorem_bound": 112,
+    "ratio": 0.4375,
+    "model_total_work": 57
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     23,
+     54
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 368,
+    "ratio": 0.5570652173913043,
+    "model_total_work": 247
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     28,
+     36
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 448,
+    "ratio": 0.4575892857142857,
+    "model_total_work": 247
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     859,
+     121
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3872,
+    "ratio": 0.46203512396694213,
+    "model_total_work": 2036
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     133,
+     132
+    ],
+    "phase": 9,
+    "winner": "walksat",
+    "fuel_allotted": 1661,
+    "theorem_bound": 2128,
+    "ratio": 0.7805451127819549,
+    "model_total_work": 2036
+   },
+   {
+    "n": 30,
+    "standalone_steps": [
+     null,
+     81,
+     29
+    ],
+    "phase": 7,
+    "winner": "dpll",
+    "fuel_allotted": 445,
+    "theorem_bound": 928,
+    "ratio": 0.4795258620689655,
+    "model_total_work": 502
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     157,
+     126
+    ],
+    "phase": 9,
+    "winner": "walksat",
+    "fuel_allotted": 1661,
+    "theorem_bound": 2512,
+    "ratio": 0.6612261146496815,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     7229,
+     542
+    ],
+    "phase": 12,
+    "winner": "dpll",
+    "fuel_allotted": 14333,
+    "theorem_bound": 17344,
+    "ratio": 0.8263952952029521,
+    "model_total_work": 16369
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     300,
+     56
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1792,
+    "ratio": 0.49832589285714285,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     87,
+     37
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1184,
+    "ratio": 0.700168918918919,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     647,
+     125
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 4000,
+    "ratio": 0.44725,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     496,
+     184
+    ],
+    "phase": 10,
+    "winner": "walksat",
+    "fuel_allotted": 3325,
+    "theorem_bound": 5888,
+    "ratio": 0.5647078804347826,
+    "model_total_work": 4083
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     20,
+     81
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 320,
+    "ratio": 0.640625,
+    "model_total_work": 247
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     366,
+     112
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3584,
+    "ratio": 0.49916294642857145,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     125,
+     112
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 2000,
+    "ratio": 0.4145,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     503,
+     37
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1184,
+    "ratio": 0.754222972972973,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     1491,
+     127
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 4064,
+    "ratio": 0.4402066929133858,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     600,
+     100
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3200,
+    "ratio": 0.5590625,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     93,
+     174
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1488,
+    "ratio": 0.5571236559139785,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     19,
+     35
+    ],
+    "phase": 6,
+    "winner": "walksat",
+    "fuel_allotted": 205,
+    "theorem_bound": 304,
+    "ratio": 0.6743421052631579,
+    "model_total_work": 247
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     146,
+     244
+    ],
+    "phase": 9,
+    "winner": "walksat",
+    "fuel_allotted": 1661,
+    "theorem_bound": 2336,
+    "ratio": 0.7110445205479452,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     433,
+     242
+    ],
+    "phase": 10,
+    "winner": "walksat",
+    "fuel_allotted": 3325,
+    "theorem_bound": 6928,
+    "ratio": 0.4799364896073903,
+    "model_total_work": 4083
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     125,
+     180
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 2000,
+    "ratio": 0.4145,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     829,
+     50
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1600,
+    "ratio": 0.558125,
+    "model_total_work": 1013
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     166,
+     164
+    ],
+    "phase": 9,
+    "winner": "walksat",
+    "fuel_allotted": 1661,
+    "theorem_bound": 2656,
+    "ratio": 0.6253765060240963,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     352,
+     87
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 2784,
+    "ratio": 0.6426005747126436,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     610,
+     69
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 2208,
+    "ratio": 0.8102355072463768,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     1882,
+     554
+    ],
+    "phase": 12,
+    "winner": "walksat",
+    "fuel_allotted": 13309,
+    "theorem_bound": 17728,
+    "ratio": 0.7507333032490975,
+    "model_total_work": 16369
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     378,
+     118
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3776,
+    "ratio": 0.4737817796610169,
+    "model_total_work": 2036
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     1500,
+     164
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 5248,
+    "ratio": 0.6823551829268293,
+    "model_total_work": 4083
+   },
+   {
+    "n": 40,
+    "standalone_steps": [
+     null,
+     90,
+     36
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1152,
+    "ratio": 0.7196180555555556,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     1087,
+     143
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 4576,
+    "ratio": 0.7825611888111889,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     6717,
+     102
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3264,
+    "ratio": 0.5481004901960784,
+    "model_total_work": 2036
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     80,
+     45
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1280,
+    "ratio": 0.64765625,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     5359,
+     936
+    ],
+    "phase": 12,
+    "winner": "dpll",
+    "fuel_allotted": 14333,
+    "theorem_bound": 29952,
+    "ratio": 0.47853231837606836,
+    "model_total_work": 16369
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     2732,
+     165
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 5280,
+    "ratio": 0.678219696969697,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     145,
+     249
+    ],
+    "phase": 9,
+    "winner": "walksat",
+    "fuel_allotted": 1661,
+    "theorem_bound": 2320,
+    "ratio": 0.715948275862069,
+    "model_total_work": 2036
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     411,
+     106
+    ],
+    "phase": 9,
+    "winner": "dpll",
+    "fuel_allotted": 1789,
+    "theorem_bound": 3392,
+    "ratio": 0.5274174528301887,
+    "model_total_work": 2036
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     3877,
+     476
+    ],
+    "phase": 11,
+    "winner": "dpll",
+    "fuel_allotted": 7165,
+    "theorem_bound": 15232,
+    "ratio": 0.47039128151260506,
+    "model_total_work": 8178
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     62,
+     112
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 992,
+    "ratio": 0.4163306451612903,
+    "model_total_work": 502
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     58,
+     936
+    ],
+    "phase": 7,
+    "winner": "walksat",
+    "fuel_allotted": 413,
+    "theorem_bound": 928,
+    "ratio": 0.44504310344827586,
+    "model_total_work": 502
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     134,
+     55
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1760,
+    "ratio": 0.5073863636363637,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     2243,
+     48
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1536,
+    "ratio": 0.5813802083333334,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     217,
+     55
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1760,
+    "ratio": 0.5073863636363637,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     2249,
+     199
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 6368,
+    "ratio": 0.5623429648241206,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     99,
+     154
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1584,
+    "ratio": 0.5233585858585859,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     755,
+     159
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 5088,
+    "ratio": 0.703812893081761,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     73,
+     316
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1168,
+    "ratio": 0.7097602739726028,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     388,
+     286
+    ],
+    "phase": 10,
+    "winner": "walksat",
+    "fuel_allotted": 3325,
+    "theorem_bound": 6208,
+    "ratio": 0.5355992268041238,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     759,
+     272
+    ],
+    "phase": 11,
+    "winner": "walksat",
+    "fuel_allotted": 6653,
+    "theorem_bound": 8704,
+    "ratio": 0.7643612132352942,
+    "model_total_work": 8178
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     270,
+     248
+    ],
+    "phase": 10,
+    "winner": "walksat",
+    "fuel_allotted": 3325,
+    "theorem_bound": 4320,
+    "ratio": 0.7696759259259259,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     103,
+     1220
+    ],
+    "phase": 8,
+    "winner": "walksat",
+    "fuel_allotted": 829,
+    "theorem_bound": 1648,
+    "ratio": 0.5030339805825242,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     1495,
+     217
+    ],
+    "phase": 10,
+    "winner": "dpll",
+    "fuel_allotted": 3581,
+    "theorem_bound": 6944,
+    "ratio": 0.5156970046082949,
+    "model_total_work": 4083
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     1765,
+     333
+    ],
+    "phase": 11,
+    "winner": "dpll",
+    "fuel_allotted": 7165,
+    "theorem_bound": 10656,
+    "ratio": 0.6723911411411412,
+    "model_total_work": 8178
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     747,
+     47
+    ],
+    "phase": 8,
+    "winner": "dpll",
+    "fuel_allotted": 893,
+    "theorem_bound": 1504,
+    "ratio": 0.59375,
+    "model_total_work": 1013
+   },
+   {
+    "n": 50,
+    "standalone_steps": [
+     null,
+     1420,
+     431
+    ],
+    "phase": 11,
+    "winner": "dpll",
+    "fuel_allotted": 7165,
+    "theorem_bound": 13792,
+    "ratio": 0.519504060324826,
+    "model_total_work": 8178
+   }
+  ],
+  "violations": 0
+ },
+ "crosscheck": {
+  "sizes": [
+   8,
+   10,
+   12,
+   14
+  ],
+  "per_size": 100,
+  "total": 400,
+  "unsat": 92,
+  "agree": 400
+ }
+}

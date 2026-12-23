@@ -1,0 +1,756 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{fontspec}
+\usepackage{fancyvrb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.82]
+\emergencystretch=1.5em
+\hypersetup{pdftitle={Threshold Idealism and the Limits of Oracle Computation},pdfauthor={Nathaniel J. Houk},pdfsubject={Search-to-decision, universal search and the limits of empirical confirmation for P versus NP; this paper does not prove P = NP}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\SAT}{\mathrm{SAT}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\U}{\mathcal{U}}
+
+\input{results.tex}
+
+\title{Threshold Idealism and the Limits of Oracle Computation\\[4pt]
+\large Temporal Attractors, Universal Search, and a Machine-Checked Account of\\
+What a Constructive Proof of $\PP=\NP$ Would Require}
+\author{Nathaniel J. Houk\thanks{Preprint; not peer reviewed. Prepared with AI assistance
+(Claude, Anthropic). The Lean~4 development in Appendix~\ref{app:lean} was compiled with Lean~4.37.1;
+the experiments in Section~\ref{sec:empirical} were run on 23 December 2026.}}
+\date{23 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We set out to find an empirically testable algorithm and a constructive proof that $\PP=\NP$.
+\textbf{We did not find such a proof, and this thesis does not claim one.} The question remains open.
+What we establish instead is an exact account of how far the constructive route goes and where it stops.
+(1)~Search reduces to decision: with a correct $\SAT$ decision oracle, a satisfying assignment of an
+$n$-variable formula is found with at most $n+1$ oracle calls.
+(2)~There is an explicit algorithm, Levin's universal search $\U$, that finds satisfying assignments and
+whose overhead over \emph{any} other algorithm is a multiplicative constant; consequently $\U$ runs in
+polynomial time on satisfiable formulas \emph{if and only if} $\PP=\NP$. The candidate algorithm is
+therefore already known; what is missing is the proof of its running time, and that statement is
+equivalent to the open problem.
+(3)~No finite set of black-box tests certifies a $\SAT$ decision procedure, so experiments can refute a
+stated running-time bound but can never confirm $\PP=\NP$.
+Results (1), (3) and the soundness, completeness and overhead bound in (2) are formalized and
+machine-checked in Lean~4 with no unproved steps.
+We report two small experiments that were actually run, including the scaling of a
+backtracking solver on random 3-$\SAT$ at the satisfiability threshold, and we explain why their outcome
+bears on the solver and not on $\PP$ versus $\NP$.
+Finally we state Threshold Idealism as a metaphysical conjecture, separate it from the mathematics, and
+give a preregistrable protocol for a temporal-integration experiment in artificial systems; that
+experiment has not been conducted.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The question}
+Two earlier preprints motivate this work. The first proposes the \emph{Houk Threshold}, a temporal
+attractor account of when an artificial system should be regarded as functionally conscious
+\cite{ht}. The second connects elapsed verification time to rational confidence in unproved
+mathematical statements, and discusses a hypothetical oracle for $\NP$ \cite{mad}. Together they suggest a
+programme, which we call \emph{Threshold Idealism}: individuated experience corresponds to a transition
+in an underlying reality, and an agent beyond that transition might relate to hard search problems the
+way an oracle machine does.
+
+The programme raises a sharp mathematical question. \emph{Is there an explicit algorithm that solves
+$\SAT$ in polynomial time, together with a proof that it does, and can that claim be tested empirically?}
+A positive answer would establish $\PP=\NP$.
+
+\subsection{Status of the main question}
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\textbf{This thesis does not prove $\PP=\NP$, and it does not prove $\PP\neq\NP$.}
+No proof of either statement is known. We searched for a constructive proof along the oracle and
+universal-search route developed below and did not find one. Every theorem stated here is either
+conditional on a hypothesis that is clearly marked, relative to an oracle, or about a restricted model.
+The symbol $\square$ closes proofs of those limited statements only.
+\end{minipage}}
+\end{center}
+
+We think the most useful thing an honest attempt can deliver is a precise map of the gap. The map has a
+striking feature: the gap is not the absence of a candidate algorithm. An explicit algorithm with the
+required property \emph{under the hypothesis} $\PP=\NP$ has been known since Levin \cite{levin}. The gap is
+entirely a matter of proof, and Theorem~\ref{thm:equiv} shows that closing it is exactly as hard as the
+original problem.
+
+\subsection{Contributions}
+\begin{enumerate}
+\item \textbf{Search-to-decision, machine-checked} (Theorem~\ref{thm:extract}). A query-counting model
+of oracle computation is defined in Lean~4, and the $n+1$ query bound and correctness of witness
+extraction are proved for arbitrary CNF formulas. A verifying wrapper is shown to be sound against
+\emph{any} oracle, including an incorrect one (Proposition~\ref{prop:verified}).
+\item \textbf{Universal search, machine-checked in an abstract step model}
+(Theorems~\ref{thm:usound} and~\ref{thm:levin}). If the $i$-th program in an enumeration outputs a valid
+witness within $t$ steps, universal search succeeds after simulating fewer than $2^{i+3}t$ program steps.
+\item \textbf{An equivalence} (Theorem~\ref{thm:equiv}, classical, proved on paper): universal search is
+polynomial on satisfiable formulas if and only if $\PP=\NP$.
+\item \textbf{A limit on empirical confirmation, machine-checked} (Theorem~\ref{thm:finite}): for every
+finite test set there is an incorrect decision procedure that passes every test.
+\item \textbf{Experiments that were run} (Section~\ref{sec:empirical}): a scaling study of an instrumented
+DPLL solver on random 3-$\SAT$, and a check that an implementation of universal search respects the
+bound of Theorem~\ref{thm:levin}.
+\item \textbf{A protocol that was not run} (Section~\ref{sec:tace}): the Temporal Attractor
+Consciousness Experiment, specified so that it can be preregistered.
+\end{enumerate}
+
+\subsection{What is not claimed}
+We do not claim a polynomial-time algorithm for any $\NP$-complete problem, a lower bound for any such
+problem, a resolution of the hard problem of consciousness \cite{chalmers}, or any empirical result
+about consciousness. The Lean development contains no formalization of Turing machines, of polynomial
+time, or of the classes $\PP$ and $\NP$; statements that need those notions are proved on paper and are
+identified as such in Section~\ref{sec:formal}.
+
+\section{Preliminaries}
+
+We use the standard definitions; see \cite{arora}. A language is a subset of $\{0,1\}^*$. $\PP$ is the
+class of languages decided by a deterministic Turing machine in time polynomial in the input length.
+$\NP$ is the class of languages $L$ for which there are a polynomial $p$ and a polynomial-time
+\emph{verifier} $V$ with
+\[
+x\in L \iff \exists w\in\{0,1\}^{\le p(|x|)}\; V(x,w)=1 .
+\]
+A string $w$ with $V(x,w)=1$ is a \emph{witness} (or certificate) for $x$.
+
+A \emph{literal} is a Boolean variable $x_v$ or its negation; a \emph{clause} is a disjunction of
+literals; a \emph{CNF formula} is a conjunction of clauses. $\SAT$ is the set of satisfiable CNF
+formulas. By the Cook--Levin theorem \cite{cook,levin}, $\SAT$ is $\NP$-complete, so $\SAT\in\PP$ if and
+only if $\PP=\NP$; Karp \cite{karp} showed that many other combinatorial problems have the same status.
+
+There are two versions of the satisfiability problem. The \emph{decision} problem asks whether a formula
+is satisfiable. The \emph{search} problem asks for a satisfying assignment when one exists.
+An \emph{oracle machine} $M^{O}$ may ask questions of the form ``is $\psi\in O$?'' at unit cost.
+
+An existential statement is established by one witness, and a universal statement is refuted by one
+counterexample. This asymmetry (the ``black swan'' observation of the earlier draft) is the reason
+membership in $\NP$ is easy to certify. It does not, by itself, say anything about how hard it is to
+\emph{find} the witness: structure can make search efficient, as it does for 2-$\SAT$, linear
+programming and matching.
+
+\section{Threshold Idealism: conjecture, scope and epistemics}\label{sec:ti}
+
+\subsection{The metaphysical conjecture}
+Subjective idealism, in the tradition of Berkeley \cite{berkeley}, treats physical objects as dependent
+on perception.
+
+\begin{conjecture}[Threshold Idealism]
+Individuated experience corresponds to a transition, at some threshold of temporal integration, in a
+recursively structured underlying reality.
+\end{conjecture}
+
+The stronger proposal that this underlying reality is atemporal or fractal is metaphysical. No metric,
+scaling law or observation currently identifies it, and nothing in Sections~\ref{sec:s2d}
+to~\ref{sec:formal} depends on it. The word \emph{God} may be used for the proposed ground, as a name
+and not as a physical mechanism. A distinction between that ground and individual experience is needed
+to avoid asserting and denying consciousness of the same entity in the same sense.
+
+The temporal attractor preprint \cite{ht} specifies six architectural conditions: enduring world
+representation, recursive self-representation, dynamical persistence, multimodal integration, epistemic
+stability and an identity-critical substrate. That paper explicitly restricts itself to third-person
+functional properties and makes no claim about qualia. The phenomenal reading adopted here is therefore
+an \emph{additional hypothesis}, not a result of \cite{ht}.
+
+Information theory supplies measures of uncertainty and dependence, not a theory of experience. For
+discrete variables, $I(X;Y)=H(X)-H(X\mid Y)$. Temporal mutual information can be high in a system that
+merely copies its input forward, so it is not sufficient evidence of experience.
+
+\subsection{Epistemic delay}
+The second preprint \cite{mad} relates the time a conjecture has resisted proof to the confidence one
+should place in it. Let $H$ be a fixed mathematical hypothesis and $E_t$ the evidence collected by time
+$t$. If likelihoods are specified, Bayes' rule gives
+\[
+\frac{\Pr(H\mid E_t)}{\Pr(\neg H\mid E_t)}
+ =\frac{\Pr(H)}{\Pr(\neg H)}\cdot\frac{\Pr(E_t\mid H)}{\Pr(E_t\mid\neg H)} .
+\]
+Three cautions follow. First, time alone supplies no likelihood ratio; a model of how hard a proof would
+be to find under each hypothesis is required. Second, repeated failures by correlated methods are not
+independent evidence. Third, confidence is not proof: a checked derivation is categorically different
+from a high posterior. Applied to the present question, the persistent failure to find a
+polynomial-time algorithm for $\SAT$ is evidence, under most reasonable likelihood models, \emph{for}
+$\PP\neq\NP$, as \cite{mad} itself notes. It is evidence about what we should believe, not a change in
+what is true, and an empirical threshold in confidence does not imply a threshold in ontology.
+
+\subsection{Identifiability}
+\begin{proposition}\label{prop:ident}
+If two phenomenal hypotheses induce the same probability distribution over every available observation
+under every allowed intervention, then no statistical test based on those observations has power greater
+than its size against either hypothesis.
+\end{proposition}
+\begin{proof}
+Let $\phi$ be a (possibly randomized) test, so that $\phi(d)\in[0,1]$ is the probability of rejecting
+on data $d$. For any intervention, the data have the same distribution $Q$ under both hypotheses, hence
+the rejection probability $\int\phi\,dQ$ is the same under both. Power against the alternative therefore
+equals the size of the test.
+\end{proof}
+The proposition does not say that consciousness is untestable. It says that a test needs a
+\emph{bridge principle}: an auxiliary hypothesis under which the phenomenal claims predict different
+observations. Section~\ref{sec:tace} makes the bridge hypothesis explicit and keeps it separate from the
+functional measurements.
+
+\section{Search reduces to decision}\label{sec:s2d}
+
+The first step of the constructive route is classical: a procedure that merely \emph{decides}
+satisfiability can be turned into one that \emph{finds} satisfying assignments.
+
+For a variable $x_v$ and a bit $b$, let $[x_v=b]$ denote the one-literal clause that is true exactly when
+$x_v$ has value $b$. For a formula $g$ write $[x_v=b]\wedge g$ for $g$ with that clause added.
+
+\begin{theorem}[Witness extraction]\label{thm:extract}
+Let $\varphi$ be a CNF formula over the variables $x_0,\dots,x_{n-1}$, and let $O$ be any function from
+CNF formulas to $\{\mathrm{true},\mathrm{false}\}$. Consider the procedure:
+\begin{quote}
+Query $O(\varphi)$. If the answer is false, return $\bot$. Otherwise set $g_0=\varphi$ and, for
+$v=0,\dots,n-1$, query $s_v=O([x_v=0]\wedge g_v)$, set $b_v=\neg s_v$ and $g_{v+1}=[x_v=b_v]\wedge g_v$.
+Return $(b_0,\dots,b_{n-1})$.
+\end{quote}
+Then:
+\begin{enumerate}
+\item[\textup{(i)}] the procedure makes at most $n+1$ queries, whatever $O$ is;
+\item[\textup{(ii)}] if $O$ is a correct $\SAT$ oracle and $\varphi$ is satisfiable, the returned
+assignment satisfies $\varphi$;
+\item[\textup{(iii)}] if $O$ is a correct $\SAT$ oracle and $\varphi$ is unsatisfiable, the procedure
+returns $\bot$.
+\end{enumerate}
+Each query has size $|\varphi|+O(n)$, so the work done outside the oracle is polynomial in $|\varphi|$.
+\end{theorem}
+\begin{proof}
+(i) and (iii) are immediate from the description. For (ii) we show by induction on $v$ that $g_v$ is
+satisfiable. $g_0=\varphi$ is satisfiable by hypothesis. Suppose $g_v$ is satisfiable. If
+$s_v$ is true then, $O$ being correct, $[x_v=0]\wedge g_v=g_{v+1}$ is satisfiable. If $s_v$ is false, let
+$a$ satisfy $g_v$; if $a(x_v)$ were $0$ then $a$ would satisfy $[x_v=0]\wedge g_v$, contradicting the
+correctness of $O$; so $a(x_v)=1$ and $a$ satisfies $[x_v=1]\wedge g_v=g_{v+1}$. Hence $g_n$ is
+satisfiable, by some assignment $a$. Since $g_n$ contains the clause $[x_v=b_v]$ for every $v<n$, the
+assignment $a$ agrees with $b$ on $x_0,\dots,x_{n-1}$; and since $g_n$ contains every clause of $\varphi$,
+$a$ satisfies $\varphi$. As $\varphi$ mentions no other variables, $b$ satisfies $\varphi$.
+\end{proof}
+
+\begin{proposition}[Unconditional soundness]\label{prop:verified}
+Modify the procedure of Theorem~\ref{thm:extract} to evaluate $\varphi$ on the candidate assignment and
+to return $\bot$ if the evaluation fails. Then for \emph{every} $O$, correct or not, any assignment that
+is returned satisfies $\varphi$; the query bound $n+1$ is unchanged; and for a correct $O$ the modified
+procedure still succeeds on every satisfiable $\varphi$.
+\end{proposition}
+\begin{proof}
+An assignment is returned only after $\varphi$ has been evaluated to true on it. For a correct oracle
+the candidate passes the check by Theorem~\ref{thm:extract}(ii).
+\end{proof}
+
+Proposition~\ref{prop:verified} is the formal content of the remark that an untrusted oracle, whatever
+its origin, can be \emph{used} safely for search problems in $\NP$: a wrong oracle can make the procedure
+fail, but can never make it return a false witness.
+
+\begin{proposition}[A correct oracle exists]\label{prop:brute}
+Let $m$ exceed every variable index that occurs in $\varphi$. Exhaustive evaluation of $\varphi$ on
+all $2^{m}$ assignments to $x_0,\dots,x_{m-1}$ is a correct $\SAT$ oracle.
+\end{proposition}
+This is trivial mathematically, but it matters for the formalization: it shows that the hypothesis
+``$O$ is correct'' in Theorem~\ref{thm:extract} is satisfiable, so the theorem is not vacuous, and it
+fixes the exponential baseline against which every other procedure is compared.
+
+\begin{corollary}\label{cor:cond}
+If there is a deterministic polynomial-time decision procedure for $\SAT$, then there is a deterministic
+polynomial-time procedure that outputs a satisfying assignment of every satisfiable CNF formula.
+\end{corollary}
+\begin{proof}
+Replace each oracle call in Theorem~\ref{thm:extract} by a run of the decision procedure on an input of
+size $|\varphi|+O(n)$.
+\end{proof}
+
+Corollary~\ref{cor:cond} is a conditional statement. It bounds the cost of search \emph{relative to} the
+cost of decision; it does not bound the cost of decision.
+
+\section{Universal search: an explicit algorithm, conditionally optimal}\label{sec:usearch}
+
+\subsection{The algorithm}
+Fix an input space $X$, a witness space $W$ and a verifier $V\colon X\times W\to\{0,1\}$.
+Let $M_0,M_1,M_2,\dots$ enumerate candidate procedures, and write $M_i(x,t)\in W\cup\{\bot\}$ for
+the output of $M_i$ on $x$ when it is allowed $t$ steps, with $\bot$ meaning that it has not yet halted
+with an output. We assume only \emph{monotonicity}: if $M_i(x,t)=w$ then $M_i(x,t')=w$ for all $t'\ge t$.
+
+\begin{definition}[Universal search]\label{def:u}
+\emph{Phase $k$} runs $M_i$ on $x$ for $2^{k-i}$ steps, for $i=0,1,\dots,k$ in turn, and returns the
+first output $w\neq\bot$ with $V(x,w)=1$, if there is one. The algorithm $\U$ runs phases
+$0,1,2,\dots$ and halts with the first witness returned by a phase.
+\end{definition}
+
+Program $M_i$ receives a fraction of about $2^{-(i+1)}$ of the total effort. The idea is due to Levin
+\cite{levin}; see \cite{livitanyi} for a textbook treatment and \cite{hutter} for a refinement.
+
+\begin{theorem}[Soundness]\label{thm:usound}
+For every enumeration $(M_i)$, monotone or not, every output $w$ of $\U$ on $x$ satisfies $V(x,w)=1$.
+\end{theorem}
+\begin{proof}
+$\U$ returns only outputs on which the verifier has been evaluated to $1$.
+\end{proof}
+
+\begin{theorem}[Completeness and overhead]\label{thm:levin}
+Assume the enumeration is monotone. Suppose $M_i(x,t)=w$ with $V(x,w)=1$ and $t\ge 1$. Let
+$K=i+\lfloor\log_2 t\rfloor+1$. Then $\U$ halts on $x$ no later than phase $K$, and the total number of
+program steps simulated in phases $0,\dots,K$ is
+\[
+\sum_{k=0}^{K}\sum_{i'=0}^{k}2^{k-i'} \;=\; 2^{K+2}-K-3 \;<\; 2^{\,i+3}\,t .
+\]
+\end{theorem}
+\begin{proof}
+In phase $K$, program $M_i$ is run for $2^{K-i}=2^{\lfloor\log_2 t\rfloor+1}>t$ steps, so by monotonicity
+it outputs $w$, which passes the verifier; hence phase $K$ returns a witness unless an earlier phase
+already did. Phase $k$ simulates $\sum_{i'=0}^{k}2^{k-i'}=2^{k+1}-1$ steps, so phases $0,\dots,K$ simulate
+$\sum_{k=0}^{K}(2^{k+1}-1)=2^{K+2}-K-3$ steps. Finally
+$2^{K+2}=2^{i+3}\cdot 2^{\lfloor\log_2 t\rfloor}\le 2^{i+3}t$.
+\end{proof}
+
+The factor $2^{i+3}$ depends on the index $i$ of the competing program and not on the input. This is the
+sense in which universal search is optimal up to a multiplicative constant: \emph{whatever} procedure
+solves the search problem, $\U$ is at most a constant factor slower, where the constant is exponential in
+the length of that procedure's description.
+
+\subsection{The equivalence}
+We now instantiate the abstract model. Let $X$ be the set of CNF formulas, $W$ the set of assignments,
+and $V(\varphi,a)$ the evaluation of $\varphi$ at $a$. Let $(M_i)$ be a standard enumeration of
+deterministic Turing machines with an efficient universal machine, so that $t$ steps of $M_i$ can be
+simulated in time polynomial in $t$ and in the length of the description of $M_i$. Outputs longer than
+the number of variables are discarded without evaluation.
+
+\begin{theorem}[Levin]\label{thm:equiv}
+The following are equivalent.
+\begin{enumerate}
+\item[\textup{(a)}] $\PP=\NP$.
+\item[\textup{(b)}] There is a polynomial $q$ such that $\U$ halts within $q(|\varphi|)$ steps on every
+satisfiable CNF formula $\varphi$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a)$\Rightarrow$(b). If $\PP=\NP$ then $\SAT\in\PP$, and by Corollary~\ref{cor:cond} some Turing machine
+outputs a satisfying assignment of every satisfiable $\varphi$ within $p(|\varphi|)$ steps, for a
+polynomial $p$. That machine is $M_{i_0}$ for some fixed index $i_0$. By Theorem~\ref{thm:levin}, $\U$
+halts on a satisfiable $\varphi$ after simulating fewer than $2^{i_0+3}p(|\varphi|)$ steps, in at most
+$K+1=O(\log p(|\varphi|))$ phases. Each simulated step costs polynomial time; at most
+$(K+1)(K+2)/2$ candidate outputs are verified, each in time linear in $|\varphi|$. The total is
+polynomial in $|\varphi|$, with $i_0$ a constant.
+
+(b)$\Rightarrow$(a). Given $\varphi$, run $\U$ for $q(|\varphi|)$ steps and accept if and only if it has
+halted. By (b) every satisfiable formula is accepted. By Theorem~\ref{thm:usound} every output of $\U$
+is a satisfying assignment, so no unsatisfiable formula is accepted. This decides $\SAT$ in polynomial
+time, and $\PP=\NP$ follows from the Cook--Levin theorem.
+\end{proof}
+
+\begin{corollary}[The candidate algorithm is already known]\label{cor:known}
+If $\PP=\NP$, then the explicit algorithm $\U$ of Definition~\ref{def:u} is a polynomial-time algorithm
+for the $\SAT$ search problem on satisfiable inputs.
+\end{corollary}
+
+\begin{remark}[What is constructive and what is not]\label{rem:constructive}
+Corollary~\ref{cor:known} is as constructive as the subject currently allows, and it is worth being exact
+about its limits. (1)~The algorithm is explicit: its code is in Appendix~\ref{app:lean}
+(\lean{phase}, \lean{usearch}). (2)~Its \emph{correctness} is proved unconditionally
+(Theorem~\ref{thm:usound}). (3)~Its \emph{running time} is polynomial exactly when $\PP=\NP$
+(Theorem~\ref{thm:equiv}), so proving the running time is not an easier problem than the original one.
+(4)~Even under $\PP=\NP$, the polynomial $q$ and the constant $2^{i_0+3}$ are not known, and $2^{i_0}$
+would be astronomically large for any realistic $i_0$; $\U$ is of no practical use. (5)~On unsatisfiable
+inputs $\U$ does not halt. The decision procedure in the proof of (b)$\Rightarrow$(a) needs the polynomial
+$q$ explicitly, so that direction does not hand us a decision algorithm either.
+\end{remark}
+
+\section{Why no proof is offered}\label{sec:limits}
+
+\subsection{Barriers}
+Theorems~\ref{thm:extract} and~\ref{thm:levin} \emph{relativize}: their proofs remain valid when every
+machine is given access to the same arbitrary oracle. Baker, Gill and Solovay \cite{bgs} constructed
+oracles $A$ and $B$ with $\PP^{A}=\NP^{A}$ and $\PP^{B}\neq\NP^{B}$. A relativizing argument that proved
+$\PP=\NP$ would prove $\PP^{B}=\NP^{B}$, which is false; one that proved $\PP\neq\NP$ would prove
+$\PP^{A}\neq\NP^{A}$, also false. So no argument of the kind used in Sections~\ref{sec:s2d}
+and~\ref{sec:usearch} can settle the question in either direction. This is a theorem about proof
+techniques, and it applies to this thesis.
+
+The oracles $A$ and $B$ are different mathematical models of computation. They are not physical
+dimensions, and the existence of $A$ says nothing about whether a device that answers $\NP$ questions
+can be built. A proposed extra resource has to be implemented, and its cost charged, before any
+ordinary polynomial-time claim follows from it. Quantum computation, in particular, is not known to
+give a polynomial-time algorithm for $\SAT$. Imagining an algorithm does not construct it.
+
+Two further barriers constrain proofs of the opposite statement. Razborov and Rudich \cite{rr} showed
+that, if sufficiently strong pseudorandom generators exist, then ``natural'' combinatorial arguments
+cannot prove superpolynomial circuit lower bounds for general circuits. Aaronson and Wigderson \cite{aw}
+showed that techniques that ``algebrize'' cannot resolve $\PP$ versus $\NP$ either. A proof of $\PP=\NP$
+faces no barrier theorem of this type; what it faces is simpler and harsher: it must exhibit an
+algorithm, and none has been found in more than fifty years of intensive search.
+
+For restricted classes of algorithms, the negative answer is a theorem. Resolution refutations of
+certain families of unsatisfiable formulas have exponential size \cite{haken}, and this holds with high
+probability for random $k$-CNF formulas with a sufficiently large constant clause density, which are
+unsatisfiable with high probability \cite{chvatal}. The trace of a
+backtracking (DPLL-type) solver \cite{dll} on an unsatisfiable formula is a resolution refutation, so
+every such solver takes exponential time on those inputs. The Exponential Time Hypothesis
+\cite{eth} conjectures that 3-$\SAT$ admits no $2^{o(n)}$ algorithm at all. These results concern
+particular proof systems and a conjecture; they do not prove $\PP\neq\NP$.
+
+\subsection{The limit of empirical confirmation}
+
+\begin{theorem}[Finite-test limitation]\label{thm:finite}
+Let $O$ be a correct $\SAT$ decision procedure and $T$ a finite set of CNF formulas. Then there is a
+procedure $O'$ with $O'(\tau)=O(\tau)$ for every $\tau\in T$ that is not a correct $\SAT$ decision
+procedure.
+\end{theorem}
+\begin{proof}
+There are infinitely many CNF formulas, so there is a formula $\varphi_0\notin T$; concretely, take
+$\varphi_0$ with more clauses than all formulas of $T$ together. Let $O'$ agree with $O$ except that
+$O'(\varphi_0)=\neg O(\varphi_0)$. Then $O'$ passes every test in $T$, and it is wrong on $\varphi_0$
+because $O$ is right there.
+\end{proof}
+
+The same construction applies to running time: a program can be fast on every tested input length and
+exponentially slow beyond the longest one. A polynomial-time claim is a statement about all inputs,
+with a fixed polynomial; no finite table of measurements implies it.
+
+\begin{corollary}[What is and is not empirically testable]\label{cor:testable}
+Let $\mathcal{A}$ be a concrete program and $B(n)$ an explicit bound.
+\begin{enumerate}
+\item The claim ``$\mathcal{A}$ answers correctly on input $\varphi$'' is checkable on a single
+satisfiable $\varphi$ by evaluating the returned assignment, and on an unsatisfiable $\varphi$ by
+checking a refutation certificate in a fixed proof system.
+\item The claim ``$\mathcal{A}$ halts within $B(|\varphi|)$ steps on every input'' is refutable by one
+input on which it does not.
+\item Neither universal correctness nor a universal time bound is confirmable by finitely many runs.
+\end{enumerate}
+\end{corollary}
+
+This gives ``empirically testable'' a precise and limited meaning for the present question. An
+experiment can kill a specific claimed bound. It cannot establish $\PP=\NP$. And by
+Theorem~\ref{thm:equiv} combined with Remark~\ref{rem:constructive}(4), it cannot even usefully probe the
+running time of $\U$: under either hypothesis, $\U$ is dominated at every feasible input size by the
+constant $2^{i_0}$ or by its slower competitors.
+
+\section{Empirical programme}\label{sec:empirical}
+
+Two experiments were run for this thesis. Both are small, deterministic and reproducible from the
+script described in Appendix~\ref{app:repro}. A third experiment, on temporal integration, is specified
+but was not run.
+
+\subsection{Experiment A: scaling of a backtracking solver}\label{sec:expa}
+\paragraph{Question.} For one fixed, frozen solver, is the growth of its operation count on hard random
+instances better described by an exponential or by a polynomial, when the models are fitted on small
+sizes and judged on larger held-out sizes?
+
+\paragraph{Method.} Instances are uniform random 3-CNF formulas with $n$ variables and
+$\mathrm{round}(\ExpRatio\,n)$ clauses, close to the satisfiability threshold
+$\alpha_c\approx 4.267$ \cite{mertens}, where random instances are empirically hardest \cite{msl}.
+The solver is a DPLL procedure \cite{dll} with unit propagation and a most-frequent-literal-in-shortest-clauses
+branching rule. One \emph{step} is one literal assignment followed by simplification of the formula.
+For each $n\in\{20,30,\dots,140\}$ we solved $\ExpAInstances$ instances with fixed seeds.
+Every satisfying assignment returned was re-checked by an independent evaluator.
+On a separate set of $\CrossTotal$ instances with $8\le n\le 14$, of which $\CrossUnsat$ were
+unsatisfiable, the solver's answer agreed with exhaustive search in $\CrossAgree$ of $\CrossTotal$ cases.
+Unsatisfiable answers at larger sizes were not independently certified.
+Two models were fitted by least squares to the logarithm of the median step count for $n\le\ExpATrainMax$:
+an exponential model $\ln(\mathrm{steps})=a+bn$ and a polynomial model $\ln(\mathrm{steps})=a+b\ln n$.
+Both were then evaluated on the held-out sizes $n>\ExpATrainMax$.
+
+\paragraph{Results.} Table~\ref{tab:expa} and Figure~\ref{fig:expa} give the measurements.
+The fitted exponential model is $\mathrm{steps}\approx\ExpAExpPref\cdot 2^{\,n/\ExpADoubling}$, that is, the
+median step count doubles about every $\ExpADoubling$ variables. The fitted polynomial model is
+$\mathrm{steps}\approx\ExpAPolyPref\cdot n^{\ExpAPolyDeg}$. Root-mean-square errors in $\ln(\mathrm{steps})$ are:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Model & Training sizes ($n\le\ExpATrainMax$) & Held-out sizes ($n>\ExpATrainMax$)\\
+\midrule
+Exponential & $\ExpAExpTrainRmse$ & $\ExpAExpTestRmse$\\
+Polynomial & $\ExpAPolyTrainRmse$ & $\ExpAPolyTestRmse$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\ExpAVerdict
+
+\begin{table}[!ht]
+\centering
+\caption{Experiment A. Steps of the DPLL solver on random 3-$\SAT$ at clause ratio $\ExpRatio$;
+$\ExpAInstances$ instances per size. Sizes above $n=\ExpATrainMax$ were held out from model fitting.
+The last two columns are the predictions of the two fitted models for the median.}
+\label{tab:expa}
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & satisfiable & median & mean & max & exp.\ model & poly.\ model\\
+\midrule
+\ExpARows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=0.82\textwidth,height=0.48\textwidth,
+  xlabel={number of variables $n$},ylabel={median steps},
+  legend pos=north west,legend cell align=left,legend style={font=\small},
+  xmin=15,xmax=145]
+\addplot[only marks,mark=*,mark size=1.8pt] coordinates {\ExpACoords};
+\addlegendentry{measured median}
+\addplot[domain=20:140,samples=60,thick] {\ExpAExpPrefRaw*exp(\ExpAExpSlopeRaw*x)};
+\addlegendentry{exponential fit}
+\addplot[domain=20:140,samples=60,thick,dashed] {\ExpAPolyPrefRaw*x^(\ExpAPolyDegRaw)};
+\addlegendentry{polynomial fit}
+\draw[dotted] (axis cs:\ExpASplit,1) -- (axis cs:\ExpASplit,10000000);
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Experiment A. Both models were fitted to the points left of the dotted line and extrapolated to
+the right of it.}
+\label{fig:expa}
+\end{figure}
+
+\paragraph{Interpretation and limits.} This is an observation about one solver on one distribution over a
+narrow range of sizes. It says nothing about $\PP$ versus $\NP$, for three independent reasons. First,
+exponential lower bounds for every DPLL solver on unsatisfiable random formulas are theorems in closely
+related settings (Section~\ref{sec:limits}); the experiment is consistent with them and discovers
+nothing new. Second, a
+different algorithm could behave differently; the question is about all algorithms. Third, by
+Theorem~\ref{thm:finite} no finite range of $n$ determines asymptotic behaviour. Median step counts at
+neighbouring sizes also fluctuate with only $\ExpAInstances$ instances per size, and no confidence intervals
+are reported. The experiment is included to show the method by which a claimed bound for a candidate
+algorithm would be tested and, if false, refuted.
+
+\subsection{Experiment B: the universal-search bound on a three-program family}
+\paragraph{Method.} Universal search (Definition~\ref{def:u}) was implemented over the family
+$M_0=$ exhaustive enumeration, $M_1=$ a seeded WalkSAT-style local search, $M_2=$ the DPLL solver of
+Experiment~A, with phase $k$ giving $M_i$ a budget of $2^{k-i}$ steps, exactly as in the Lean definition
+\lean{phase}. Each program is restarted from scratch in each phase. For satisfiable threshold instances
+with $n\in\{20,30,40,50\}$ ($\ExpBPerSize$ per size) we recorded the fuel handed out before a verified
+witness appeared, and compared it with the bound $\min_i 2^{i+3}t_i$ of Theorem~\ref{thm:levin}, where
+$t_i$ is the number of steps program $M_i$ needs on its own (programs that exceeded a step cap on their
+own were left out of the minimum).
+
+\paragraph{Results.} In $\ExpBRuns$ runs there were $\ExpBViolations$ violations of the bound. The largest observed
+ratio of fuel handed out to the bound was $\ExpBMaxRatio$. The winning program was
+exhaustive enumeration in $\ExpBWinBrute$ runs, local search in $\ExpBWinWalk$ and DPLL in $\ExpBWinDpll$.
+Every returned assignment was verified.
+
+\paragraph{Interpretation and limits.} This is a consistency check between the implementation and a theorem
+that is already machine-checked; agreement was expected, and a violation would have indicated a bug.
+The family has three members, whereas the theorem concerns an enumeration of all programs; the
+experiment says nothing about the constant $2^{i_0}$ for a hypothetical polynomial-time $\SAT$ algorithm.
+
+\subsection{A protocol for testing a candidate algorithm}\label{sec:pipeline}
+Should a specific candidate algorithm with a specific claimed bound ever be proposed, the following
+protocol would test it. Freeze the candidate's code and the claimed bound $B(n)$ before evaluation.
+Use held-out random and structured families. Verify every satisfiable answer by evaluating the
+assignment and every unsatisfiable answer by an independently checked refutation certificate. Count
+operations, not seconds, and record timeouts as censored observations. Compare with exhaustive search
+and with established solvers. Fit competing scaling models on small sizes and judge them on larger
+held-out sizes. One input that exceeds $B$ refutes the claim; no number of inputs within $B$ proves it
+(Corollary~\ref{cor:testable}). A theorem would additionally have to specify the encoding and machine
+model and prove correctness on all inputs and a uniform polynomial bound. A zero-knowledge proof can
+attest to a precisely encoded witness or derivation under its soundness assumptions; it cannot turn
+finite performance into an asymptotic statement.
+
+\subsection{The Temporal Attractor Consciousness Experiment (not conducted)}\label{sec:tace}
+The following protocol tests a \emph{functional} transition first, and treats the phenomenal reading as a
+separate bridge hypothesis (Proposition~\ref{prop:ident}).
+
+\paragraph{System and estimand.} Let $x_{t+1}=F_\theta(x_t,u_t)$, where $\theta\in[0,1]$ is a controlled
+gate on how much recurrent state is retained. The critical value $\theta_c$, if one exists, is an
+unknown estimand, not a universal constant. The state representation, the validity of the measurements
+and the functional-to-phenomenal bridge are further unknowns.
+
+\paragraph{Design.} Train matched recurrent and feedforward controls on a synthetic partially observable
+environment with delayed cues, conflicting evidence and identity-independent memory tasks. Match
+parameter counts, training tokens and inference budgets as closely as possible and report residual
+differences. Use 30 independent training seeds per architecture as an initial planning figure, to be
+revised by a pilot-based power calculation. Evaluate 21 gate levels in randomized order on each seed,
+with a reset between episodes. Include a shuffled-memory control and a matched external-retrieval
+control. Keep task generators and test seeds separate from training. Use reversible perturbations
+only.
+
+\paragraph{Primary endpoint.} After a fixed, randomized perturbation of the hidden state, measure
+normalized delayed-cue accuracy over a fixed recovery horizon. Secondary outcomes are temporal mutual
+information, recovery time, calibrated uncertainty and a compression-based perturbational complexity
+measure inspired by PCI \cite{pci}. Score behaviour automatically, blind analysts to architecture labels,
+and take independent seeds, not correlated trials, as the unit of inference.
+
+\paragraph{Competing models.} Fit a smooth monotone spline, a continuous hinge and a discontinuous
+change-point model with seed-level random effects, for example
+\[
+Y_{ij}=a_i+b\,\theta_j+\delta\,\mathbf{1}[\theta_j\ge c]+\varepsilon_{ij}.
+\]
+The null hypothesis is $\delta=0$. Because the change point $c$ is not identified under the null, the
+usual chi-square reference distribution is invalid \cite{davies,andrews}; calibrate the maximum
+likelihood-ratio statistic over a prespecified interior grid by a seed-level parametric bootstrap under
+the fitted null. Use a two-sided level of 0.05, 95\% bootstrap intervals and held-out predictive
+likelihood. Fix in advance a practically meaningful jump of 0.10 in normalized accuracy, and choose the
+sample size by pilot simulation for 90\% power. Apply a multiplicity correction to secondary endpoints.
+
+\paragraph{Strong inference.} A jump unique to recurrent systems supports a specific functional
+mechanism; a similar jump in the retrieval control weakens it. A smooth model with better held-out
+performance favours graded integration over a threshold. Architecture-dependent thresholds count
+against universality. If no model predicts held-out data, revise the state variables; do not declare
+success. Replicate on a separately trained architecture before generalizing, and release seeds,
+configurations, raw measurements and analysis code.
+
+\paragraph{Phenomenal bridge.} Compare predictions with independently collected, ethically approved human
+sleep and wake datasets that include contemporaneous experience reports where available. Reports and
+PCI are imperfect proxies. A cross-substrate association supports the bridge hypothesis only
+conditionally on its assumptions and cannot establish that an artificial system feels anything. No
+alteration of human consciousness is part of this protocol.
+
+\section{The Lean 4 formalization}\label{sec:formal}
+
+The complete source is reproduced in Appendix~\ref{app:lean}. It uses the Lean~4 core library only
+\cite{lean4}, contains no \lean{sorry} and no user-declared axioms, and compiles without errors or
+warnings under Lean~4.37.1. Lean's \lean{\#print axioms} command reports that the theorems depend only on
+the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}}
+\toprule
+Statement in this thesis & Lean declaration\\
+\midrule
+Theorem~\ref{thm:extract}(i), query bound & \lean{findWitness\_calls\_le}\\
+Theorem~\ref{thm:extract}(ii), witness extraction & \lean{fixVars\_spec}, \lean{findWitness\_sat}\\
+Theorem~\ref{thm:extract}(iii) & \lean{findWitness\_unsat}\\
+Proposition~\ref{prop:verified} & \lean{findVerified\_sound}, \lean{findVerified\_calls\_le}, \lean{findVerified\_sat}\\
+Proposition~\ref{prop:brute} & \lean{bruteOracle\_correct}, \lean{assignments\_length}\\
+Theorem~\ref{thm:usound} & \lean{phase\_sound}, \lean{usearch\_sound}\\
+Theorem~\ref{thm:levin} & \lean{usearch\_complete}, \lean{totalWork\_eq}, \lean{levin\_arith}, \lean{usearch\_optimal}\\
+Theorem~\ref{thm:finite} & \lean{finite\_tests\_insufficient}\\
+\midrule
+Proposition~\ref{prop:ident} & not formalized\\
+Corollary~\ref{cor:cond}, Theorem~\ref{thm:equiv}, Corollary~\ref{cor:known} & not formalized (require Turing machines and polynomial time)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three modelling choices should be stated plainly, because a machine-checked proof is only as meaningful
+as the definitions it is about.
+
+\emph{Oracle computations.} A computation with oracle access is a tree (\lean{Query}) whose internal
+nodes are questions and whose leaves are results. Running it against an oracle (\lean{Query.run}) and
+counting the questions asked (\lean{Query.calls}) are defined by recursion on the tree. The oracle is an
+arbitrary function from formulas to Booleans; correctness of the oracle is a separate hypothesis
+(\lean{Correct}), used only where the theorem statement says so.
+
+\emph{Steps.} In the universal-search section a family of programs is an arbitrary function
+\lean{prog i x t} returning the output of program $i$ on input $x$ with $t$ units of fuel. The quantity
+bounded is the fuel handed out (\lean{totalWork}), which is by definition the sum of the budgets that
+\lean{phase} passes to the programs. Simulation overhead and verification cost are not modelled; they
+enter only in the paper proof of Theorem~\ref{thm:equiv}.
+
+\emph{Scope.} The file does not define Turing machines, time complexity, $\PP$ or $\NP$. No statement
+in it is, or implies, $\PP=\NP$ or $\PP\neq\NP$. A formalization of Theorem~\ref{thm:equiv} would need
+a machine model with a verified universal simulator; that is a substantial project and is left open.
+
+\section{Discussion and conclusion}
+
+The request that started this work was for an empirically testable algorithm and a constructive proof
+that $\PP=\NP$. The honest result is negative on the proof and exact on everything around it.
+
+\emph{The algorithm.} An explicit algorithm that is polynomial if $\PP=\NP$ exists and is short enough
+to print (Definition~\ref{def:u}). Its correctness is proved, by machine, with no assumption. Its speed is
+optimal up to a constant factor, again proved by machine in an abstract step model
+(Theorem~\ref{thm:levin}).
+
+\emph{The proof.} Showing that this algorithm runs in polynomial time is equivalent to $\PP=\NP$
+(Theorem~\ref{thm:equiv}). The methods used here relativize and therefore cannot settle the question in
+either direction \cite{bgs}. We found no other route, and we know of no evidence that one exists; the
+weight of expert opinion, of the restricted-model lower bounds and of the epistemic-delay argument of
+\cite{mad} points toward $\PP\neq\NP$.
+
+\emph{The experiments.} A bound claimed for a specific program is refutable by a single input and is not
+confirmable by any finite number (Theorem~\ref{thm:finite}, Corollary~\ref{cor:testable}). The scaling
+experiment that was run behaves as the theory of backtracking solvers predicts and carries no
+information about the general question.
+
+\emph{The metaphysics.} Threshold Idealism remains a conjecture. A measurable temporal transition in
+artificial systems would advance the study of functional integration; neither a positive result in that
+experiment nor an oracle-relative equality would establish phenomenal experience or a metaphysical origin
+of spacetime. Claims about reincarnation, interdimensional agents, memory transfer or time travel are
+speculative and are not premises of any mathematical result in this thesis.
+
+The unrelativized $\PP$ versus $\NP$ problem and the hard problem of consciousness both remain open.
+
+\appendix
+
+\section{Lean 4 source}\label{app:lean}
+The file below is \texttt{ThresholdIdealism.lean}, reproduced verbatim. It can be checked with
+\texttt{lean ThresholdIdealism.lean}.
+
+\VerbatimInput[fontsize=\scriptsize,numbers=left,numbersep=6pt,xleftmargin=18pt,tabsize=2]{ThresholdIdealism.lean}
+
+\section{Reproducibility}\label{app:repro}
+The experiments of Section~\ref{sec:empirical} are produced by the script \texttt{sat\_experiment.py}
+(Python~3 standard library only), distributed with this thesis together with its raw output
+\texttt{results.json}. The command \texttt{python3 sat\_experiment.py results.json} regenerates all
+numbers. Instance $j$ of size $n$ in Experiment~A is generated with seed $1000n+j$; Experiment~B and the
+cross-check use the seed offsets $500000$ and $900000$. Step counts are deterministic; wall-clock times
+are not reported because they are not.
+
+\begin{thebibliography}{99}
+\bibitem{ht} N. J. Houk. The Houk Threshold: A Temporal Attractor Theory of Artificial Consciousness.
+Preprint, 2025. \href{https://doi.org/10.13140/RG.2.2.24891.68648}{doi:10.13140/RG.2.2.24891.68648}.
+\bibitem{mad} N. J. Houk. The Computational Emergence of Consciousness: Oracle-Based Sentience and
+Probabilistic Truth. Preprint, February 2025. \url{https://natehouk.net/papers/MAD/MAD.pdf}.
+\bibitem{cook} S. A. Cook. The complexity of theorem-proving procedures. In \emph{Proc.\ 3rd ACM
+Symposium on Theory of Computing}, 151--158, 1971.
+\bibitem{levin} L. A. Levin. Universal sequential search problems. \emph{Problemy Peredachi Informatsii}
+9(3), 115--116, 1973. English translation: \emph{Problems of Information Transmission} 9(3), 265--266.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer
+Computations}, 85--103. Plenum, 1972.
+\bibitem{bgs} T. Baker, J. Gill, R. Solovay. Relativizations of the $\mathsf{P}=?\,\mathsf{NP}$ question.
+\emph{SIAM J. Comput.} 4(4), 431--442, 1975.
+\href{https://doi.org/10.1137/0204037}{doi:10.1137/0204037}.
+\bibitem{rr} A. A. Razborov, S. Rudich. Natural proofs. \emph{J. Comput. System Sci.} 55(1), 24--35, 1997.
+\bibitem{aw} S. Aaronson, A. Wigderson. Algebrization: a new barrier in complexity theory.
+\emph{ACM Trans. Comput. Theory} 1(1), Article 2, 2009.
+\bibitem{haken} A. Haken. The intractability of resolution. \emph{Theoret. Comput. Sci.} 39, 297--308, 1985.
+\bibitem{chvatal} V. Chv\'atal, E. Szemer\'edi. Many hard examples for resolution. \emph{J. ACM} 35(4),
+759--768, 1988.
+\bibitem{eth} R. Impagliazzo, R. Paturi. On the complexity of $k$-SAT. \emph{J. Comput. System Sci.}
+62(2), 367--375, 2001.
+\bibitem{dll} M. Davis, G. Logemann, D. Loveland. A machine program for theorem-proving.
+\emph{Comm. ACM} 5(7), 394--397, 1962.
+\bibitem{msl} D. Mitchell, B. Selman, H. Levesque. Hard and easy distributions of SAT problems. In
+\emph{Proc.\ AAAI-92}, 459--465, 1992.
+\bibitem{mertens} S. Mertens, M. M\'ezard, R. Zecchina. Threshold values of random $K$-SAT from the
+cavity method. \emph{Random Structures Algorithms} 28(3), 340--373, 2006.
+\bibitem{hutter} M. Hutter. The fastest and shortest algorithm for all well-defined problems.
+\emph{Internat. J. Found. Comput. Sci.} 13(3), 431--443, 2002.
+\bibitem{livitanyi} M. Li, P. Vit\'anyi. \emph{An Introduction to Kolmogorov Complexity and Its
+Applications}, 3rd ed. Springer, 2008.
+\bibitem{arora} S. Arora, B. Barak. \emph{Computational Complexity: A Modern Approach}. Cambridge
+University Press, 2009.
+\bibitem{lean4} L. de Moura, S. Ullrich. The Lean 4 theorem prover and programming language. In
+\emph{Automated Deduction -- CADE 28}, LNCS 12699, 625--635. Springer, 2021.
+\bibitem{pci} A. G. Casali et al. A theoretically based index of consciousness independent of sensory
+processing and behavior. \emph{Sci. Transl. Med.} 5(198), 198ra105, 2013.
+\href{https://doi.org/10.1126/scitranslmed.3006294}{doi:10.1126/scitranslmed.3006294}.
+\bibitem{chalmers} D. J. Chalmers. Facing up to the problem of consciousness. \emph{J. Consciousness
+Studies} 2(3), 200--219, 1995.
+\bibitem{berkeley} G. Berkeley. \emph{A Treatise Concerning the Principles of Human Knowledge}. Dublin,
+1710.
+\bibitem{davies} R. B. Davies. Hypothesis testing when a nuisance parameter is present only under the
+alternative. \emph{Biometrika} 64(2), 247--254, 1977.
+\bibitem{andrews} D. W. K. Andrews. Tests for parameter instability and structural change with unknown
+change point. \emph{Econometrica} 61(4), 821--856, 1993.
+\end{thebibliography}
+\end{document}
