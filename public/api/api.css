@@ -1,0 +1,18 @@
+.try label { display: block; font: bold 1rem/1.4 var(--sans); }
+.try select, .try input, .try button {
+  font: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: .45em .6em;
+  min-height: 2.75rem;
+}
+.try input { width: 100%; font-family: ui-monospace, monospace; font-size: .9em; }
+.try-output {
+  overflow: auto;
+  max-height: 24em;
+  padding: .75em;
+  border: 1px solid var(--rule);
+  font: .85rem/1.45 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

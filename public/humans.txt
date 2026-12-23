@@ -1,0 +1,13 @@
+/* AUTHOR */
+Name: Nathaniel J. Houk
+Site: https://pequalsnp.org/
+Source: https://github.com/natehouk/p-equals-np
+
+/* SITE */
+Language: English
+Canonical domain: pequalsnp.org
+Contents: a thesis on P versus NP, other mathematics research and a finite graph census with a public read-only API
+Review status: the arguments are the author's claims. Drafts are marked as drafts on the page and are not peer reviewed. Some are AI-assisted or AI-generated and say so.
+Typefaces: Libertinus Serif and Libertinus Sans, SIL Open Font License
+Built with: hand-written HTML and CSS, Rust, Python, Lean 4
+Hosting: Netlify

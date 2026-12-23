@@ -72,6 +72,8 @@ fn main() {
         let problems = if cube { json!([86]) } else { json!([85, 552]) };
         // Deploy previews inject a toolbar into HTML responses. Serve exact bytes as text.
         fs::copy(src.join("index.html"), dir.join("paper.txt")).unwrap();
+        // The original download keeps its path under /census. This is the versioned copy.
+        fs::copy(src.join("data.json"), dir.join("data.json")).unwrap();
         let download = asset(&src, "data.json");
         save(
             &dir,
@@ -85,6 +87,20 @@ fn main() {
         );
         editions.push(json!({"edition":id,"problems":problems}));
     }
+    // The contract lives beside the unversioned guide. Its version names this tree.
+    let contract = root.join("../api/openapi.json");
+    let spec: Value = serde_json::from_slice(&fs::read(&contract).unwrap()).unwrap();
+    let version = spec["info"]["version"].as_str().unwrap();
+    assert!(version.starts_with("1."));
+    fs::copy(&contract, out.join("openapi.json")).unwrap();
+    save(
+        out,
+        "version.json",
+        json!({"api":spec["info"]["title"],"major":1,"version":version,"openapi":"/api/v1/openapi.json",
+ "changelog":"https://github.com/natehouk/p-equals-np/blob/master/interfaces/CHANGELOG.md",
+ "policy":"https://github.com/natehouk/p-equals-np/blob/master/interfaces/VERSIONING.md",
+ "deprecated":false,"sunset":null}),
+    );
     save(
         out,
         "index.json",

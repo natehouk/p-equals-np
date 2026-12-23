@@ -19,7 +19,7 @@ public/
 netlify.toml      publish directory and response headers
 ```
 
-There is no build step and no JavaScript.
+There is no build step. The thesis and papers use no JavaScript. The API guide at `/api/` loads one small script for its request form, and one Netlify Function in `netlify/functions/verify` recomputes verification requests.
 
 ## Preview locally
 
@@ -27,11 +27,11 @@ There is no build step and no JavaScript.
 python3 -m http.server 8000 --directory public
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. For the API with its version headers and verification operations, run `node interfaces/serve.mjs 8000` instead.
 
 ## Deploy
 
-Netlify serves `public/` on every push to `master`. Headers, including the content security policy, are set in `netlify.toml`. The policy allows only same-origin styles, fonts and images, so inline `style` attributes and scripts will not run.
+Netlify serves `public/` on every push to `master`. Headers, including the content security policy, are set in `netlify.toml`. The policy allows only same-origin styles, fonts, images, scripts and requests, so inline `style` attributes and inline scripts will not run. The JSON-LD block on the home page is data and is not executed. Fonts use `font-display: optional`, which keeps the layout from shifting: a first visit on a slow connection may show the fallback typeface.
 
 ## Editing notes
 
@@ -41,5 +41,8 @@ Netlify serves `public/` on every push to `master`. Headers, including the conte
 
 ## Graph census interfaces
 
-See the [API and client guide](interfaces/README.md) for static REST resources,
-Rust and Python SDKs, the terminal browser, MCP stdio tools and offline replay.
+See the [API and client guide](interfaces/README.md) for the versioned REST
+resources under `/api/v1`, request-time verification, the TypeScript, Rust and
+Python SDKs, the terminal browser, MCP stdio tools and offline replay. The
+[versioning policy](interfaces/VERSIONING.md) and [changelog](interfaces/CHANGELOG.md)
+are beside it. The only canonical domain is `pequalsnp.org`.

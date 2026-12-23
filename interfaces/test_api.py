@@ -1,43 +1,362 @@
-import asyncio, json, sys, subprocess, threading, unittest
-from functools import partial
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+import asyncio, json, os, re, sys, subprocess, tomllib, unittest
+from contextlib import contextmanager
 from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 from unittest.mock import patch
 from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate
 from mcp import ClientSession, StdioServerParameters, stdio_client
+import check_domain
 from census import Client, ROOT
 
+REPO = ROOT.parent
+SPEC = json.loads((ROOT / "api/openapi.json").read_text())
+VERSION = SPEC["info"]["version"]
 
-class Quiet(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+
+@contextmanager
+def preview():
+    """Static site plus the verification function, as `node interfaces/serve.mjs`."""
+    server = subprocess.Popen(
+        ["node", str(REPO / "interfaces/serve.mjs"), "0"], stdout=subprocess.PIPE
+    )
+    try:
+        yield server.stdout.readline().decode().strip()
+    finally:
+        server.terminate()
+        server.wait()
+        server.stdout.close()
+
+
+def fetch(url, method="GET", body=None, headers={}):
+    try:
+        response = urlopen(Request(url, body, headers, method=method), timeout=60)
+    except HTTPError as error:
+        response = error
+    with response:
+        return response.status, response.headers, response.read()
+
+
+def check(name, value):
+    Draft202012Validator(
+        {"components": SPEC["components"], "$ref": "#/components/schemas/" + name}
+    ).validate(value)
 
 
 class Tests(unittest.TestCase):
     def test_preview(self):
-        with HTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(ROOT))) as http:
-            thread = threading.Thread(target=http.serve_forever)
-            thread.start()
-            try:
-                self.check_site(Client("http://127.0.0.1:" + str(http.server_port)))
-            finally:
-                http.shutdown()
-                thread.join()
+        with preview() as origin:
+            self.check_site(Client(origin))
+            self.check_versions(origin)
+            self.check_recompute(origin)
+            self.check_refusals(origin)
+
+    def check_versions(self, origin):
+        """Old and new paths both answer, with the version header."""
+        pairs = [("/api/openapi.json", "/api/v1/openapi.json")]
+        pairs += [("/api/v1/version", "/api/v1/version.json")]
+        for item in Client().editions()["editions"]:
+            id = item["edition"]
+            pairs.append((f"/census/{id}/data.json", f"/api/v1/{id}/data.json"))
+        for old, new in pairs:
+            answers = [fetch(origin + path) for path in (old, new)]
+            for status, headers, _ in answers:
+                self.assertEqual(status, 200, (old, new))
+                self.assertEqual(headers["X-API-Version"], VERSION)
+                self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
+            self.assertEqual(answers[0][2], answers[1][2])
+        for path in ["/api/", "/api/v1/index.json", "/api/v1/n6/paper.txt"]:
+            status, headers, _ = fetch(origin + path)
+            self.assertEqual((status, headers["X-API-Version"]), (200, VERSION), path)
+        self.assertIsNone(fetch(origin + "/")[1]["X-API-Version"])
+        version = Client(origin).version()
+        check("Version", version)
+        self.assertEqual((version["version"], version["major"]), (VERSION, 1))
+        self.assertTrue(VERSION.startswith("1."))
+
+    def check_recompute(self, origin):
+        """Every published witness and count is recomputed and confirmed."""
+        c = Client(origin)
+        seen = set()
+        for item in c.editions()["editions"]:
+            id = item["edition"]
+            for entry in c.metadata(id)["sizes"]:
+                size, row = entry["size"], entry["row"]
+                if id == "cube":
+                    count = c.check_count(
+                        id, size, maximum=row["maximum"], count=row["count"]
+                    )
+                    self.assertEqual(
+                        count["recomputed"]["host_edges"], row["host_edges"]
+                    )
+                    wrong = dict(maximum=row["maximum"], count=row["count"] + 1)
+                    witnesses = row["deleted_masks"]
+                    # Restoring a deleted edge closes a four-cycle.
+                    broken = witnesses[0] & (witnesses[0] - 1)
+                    worse = witnesses[0] | (1 if witnesses[0] % 2 == 0 else 2)
+                else:
+                    count = c.check_count(id, size, histogram=row["histogram"])
+                    self.assertEqual(count["recomputed"]["graphs"], entry["count"])
+                    self.assertEqual(
+                        count["recomputed"]["largest_minimum_degree"], row["f"] - 1
+                    )
+                    wrong = dict(
+                        histogram=[row["histogram"][0] + 1] + row["histogram"][1:]
+                    )
+                    witnesses = [row["witness"]]
+                    broken = [10, 5, 10, 5] + [0] * (size - 4)
+                    worse = [0] * size
+                check("CountResult", count)
+                self.assertIs(count["verified"], True)
+                self.assertIs(c.check_count(id, size, **wrong)["verified"], False)
+                for witness in witnesses:
+                    result = c.check_witness(id, size, witness)
+                    check("WitnessResult", result)
+                    self.assertIs(result["verified"], True, (id, size, witness))
+                    self.assertEqual(result["recomputed"], count["recomputed"])
+                    seen.add(result["checker"]["sha256"])
+                result = c.check_witness(id, size, broken)
+                check("WitnessResult", result)
+                self.assertEqual(
+                    (result["verified"], result["valid"], result["fault"]),
+                    (False, False, "four_cycle"),
+                )
+                # A valid graph that falls short of the optimum is not verified.
+                result = c.check_witness(id, size, worse)
+                self.assertEqual((result["verified"], result["valid"]), (False, True))
+        self.assertEqual(len(seen), 1)
+        module = (REPO / "netlify/functions/verify/checker.wasm.mjs").read_text()
+        self.assertIn(f'sha256 = "{seen.pop()}"', module)
+        # Unpublished sizes are still recomputed, never looked up.
+        result = c.check_count("n7", 7, histogram=[46026, 104769, 12645, 0, 0, 0, 0])
+        self.assertIs(result["verified"], True)
+        for fault, rows in [
+            ("loop", [1, 0, 0, 0]),
+            ("asymmetric", [2, 0, 0, 0]),
+            ("range", [16, 0, 0, 0]),
+        ]:
+            self.assertEqual(c.check_witness("n6", 4, rows)["fault"], fault)
+        # POST with a JSON body gives the same answer as GET.
+        body = json.dumps(
+            {"edition": "n6", "size": 6, "witness": [24, 40, 48, 3, 5, 6]}
+        )
+        status, headers, raw = fetch(
+            origin + "/api/v1/verify/witness",
+            "POST",
+            body.encode(),
+            {"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertEqual(headers["X-API-Version"], VERSION)
+        self.assertEqual(
+            json.loads(raw), c.check_witness("n6", 6, [24, 40, 48, 3, 5, 6])
+        )
+
+    def check_refusals(self, origin):
+        """Malformed and out-of-bounds requests get a clear 4xx and no verdict."""
+        base = origin + "/api/v1/verify/"
+        cases = [
+            ("witness?edition=n6&size=6", 400, "invalid_witness"),
+            ("witness?edition=n6&size=6&witness=1,2,3", 400, "invalid_witness"),
+            ("witness?edition=n6&size=6&witness=1,2,3,4,5,256", 400, "invalid_witness"),
+            ("witness?edition=n6&size=6&witness=1,2,3,4,5,x", 400, "invalid_witness"),
+            ("witness?edition=n6&size=6&witness=1,2,3,4,5,-1", 400, "invalid_witness"),
+            ("witness?edition=n6&size=6&witness=1,2,3,4,5,1.0", 400, "invalid_witness"),
+            ("witness?edition=n6&size=7&witness=0,0,0,0,0,0,0", 400, "invalid_size"),
+            ("witness?edition=n6&size=3&witness=0,0,0", 400, "invalid_size"),
+            (
+                "witness?edition=n8&size=9&witness=0,0,0,0,0,0,0,0,0",
+                400,
+                "invalid_size",
+            ),
+            ("witness?edition=cube&size=5&witness=0", 400, "invalid_size"),
+            ("witness?edition=cube&size=1&witness=0", 400, "invalid_size"),
+            ("witness?edition=cube&size=4&witness=4294967296", 400, "invalid_witness"),
+            ("witness?edition=cube&size=4&witness=1,2", 400, "invalid_witness"),
+            ("witness?edition=n9&size=6&witness=0", 400, "invalid_edition"),
+            ("witness?edition=__proto__&size=6&witness=0", 400, "invalid_edition"),
+            ("witness?size=6&witness=0", 400, "invalid_edition"),
+            ("witness?edition=n6&witness=0,0,0,0", 400, "invalid_size"),
+            ("witness?edition=n6&size=6.0&witness=0", 400, "invalid_size"),
+            ("witness?edition=n6&size=4&witness=0,0,0,0&x=1", 400, "unknown_parameter"),
+            (
+                "witness?edition=n6&size=4&size=5&witness=0,0,0,0",
+                400,
+                "duplicate_parameter",
+            ),
+            ("count?edition=n6&size=6", 400, "invalid_histogram"),
+            ("count?edition=n6&size=6&histogram=1,2,3", 400, "invalid_histogram"),
+            (
+                "count?edition=n6&size=4&histogram=1,2,3,99999999999999999",
+                400,
+                "invalid_histogram",
+            ),
+            ("count?edition=n6&size=4&count=3", 400, "unknown_parameter"),
+            ("count?edition=cube&size=3&histogram=1,2,3", 400, "unknown_parameter"),
+            ("count?edition=cube&size=3&count=8", 400, "invalid_maximum"),
+            ("count?edition=cube&size=3&maximum=9", 400, "invalid_count"),
+            ("count?edition=cube&size=3&maximum=33&count=8", 400, "invalid_maximum"),
+            ("count?edition=n6&size=4&histogram=" + "0" * 600, 414, "query_too_long"),
+            ("other", 404, "not_found"),
+            ("", 404, "not_found"),
+        ]
+        for path, code, name in cases:
+            status, headers, raw = fetch(base + path)
+            body = json.loads(raw)
+            check("Error", body)
+            self.assertEqual((status, body["error"]["code"]), (code, name), path)
+            self.assertNotIn("verified", body)
+            self.assertEqual(headers["X-API-Version"], VERSION)
+        json_type = {"Content-Type": "application/json"}
+        posts = [
+            (b"{", json_type, 400, "invalid_json"),
+            (b"[1]", json_type, 400, "invalid_json"),
+            (b"null", json_type, 400, "invalid_json"),
+            (b"\xff", json_type, 400, "invalid_json"),
+            (
+                b'{"edition":"n6","size":"6","witness":"0,0"}',
+                json_type,
+                400,
+                "invalid_witness",
+            ),
+            (
+                b'{"edition":"n6","size":4,"witness":[0,0,0,null]}',
+                json_type,
+                400,
+                "invalid_witness",
+            ),
+            (
+                b'{"edition":"n6","size":4,"witness":[0,0,0,0.5]}',
+                json_type,
+                400,
+                "invalid_witness",
+            ),
+            (
+                b'{"edition":"n6","size":4,"witness":[0,0,0,[0]]}',
+                json_type,
+                400,
+                "invalid_witness",
+            ),
+            (
+                b'{"edition":["n6"],"size":4,"witness":[0,0,0,0]}',
+                json_type,
+                400,
+                "invalid_edition",
+            ),
+            (
+                b'{"edition":"n6","size":true,"witness":[0,0,0,0]}',
+                json_type,
+                400,
+                "invalid_size",
+            ),
+            (
+                b'{"edition":"n6","size":4,"witness":[0,0,0,0],"verified":true}',
+                json_type,
+                400,
+                "unknown_parameter",
+            ),
+            (
+                b'{"edition":"n6","size":4,"witness":[0,0,0,0]}',
+                {"Content-Type": "text/plain"},
+                415,
+                "unsupported_media_type",
+            ),
+            (b'{"pad":"' + b"x" * 1100 + b'"}', json_type, 413, "body_too_large"),
+        ]
+        for body, headers, code, name in posts:
+            status, _, raw = fetch(base + "witness", "POST", body, headers)
+            self.assertEqual(
+                (status, json.loads(raw)["error"]["code"]), (code, name), body
+            )
+        for method in ["PUT", "DELETE", "PATCH"]:
+            status, headers, raw = fetch(base + "count", method)
+            self.assertEqual((status, headers["Allow"]), (405, "GET, POST, OPTIONS"))
+        self.assertEqual(fetch(base + "count", "OPTIONS")[0], 204)
+        with self.assertRaises(ValueError):
+            Client(origin).check_witness("n6", 6, [1, 2, 3])
+        with self.assertRaises(ValueError):
+            Client().check_witness("n6", 6, [24, 40, 48, 3, 5, 6])
+
+    def test_contract(self):
+        """One version everywhere, no security scheme, hosting rules in place."""
+        self.assertNotIn("securitySchemes", SPEC["components"])
+        self.assertNotIn("security", SPEC)
+        self.assertEqual(
+            (ROOT / "api/openapi.json").read_bytes(),
+            (ROOT / "api/v1/openapi.json").read_bytes(),
+        )
+        for path, item in SPEC["paths"].items():
+            self.assertTrue(
+                path.startswith("/api/v1/") or path == "/census/{edition}/data.json"
+            )
+            for operation in item.values():
+                self.assertNotIn("security", operation)
+                self.assertIn("X-API-Version", operation["responses"]["200"]["headers"])
+        hosting = tomllib.loads((REPO / "netlify.toml").read_text())
+        rules = {rule["for"]: rule["values"] for rule in hosting["headers"]}
+        for scope in ["/api/*", "/census/:edition/data.json"]:
+            self.assertEqual(rules[scope]["X-API-Version"], VERSION)
+        self.assertIn(
+            {"from": "/api/v1/version", "to": "/api/v1/version.json", "status": 200},
+            hosting["redirects"],
+        )
+        self.assertEqual(hosting["functions"]["directory"], "netlify/functions")
+        function = (REPO / "netlify/functions/verify/index.mjs").read_text()
+        self.assertIn(f'API_VERSION = "{VERSION}"', function)
+        self.assertIn('path: "/api/v1/verify/*"', function)
+        cargo = tomllib.loads((REPO / "engine/checker/Cargo.toml").read_text())
+        self.assertEqual(cargo["package"]["version"], VERSION)
+        package = json.loads((REPO / "interfaces/typescript/package.json").read_text())
+        self.assertEqual(package["version"], VERSION)
+        self.assertIn(f"## {VERSION} ", (REPO / "interfaces/CHANGELOG.md").read_text())
+
+    def test_site(self):
+        """Canonical domain, humans.txt and structured data."""
+        self.assertEqual(list(check_domain.problems()), [])
+        self.assertIsNotNone(check_domain.WRONG.search("https://p-" + "equalsnp.org/"))
+        self.assertIsNone(
+            check_domain.WRONG.search("p-equals-np.netlify.app natehouk/p-equals-np")
+        )
+        humans = (ROOT / "humans.txt").read_text()
+        self.assertIn("Nathaniel J. Houk", humans)
+        self.assertIn("not peer reviewed", humans)
+        home = (ROOT / "index.html").read_text()
+        blocks = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', home, re.S
+        )
+        self.assertEqual(len(blocks), 1)
+        graph = json.loads(blocks[0])["@graph"]
+        self.assertEqual(json.loads(blocks[0])["@context"], "https://schema.org")
+        kinds = [node["@type"] for node in graph]
+        self.assertEqual(
+            kinds, ["WebSite", "Person", "Article", "CreativeWork", "CreativeWork"]
+        )
+        self.assertEqual(graph[1]["name"], "Nathaniel J. Houk")
+        for node in graph:
+            for key, value in node.items():
+                # Nothing claims review, and every text claim is on the page.
+                self.assertNotRegex(key, "(?i)review|award|publisher")
+                if (
+                    key in ("headline", "name", "description")
+                    and node["@type"] != "Person"
+                ):
+                    for sentence in value.split(". "):
+                        self.assertIn(sentence.rstrip("."), home, key)
+            if node["@type"] == "CreativeWork":
+                self.assertEqual(node["creativeWorkStatus"], "Draft")
+            for url in re.findall(r"https?://[^\s\"]+", json.dumps(node)):
+                self.assertRegex(url, r"^https://(pequalsnp\.org/|schema\.org)")
+        self.assertIn(b"/api/v1/verify/", (ROOT / "llms.txt").read_bytes())
+        guide = (ROOT / "api/index.html").read_text()
+        self.assertIn('<script src="try.js" defer></script>', guide)
+        self.assertNotRegex(guide, '(?i)api[ -]?key|type="password"|authorization')
 
     def check_site(self, c):
         self.assertIn(b'href="/api/"', c._read("/"))
         self.assertIn(b"openapi.json", c._read("/api/"))
-        spec = json.loads(c._read("/api/openapi.json"))
-        validate(spec)
-
-        def check(name, value):
-            Draft202012Validator(
-                {
-                    "components": spec["components"],
-                    "$ref": "#/components/schemas/" + name,
-                }
-            ).validate(value)
+        self.assertEqual(json.loads(c._read("/api/openapi.json")), SPEC)
+        validate(SPEC)
 
         local = Client()
         check("Index", c.editions())
@@ -109,23 +428,58 @@ class Tests(unittest.TestCase):
         out = subprocess.check_output(cmd + ["tui"], input=b"bad\ncube\ncube 2\nq\n")
         for word in [b"unknown edition", b"deleted_masks", b"graphs"]:
             self.assertIn(word, out)
+        self.assertEqual(
+            json.loads(subprocess.check_output(cmd + ["version"]))["version"], VERSION
+        )
+        with preview() as origin:
+            run = lambda *args: json.loads(
+                subprocess.check_output(cmd + ["--origin", origin, *args])
+            )
+            self.assertIs(
+                run("check-witness", "n6", "6", "24,40,48,3,5,6")["verified"], True
+            )
+            self.assertIs(run("check-witness", "cube", "2", "3")["verified"], False)
+            self.assertIs(
+                run("check-count", "cube", "2", "--maximum", "3", "--count", "4")[
+                    "verified"
+                ],
+                True,
+            )
+            failed = subprocess.run(
+                cmd + ["--origin", origin, "check-witness", "n6", "6", "1,2"],
+                capture_output=True,
+            )
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn(b"witness must list exactly 6 integers", failed.stderr)
 
     def test_stdio(self):
-        asyncio.run(self.transport())
+        with preview() as origin:
+            asyncio.run(self.transport(origin))
 
-    async def transport(self):
+    async def transport(self, origin):
         params = StdioServerParameters(
             command=sys.executable,
             args=["-B", str(ROOT.parent / "interfaces/server.py")],
+            env={**os.environ, "CENSUS_ORIGIN": origin},
         )
         async with stdio_client(params) as streams, ClientSession(*streams) as session:
             await session.initialize()
             self.assertEqual(
                 {t.name for t in (await session.list_tools()).tools},
-                {"editions", "metadata", "graphs", "verify", "download"},
+                {
+                    "editions",
+                    "version",
+                    "metadata",
+                    "graphs",
+                    "verify",
+                    "download",
+                    "check_witness",
+                    "check_count",
+                },
             )
             for name, args in [
                 ("editions", {}),
+                ("version", {}),
                 ("metadata", dict(edition="n6")),
                 ("verify", dict(edition="cube")),
                 ("graphs", dict(edition="n6", size=6, page=15)),
@@ -149,6 +503,34 @@ class Tests(unittest.TestCase):
                     )
                 ).is_error
             )
+            for name, args, verdict in [
+                ("check_witness", dict(edition="cube", size=3, witness=328), True),
+                (
+                    "check_witness",
+                    dict(edition="n6", size=4, witness=[8, 8, 8, 7]),
+                    True,
+                ),
+                (
+                    "check_witness",
+                    dict(edition="n6", size=4, witness=[10, 5, 10, 5]),
+                    False,
+                ),
+                ("check_count", dict(edition="cube", size=3, maximum=9, count=8), True),
+                (
+                    "check_count",
+                    dict(edition="n6", size=4, histogram=[23, 31, 0, 1]),
+                    False,
+                ),
+            ]:
+                result = await session.call_tool(name, args)
+                self.assertFalse(result.is_error, result.content)
+                answer = result.structured_content or json.loads(result.content[0].text)
+                self.assertIs(answer["verified"], verdict, args)
+                self.assertIs(answer["computed"], True)
+            refused = await session.call_tool(
+                "check_witness", dict(edition="n6", size=9, witness=[0] * 9)
+            )
+            self.assertTrue(refused.is_error)
 
 
 if __name__ == "__main__":

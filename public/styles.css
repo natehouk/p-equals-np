@@ -8,7 +8,7 @@
   font-family: "Libertinus Serif";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/libertinus-serif-latin-400-normal.woff2") format("woff2");
 }
 
@@ -16,7 +16,7 @@
   font-family: "Libertinus Serif";
   font-style: italic;
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/libertinus-serif-latin-400-italic.woff2") format("woff2");
 }
 
@@ -24,7 +24,7 @@
   font-family: "Libertinus Serif";
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/libertinus-serif-latin-600-normal.woff2") format("woff2");
 }
 
@@ -32,7 +32,7 @@
   font-family: "Libertinus Sans";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/libertinus-sans-latin-400-normal.woff2") format("woff2");
 }
 
@@ -40,7 +40,7 @@
   font-family: "Libertinus Sans";
   font-style: normal;
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("/fonts/libertinus-sans-latin-700-normal.woff2") format("woff2");
 }
 
@@ -523,6 +523,18 @@ nav {
 .research ul {
   padding-left: 1.2em;
   line-height: 1.65;
+}
+
+/* Touch screens: give each research link a full-height target. */
+@media (pointer: coarse) {
+  .research ul {
+    line-height: 1.4;
+  }
+
+  .research li a {
+    display: inline-block;
+    padding-block: 0.7rem;
+  }
 }
 
 @media print {

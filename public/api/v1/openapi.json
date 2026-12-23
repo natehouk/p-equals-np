@@ -1,0 +1,1851 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Finite graph census",
+    "version": "1.1.0",
+    "summary": "Read-only public API for the labelled graph censuses behind Erdős problems 85, 552 and 86.",
+    "description": "All resources are public and read-only. There is no authentication, so no security scheme is declared. The major version is in the path. Additive changes keep /api/v1. A breaking change gets /api/v2, and /api/v1 then stays available for a deprecation period announced with Deprecation, Sunset and Link response headers. Every response carries X-API-Version. Stored audit records are under verification.json. The /api/v1/verify operations recompute their answer during the request.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://pequalsnp.org"
+    }
+  ],
+  "paths": {
+    "/api/v1/index.json": {
+      "get": {
+        "operationId": "getIndex",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Index",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Index"
+                }
+              }
+            },
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/metadata.json": {
+      "get": {
+        "operationId": "getMetadata",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metadata"
+                }
+              }
+            },
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/verification.json": {
+      "get": {
+        "operationId": "getVerification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            },
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/{size}/{page}.json": {
+      "get": {
+        "operationId": "getGraphs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "size",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 524287
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Graphs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Graphs"
+                }
+              }
+            },
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/paper.txt": {
+      "get": {
+        "operationId": "getPaper",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paper",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/{edition}/data.json": {
+      "get": {
+        "operationId": "getDataV1",
+        "summary": "Original data download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/census/{edition}/data.json": {
+      "get": {
+        "operationId": "getData",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        },
+        "summary": "Original data download (alias)",
+        "description": "Same bytes as /api/v1/{edition}/data.json. This path predates the versioned API and stays available."
+      }
+    },
+    "/api/v1/version.json": {
+      "get": {
+        "operationId": "getVersion",
+        "summary": "API version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Version",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/version": {
+      "get": {
+        "operationId": "getVersionAlias",
+        "summary": "API version (alias of version.json)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Version",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "getContract",
+        "summary": "This document",
+        "description": "Also served at /api/openapi.json.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 document",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unpublished resource"
+          }
+        }
+      }
+    },
+    "/api/v1/verify/witness": {
+      "get": {
+        "operationId": "verifyWitness",
+        "summary": "Recompute a witness check",
+        "description": "For n6, n7 and n8: checks that the rows are a simple labelled graph with no four-cycle, computes its minimum degree, enumerates every labelled C4-free graph of that order and reports whether the witness attains the largest minimum degree. For cube: checks that the deletion mask leaves no four-cycle, tests every smaller deletion set and reports whether the witness keeps the maximum number of edges. The answer is recomputed by the WebAssembly checker during this request and is never cached or read from a stored record. Work is bounded by the fixed size limits.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8
+            },
+            "description": "Order 4 up to the edition ceiling for n6, n7 and n8. Dimension 2 to 4 for cube."
+          },
+          {
+            "in": "query",
+            "name": "witness",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,10}(,[0-9]{1,3}){0,7}$"
+            },
+            "description": "Comma-separated adjacency rows, one per vertex, for n6, n7 and n8. One deletion mask for cube."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recomputed result. Read verified for the verdict.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WitnessResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or out-of-bounds request",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 1024 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Query string over 512 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "POST body is not application/json",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The computation did not complete. No verdict is given.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "verifyWitnessPost",
+        "summary": "Recompute a witness check (JSON body)",
+        "description": "For n6, n7 and n8: checks that the rows are a simple labelled graph with no four-cycle, computes its minimum degree, enumerates every labelled C4-free graph of that order and reports whether the witness attains the largest minimum degree. For cube: checks that the deletion mask leaves no four-cycle, tests every smaller deletion set and reports whether the witness keeps the maximum number of edges. The answer is recomputed by the WebAssembly checker during this request and is never cached or read from a stored record. Work is bounded by the fixed size limits.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WitnessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recomputed result. Read verified for the verdict.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WitnessResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or out-of-bounds request",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 1024 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Query string over 512 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "POST body is not application/json",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The computation did not complete. No verdict is given.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verify/count": {
+      "get": {
+        "operationId": "verifyCount",
+        "summary": "Recompute a count check",
+        "description": "For n6, n7 and n8: enumerates every labelled C4-free graph of the order and compares the histogram by minimum degree. For cube: tests deletion sets in increasing size and compares the maximum edge count and the number of maximum C4-free subgraphs. The answer is recomputed by the WebAssembly checker during this request and is never cached or read from a stored record. Work is bounded by the fixed size limits.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "edition",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cube",
+                "n6",
+                "n7",
+                "n8"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8
+            },
+            "description": "Order 4 up to the edition ceiling for n6, n7 and n8. Dimension 2 to 4 for cube."
+          },
+          {
+            "in": "query",
+            "name": "histogram",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,16}(,[0-9]{1,16}){3,7}$"
+            },
+            "description": "Required for n6, n7 and n8. Entry d counts graphs of minimum degree d. One entry per vertex."
+          },
+          {
+            "in": "query",
+            "name": "maximum",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            },
+            "description": "Required for cube. Claimed largest number of edges."
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967296
+            },
+            "description": "Required for cube. Claimed number of maximum C4-free subgraphs."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recomputed result. Read verified for the verdict.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or out-of-bounds request",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 1024 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Query string over 512 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "POST body is not application/json",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The computation did not complete. No verdict is given.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "verifyCountPost",
+        "summary": "Recompute a count check (JSON body)",
+        "description": "For n6, n7 and n8: enumerates every labelled C4-free graph of the order and compares the histogram by minimum degree. For cube: tests deletion sets in increasing size and compares the maximum edge count and the number of maximum C4-free subgraphs. The answer is recomputed by the WebAssembly checker during this request and is never cached or read from a stored record. Work is bounded by the fixed size limits.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recomputed result. Read verified for the verdict.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or out-of-bounds request",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over 1024 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "414": {
+            "description": "Query string over 512 bytes",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "POST body is not application/json",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The computation did not complete. No verdict is given.",
+            "headers": {
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Asset": {
+        "type": "object",
+        "required": [
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Row": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "n",
+              "histogram",
+              "coverage",
+              "witness",
+              "f",
+              "first_forced_star_limit"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 8
+              },
+              "histogram": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "coverage": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "witness": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "f": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "first_forced_star_limit": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "dimension",
+              "checked",
+              "count",
+              "deleted_masks",
+              "edge_order",
+              "faces",
+              "host_edges",
+              "maximum"
+            ],
+            "properties": {
+              "dimension": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 8
+              },
+              "checked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deleted_masks": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1,
+                "maxItems": 8
+              },
+              "edge_order": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1,
+                  "maxItems": 2
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "faces": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "host_edges": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maximum": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Index": {
+        "type": "object",
+        "required": [
+          "editions",
+          "page_size"
+        ],
+        "properties": {
+          "editions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "edition",
+                "problems"
+              ],
+              "properties": {
+                "edition": {
+                  "type": "string",
+                  "enum": [
+                    "cube",
+                    "n6",
+                    "n7",
+                    "n8"
+                  ]
+                },
+                "problems": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "enum": [
+                      85,
+                      552,
+                      86
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 2
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "page_size": {
+            "type": "integer",
+            "enum": [
+              512
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Metadata": {
+        "type": "object",
+        "required": [
+          "edition",
+          "problems",
+          "retrieved_unix",
+          "encoding",
+          "paper",
+          "data",
+          "sizes"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "enum": [
+                85,
+                552,
+                86
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "retrieved_unix": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "deleted_mask",
+              "adjacency_rows"
+            ]
+          },
+          "paper": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "size",
+                "count",
+                "pages",
+                "row"
+              ],
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 8
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "row": {
+                  "$ref": "#/components/schemas/Row"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "Verification": {
+        "type": "object",
+        "required": [
+          "edition",
+          "verified",
+          "data",
+          "rows",
+          "methods"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "verified": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 2
+          }
+        },
+        "additionalProperties": false
+      },
+      "Graphs": {
+        "type": "object",
+        "required": [
+          "edition",
+          "size",
+          "page",
+          "graphs"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "graphs": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1,
+                  "maxItems": 8
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 512
+          }
+        },
+        "additionalProperties": false
+      },
+      "Data": {
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "required": [
+          "api",
+          "major",
+          "version",
+          "openapi",
+          "changelog",
+          "policy",
+          "deprecated",
+          "sunset"
+        ],
+        "properties": {
+          "api": {
+            "type": "string"
+          },
+          "major": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+          },
+          "openapi": {
+            "type": "string"
+          },
+          "changelog": {
+            "type": "string",
+            "format": "uri"
+          },
+          "policy": {
+            "type": "string",
+            "format": "uri"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "sunset": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HTTP date after which this major may stop answering. Null while not deprecated."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "error"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_edition",
+                  "invalid_size",
+                  "invalid_witness",
+                  "invalid_histogram",
+                  "invalid_count",
+                  "invalid_maximum",
+                  "invalid_json",
+                  "unknown_parameter",
+                  "duplicate_parameter",
+                  "not_found",
+                  "method_not_allowed",
+                  "body_too_large",
+                  "query_too_long",
+                  "unsupported_media_type",
+                  "internal_error"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "WitnessRequest": {
+        "type": "object",
+        "required": [
+          "edition",
+          "size",
+          "witness"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "witness": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 4,
+                "maxItems": 8
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CountRequest": {
+        "type": "object",
+        "required": [
+          "edition",
+          "size"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "histogram": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 8
+          },
+          "maximum": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967296
+          }
+        },
+        "additionalProperties": false
+      },
+      "Checker": {
+        "type": "object",
+        "required": [
+          "version",
+          "sha256"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Digest of the WebAssembly module that ran."
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderCensus": {
+        "type": "object",
+        "required": [
+          "histogram",
+          "graphs",
+          "largest_minimum_degree"
+        ],
+        "properties": {
+          "histogram": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 8
+          },
+          "graphs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "largest_minimum_degree": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        },
+        "additionalProperties": false
+      },
+      "CubeCensus": {
+        "type": "object",
+        "required": [
+          "host_edges",
+          "maximum",
+          "count",
+          "checked"
+        ],
+        "properties": {
+          "host_edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maximum": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checked": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Deletion sets tested, including every set smaller than the optimum."
+          }
+        },
+        "additionalProperties": false
+      },
+      "WitnessResult": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "kind",
+          "edition",
+          "size",
+          "computed",
+          "checker",
+          "claim",
+          "valid",
+          "recomputed",
+          "verified"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "string"
+          },
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "computed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Always true: the result was computed during this request."
+          },
+          "checker": {
+            "$ref": "#/components/schemas/Checker"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "recomputed": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrderCensus"
+              },
+              {
+                "$ref": "#/components/schemas/CubeCensus"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "witness"
+            ]
+          },
+          "claim": {
+            "type": "object",
+            "required": [
+              "witness"
+            ],
+            "properties": {
+              "witness": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "minItems": 4,
+                    "maxItems": 8
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "valid": {
+            "type": "boolean",
+            "description": "The witness is a graph of the required kind with no four-cycle."
+          },
+          "fault": {
+            "type": "string",
+            "enum": [
+              "range",
+              "loop",
+              "asymmetric",
+              "four_cycle"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "minimum_degree": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "kept_edges": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "CountResult": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "kind",
+          "edition",
+          "size",
+          "computed",
+          "checker",
+          "claim",
+          "recomputed",
+          "verified"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "string"
+          },
+          "edition": {
+            "type": "string",
+            "enum": [
+              "cube",
+              "n6",
+              "n7",
+              "n8"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "computed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Always true: the result was computed during this request."
+          },
+          "checker": {
+            "$ref": "#/components/schemas/Checker"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "recomputed": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrderCensus"
+              },
+              {
+                "$ref": "#/components/schemas/CubeCensus"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ]
+          },
+          "claim": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "histogram"
+                ],
+                "properties": {
+                  "histogram": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 4,
+                    "maxItems": 8
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "maximum",
+                  "count"
+                ],
+                "properties": {
+                  "maximum": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "headers": {
+      "X-API-Version": {
+        "description": "Full version of the API that answered, for example 1.1.0.",
+        "schema": {
+          "type": "string",
+          "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    }
+  },
+  "externalDocs": {
+    "description": "Guide, versioning policy and changelog",
+    "url": "https://github.com/natehouk/p-equals-np/tree/master/interfaces"
+  }
+}
