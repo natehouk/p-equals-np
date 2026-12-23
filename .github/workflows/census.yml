@@ -1,0 +1,27 @@
+name: Graph census
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Replay and compare static API
+        working-directory: engine
+        run: |
+          cargo fmt --check
+          cargo clippy --release --locked --all-targets -- -D warnings
+          cargo test --release --locked
+          cargo run --release --locked --example export -- "$RUNNER_TEMP/v1"
+          diff -r ../public/api/v1 "$RUNNER_TEMP/v1"
+      - name: Validate OpenAPI, HTTP preview, clients and MCP stdio
+        run: |
+          python -m pip install -r interfaces/requirements.txt
+          python -B interfaces/test_api.py -v

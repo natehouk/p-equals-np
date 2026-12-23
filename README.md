@@ -38,3 +38,8 @@ Netlify serves `public/` on every push to `master`. Headers, including the conte
 - Complexity classes are wrapped in `<span class="cc">` so they are set upright in sans, as `\mathsf` does in print.
 - The margin graph is drawn in CSS. Its position is tied to the title: `--rail-x` in `styles.css` places the path under the stem of the P, so change the two together.
 - `og.png` is a 1200 × 630 capture of the top of the page. Re-capture it if the masthead changes.
+
+## Graph census interfaces
+
+See the [API and client guide](interfaces/README.md) for static REST resources,
+Rust and Python SDKs, the terminal browser, MCP stdio tools and offline replay.
