@@ -23,17 +23,9 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 # Graph census API, major version 1. Keep the value equal to info.version in
-# public/api/openapi.json. The verification function sets the same headers itself.
+# public/api/v1/openapi.json. The verification function sets the same headers itself.
 [[headers]]
   for = "/api/*"
-  [headers.values]
-    X-API-Version = "1.1.0"
-    Access-Control-Allow-Origin = "*"
-    Access-Control-Expose-Headers = "X-API-Version, Deprecation, Sunset, Link"
-
-# The original download path stays as an alias of /api/v1/:edition/data.json.
-[[headers]]
-  for = "/census/:edition/data.json"
   [headers.values]
     X-API-Version = "1.1.0"
     Access-Control-Allow-Origin = "*"

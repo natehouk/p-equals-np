@@ -19,7 +19,7 @@ public/
 netlify.toml      publish directory and response headers
 ```
 
-There is no build step. The thesis and papers use no JavaScript. The API guide at `/api/` loads one small script for its request form, and one Netlify Function in `netlify/functions/verify` recomputes verification requests.
+There is no build step. The thesis and papers use no JavaScript. The API guide at `/api/v1/` loads one small script for its request form, and one Netlify Function in `netlify/functions/verify` recomputes verification requests.
 
 ## Preview locally
 

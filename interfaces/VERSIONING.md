@@ -1,7 +1,7 @@
 # Versioning policy for the graph census API
 
 The API is public and read-only. This policy covers the HTTP resources in
-[the OpenAPI document](../public/api/openapi.json), the clients in this
+[the OpenAPI document](../public/api/v1/openapi.json), the clients in this
 directory and the checker that the verification function runs.
 
 ## Where the version is
@@ -38,6 +38,11 @@ tightening validation so that a formerly accepted request is refused, or
 changing the graph encoding. Such a change is published under `/api/v2`.
 `/api/v1` is not changed in place.
 
+One exception is on record. On 2026-12-24 the two aliases that predate v1,
+`/api/openapi.json` and `/census/{edition}/data.json`, were removed as an
+owner-approved 1.1.x correction, and the version stayed 1.1.0. See the
+[changelog](CHANGELOG.md). The rule above is unchanged.
+
 ## Deprecation
 
 When a successor exists, the old major keeps answering for a deprecation
@@ -54,16 +59,9 @@ old major carries:
 `/api/v1/version` reports the same dates in `deprecated` and `sunset`.
 No major is deprecated today, so none of these headers is sent.
 
-## Paths that predate the prefix
+## Clients and unversioned paths
 
-These paths were published before the contract moved fully under `/api/v1`.
-They keep answering with the same bytes as their versioned form and are not
-scheduled for removal:
-
-| Earlier path | Versioned path |
-| --- | --- |
-| `/census/{edition}/data.json` | `/api/v1/{edition}/data.json` |
-| `/api/openapi.json` | `/api/v1/openapi.json` |
+There are no unversioned predecessors: every API path is under `/api/v1`.
 
 Clients in this repository use the versioned paths and pin major version 1.
 They refuse a response whose `X-API-Version` names another major.

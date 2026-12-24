@@ -2,10 +2,7 @@
 use serde_json::Value;
 
 fn published(id: &str) -> Vec<Value> {
-    let path = format!(
-        "{}/../public/census/{id}/data.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
+    let path = format!("{}/archive/{id}.json", env!("CARGO_MANIFEST_DIR"));
     let data: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
     data["rows"].as_array().unwrap().clone()
 }

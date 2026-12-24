@@ -51,7 +51,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(answer.status, Object.fromEntries(answer.headers));
       return res.end(Buffer.from(await answer.arrayBuffer()));
     }
-    const versioned = url.pathname.startsWith("/api/") || /^\/census\/[^/]+\/data\.json$/.test(url.pathname);
+    const versioned = url.pathname.startsWith("/api/");
     const headers = { "X-Content-Type-Options": "nosniff", ...(versioned ? api : {}) };
     if (req.method !== "GET" && req.method !== "HEAD") return res.writeHead(405, { ...headers, Allow: "GET, HEAD" }).end();
     const found = await file(url.pathname);
