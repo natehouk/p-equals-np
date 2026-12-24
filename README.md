@@ -33,6 +33,8 @@ Then open http://localhost:8000. For the API with its version headers and verifi
 
 Netlify serves `public/` on every push to `master`. Headers, including the content security policy, are set in `netlify.toml`. The policy allows only same-origin styles, fonts, images, scripts and requests, so inline `style` attributes and inline scripts will not run. The JSON-LD block on the home page is data and is not executed. Fonts use `font-display: optional`, which keeps the layout from shifting: a first visit on a slow connection may show the fallback typeface.
 
+Every deploy, including previews, is gated by `@netlify/plugin-lighthouse`: it audits the home page once and fails the deploy when performance, accessibility, best practices or SEO scores under 100. The plugin runs a single audit and has no median option, so a noisy run can block a good deploy. Retry the deploy in that case. Changing the thresholds in `netlify.toml` needs the owner's approval.
+
 ## Editing notes
 
 - Complexity classes are wrapped in `<span class="cc">` so they are set upright in sans, as `\mathsf` does in print.
