@@ -359,8 +359,8 @@ class Tests(unittest.TestCase):
         self.assertNotIn("unsafe", policy["values"]["Content-Security-Policy"])
         home = (ROOT / "index.html").read_text()
         self.assertNotRegex(home, r'rel="stylesheet"|\sstyle="')
-        for name in re.findall(r"/fonts/[\w-]+\.woff2", home):
-            self.assertTrue((ROOT / name[1:]).is_file(), name)
+        self.assertNotIn('url("/fonts/', home)
+        self.assertEqual(home.count("data:font/woff2;base64,"), 5)
 
     def test_site(self):
         """Canonical domain, humans.txt and structured data."""
@@ -417,7 +417,7 @@ class Tests(unittest.TestCase):
         self.assertNotRegex(guide, '(?i)api[ -]?key|type="password"|authorization')
 
     def check_site(self, c):
-        self.assertIn(b'href="/api/v1/"', c._read("/"))
+        self.assertIn(b'href="/api/v1/"', fetch(c.origin + "/")[2])
         guide = c._read("/api/v1/").decode()
         for link in ["index.json", "openapi.json"]:
             self.assertIn(f'href="{link}"', guide)
