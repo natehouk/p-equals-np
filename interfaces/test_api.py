@@ -6,7 +6,7 @@ from unittest.mock import patch
 from jsonschema import Draft202012Validator
 from openapi_spec_validator import validate
 from mcp import ClientSession, StdioServerParameters, stdio_client
-import check_domain
+import check_domain, home_css
 from census import Client, ROOT
 
 REPO = ROOT.parent
@@ -347,6 +347,25 @@ class Tests(unittest.TestCase):
                 "seo": 1.0,
             },
         )
+
+    def test_home_css(self):
+        """The home page inlines styles.css and the policy carries its hash."""
+        for path, text in home_css.synced().items():
+            self.assertTrue(
+                path.read_text(encoding="utf-8") == text,
+                f"{path.name} is stale: run python3 interfaces/home_css.py",
+            )
+        policy = tomllib.loads((REPO / "netlify.toml").read_text())["headers"][0]
+        self.assertNotIn("unsafe", policy["values"]["Content-Security-Policy"])
+        home = (ROOT / "index.html").read_text()
+        self.assertNotRegex(home, r'rel="stylesheet"|\sstyle="')
+        # Chrome holds the first paint briefly for preloaded fonts, so every face
+        # is preloaded: the typeface is right at once and nothing shifts.
+        used = re.findall(r'url\("(/fonts/[^"]+)"\)', home)
+        preloads = re.findall(r'<link rel="preload" href="([^"]+)" as="font"', home)
+        self.assertEqual(sorted(used), sorted(preloads))
+        for name in used:
+            self.assertTrue((ROOT / name[1:]).is_file(), name)
 
     def test_site(self):
         """Canonical domain, humans.txt and structured data."""
