@@ -3,41 +3,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graph census API</title>
 <meta name="description" content="Read-only public API, version 1, for the finite graph census published alongside Nathaniel J. Houk’s thesis: editions, graphs, checksummed downloads and request-time verification.">
-<link rel="canonical" href="https://pequalsnp.org/api/">
+<link rel="canonical" href="https://pequalsnp.org/api/v1/">
 <link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/census.css"><link rel="stylesheet" href="api.css"></head>
 <body><main class="census"><nav aria-label="Site"><a href="/">Home</a> <a href="/census/">Papers</a></nav>
 <h1>Graph census API</h1>
 <p>Explore finite labelled graphs for Erdős 85, 552 and 86.
-Start with the <a href="v1/index.json">edition index</a> or
-<a href="v1/openapi.json">OpenAPI 3.1 specification</a>.
+Start with the <a href="index.json">edition index</a> or
+<a href="openapi.json">OpenAPI 3.1 specification</a>.
 The API is public and read-only. It needs no key and has no accounts.</p>
 <h2>Four-cycles and stars</h2>
-<p>Read the <a href="v1/n6/metadata.json">counts and witnesses</a>,
-<a href="v1/n6/6/0.json">first page at order six</a> or
-<a href="v1/n6/verification.json">audit results</a>.
+<p>Read the <a href="n6/metadata.json">counts and witnesses</a>,
+<a href="n6/6/0.json">first page at order six</a> or
+<a href="n6/verification.json">audit results</a>.
 Each graph is an array of adjacency rows. Bit j of row i records edge ij, starting at zero.</p>
 <h2>Hypercubes</h2>
-<p>Read the <a href="v1/cube/metadata.json">edge order and witnesses</a>,
-<a href="v1/cube/4/0.json">dimension four solutions</a> or
-<a href="v1/cube/verification.json">audit results</a>.
+<p>Read the <a href="cube/metadata.json">edge order and witnesses</a>,
+<a href="cube/4/0.json">dimension four solutions</a> or
+<a href="cube/verification.json">audit results</a>.
 Set bits in each integer mark deleted edges, starting with the low bit.</p>
+<h2>Editions</h2>
+<p>The published editions are <code>cube</code> and <code>n6</code>. The specification also names
+<code>n7</code> and <code>n8</code>. Their data is not published, so their resources return 404.</p>
 <h2>Verification</h2>
 <p>The audit results above are stored records from two offline enumerations.
 Two further operations recompute during your request and store nothing:
-<a href="v1/verify/witness?edition=n6&amp;size=6&amp;witness=24,40,48,3,5,6">check a witness</a> and
-<a href="v1/verify/count?edition=cube&amp;size=3&amp;maximum=9&amp;count=8">check a count</a>.
+<a href="verify/witness?edition=n6&amp;size=6&amp;witness=24,40,48,3,5,6">check a witness</a> and
+<a href="verify/count?edition=cube&amp;size=3&amp;maximum=9&amp;count=8">check a count</a>.
 Each one enumerates every graph of the requested size again. Sizes are limited to orders 4 to 8
 and cube dimensions 2 to 4. Other requests get a 400 response with a reason.
 The <code>verified</code> field is the verdict and <code>recomputed</code> holds the fresh numbers.</p>
 <h2>Versions</h2>
 <p>This is major version 1. The major version is in the path, and every response carries
-an <code>X-API-Version</code> header. See the <a href="v1/version">current version</a>.
+an <code>X-API-Version</code> header. See the <a href="version">current version</a>.
 Additions keep <code>/api/v1</code>. A breaking change would get <code>/api/v2</code>, and
 <code>/api/v1</code> would keep answering for an announced period with
 <code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers.
-The earlier paths <code>/api/openapi.json</code> and <code>/census/{edition}/data.json</code> still answer.
+Every API path is under <code>/api/v1/</code>. There are no unversioned paths.
 Read the <a href="https://github.com/natehouk/p-equals-np/blob/master/interfaces/VERSIONING.md">versioning policy</a>
 and <a href="https://github.com/natehouk/p-equals-np/blob/master/interfaces/CHANGELOG.md">changelog</a>.</p>
 <h2 id="try">Try a request</h2>

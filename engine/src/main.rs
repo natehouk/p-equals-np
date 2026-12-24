@@ -99,12 +99,24 @@ fn stage_dir(parent: &Path) -> std::path::PathBuf {
     panic!("no available stage directory")
 }
 
-fn publish(root: &Path, t: u64, sources: Value, dry: bool) {
-    let n = limit(t);
-    publish_verified(root, t, sources, dry, &rows(n))
+fn save_data(stage: &Path, file: &Path, manifest: &str) {
+    let archive = file.parent().unwrap();
+    if !exists(archive) {
+        fs::create_dir(archive).unwrap()
+    }
+    directory(archive);
+    let tmp = stage.join("data");
+    write(&tmp, manifest);
+    fs::rename(tmp, file).unwrap();
 }
 
-fn publish_verified(root: &Path, t: u64, sources: Value, dry: bool, data: &Value) {
+fn publish(root: &Path, archive: &Path, t: u64, sources: Value, dry: bool) {
+    let n = limit(t);
+    publish_verified(root, archive, t, sources, dry, &rows(n))
+}
+
+// Papers go to the public root. The original data goes to the archive, which is not served.
+fn publish_verified(root: &Path, archive: &Path, t: u64, sources: Value, dry: bool, data: &Value) {
     let n = limit(t);
     let mut orders = vec![];
     let idx = root.join("index.html");
@@ -114,14 +126,16 @@ fn publish_verified(root: &Path, t: u64, sources: Value, dry: bool, data: &Value
     let mut pending = None;
     for k in 6..=8 {
         let dir = root.join(format!("n{k}"));
-        let file = dir.join("data.json");
+        let file = archive.join(format!("n{k}.json"));
         let old = exists(&dir);
         if !old && k != n {
             continue;
         }
         assert!(k <= n, "refusing regression");
-        let stamp = if old {
-            directory(&dir);
+        // Data is archived before its paper, so an interruption can leave it alone.
+        let saved = exists(&file);
+        assert!(saved || !old, "archive missing");
+        let stamp = if saved {
             let v: Value = serde_json::from_str(&regular(&file)).unwrap();
             let s = v["retrieved_unix"].as_u64().unwrap();
             assert!(s <= t && limit(s) == k);
@@ -136,12 +150,15 @@ fn publish_verified(root: &Path, t: u64, sources: Value, dry: bool, data: &Value
         )
         .unwrap()
             + "\n";
-        if old {
+        if saved {
             assert_eq!(regular(&file), manifest, "archive mismatch");
+        }
+        if old {
+            directory(&dir);
             assert_eq!(regular(&dir.join("index.html")), body, "paper mismatch");
             orders.push(k);
         } else {
-            pending = Some((dir, body, manifest))
+            pending = Some((dir, body, (!saved).then_some((file, manifest))))
         }
     }
     // Validate against the archive before adding a new edition. Only one
@@ -181,8 +198,10 @@ fn publish_verified(root: &Path, t: u64, sources: Value, dry: bool, data: &Value
     if let Some((dir, body, manifest)) = pending {
         let tmp = stage.join("edition");
         fs::create_dir(&tmp).unwrap();
-        write(&tmp.join("data.json"), &manifest);
         write(&tmp.join("index.html"), &body);
+        if let Some((file, manifest)) = manifest {
+            save_data(&stage, &file, &manifest);
+        }
         fs::rename(tmp, dir).unwrap();
     }
     let tmp = stage.join("index");
@@ -211,13 +230,30 @@ fn stale() {
 fn pipeline() {
     let dir = env::temp_dir().join(format!("census-test-{}", std::process::id()));
     assert!(!exists(&dir));
-    publish(&dir, START, Value::Null, true);
+    publish(&dir, &dir.join("data"), START, Value::Null, true);
     assert!(!exists(&dir));
-    publish(&dir, START, Value::Null, false);
-    publish(&dir, START + 1, Value::Null, false);
-    let file = dir.join("n6/data.json");
+    publish(&dir, &dir.join("data"), START, Value::Null, false);
+    publish(&dir, &dir.join("data"), START + 1, Value::Null, false);
+    // An interruption after archiving leaves data without a paper. The first stamp survives.
+    let file = dir.join("data/n6.json");
+    let first = regular(&file);
+    assert!(!exists(&dir.join("n6/data.json")));
+    fs::remove_dir_all(dir.join("n6")).unwrap();
+    fs::remove_file(dir.join("index.html")).unwrap();
+    publish(&dir, &dir.join("data"), START + 1, Value::Null, false);
+    assert_eq!(regular(&file), first);
+    assert!(regular(&dir.join("n6/index.html")).contains("href=\"/api/v1/n6/data.json\""));
     fs::write(file, "{}").unwrap();
-    assert!(std::panic::catch_unwind(|| publish(&dir, START + 1, Value::Null, false)).is_err());
+    assert!(
+        std::panic::catch_unwind(|| publish(
+            &dir,
+            &dir.join("data"),
+            START + 1,
+            Value::Null,
+            false
+        ))
+        .is_err()
+    );
     fs::remove_dir_all(dir).unwrap()
 }
 
@@ -241,7 +277,14 @@ mod recovery {
             let root = stage_dir(&env::temp_dir());
             let idx = root.join("index.html");
             let run = |n: u64, dry| {
-                publish_verified(&root, START + (n - 6) * WEEK, Value::Null, dry, &data)
+                publish_verified(
+                    &root,
+                    &root.join("data"),
+                    START + (n - 6) * WEEK,
+                    Value::Null,
+                    dry,
+                    &data,
+                )
             };
             run(6, false);
             if k == 6 {
@@ -269,8 +312,16 @@ mod recovery {
         let root = stage_dir(&env::temp_dir());
         let idx = root.join("index.html");
         let data = fixture();
-        let run =
-            |n: u64| publish_verified(&root, START + (n - 6) * WEEK, Value::Null, false, &data);
+        let run = |n: u64| {
+            publish_verified(
+                &root,
+                &root.join("data"),
+                START + (n - 6) * WEEK,
+                Value::Null,
+                false,
+                &data,
+            )
+        };
         for k in 6..=8 {
             run(k)
         }
@@ -296,7 +347,7 @@ mod recovery {
         write(&stale.join("marker"), "keep");
         let collision = root.join(format!("{name}-1"));
         write(&collision, "other");
-        publish(&root, START, Value::Null, false);
+        publish(&root, &root.join("data"), START, Value::Null, false);
         assert_eq!(regular(&stale.join("marker")), "keep");
         assert_eq!(regular(&collision), "other");
         assert_eq!(regular(&root.join("index.html")), index(&[6]));

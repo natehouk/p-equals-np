@@ -1,8 +1,8 @@
 # TypeScript client for the graph census API
 
 A typed, dependency-free client for the public API at
-[pequalsnp.org/api](https://pequalsnp.org/api/). It covers every operation in
-the [OpenAPI contract](../../public/api/openapi.json): editions, metadata,
+[pequalsnp.org/api/v1](https://pequalsnp.org/api/v1/). It covers every operation in
+the [OpenAPI contract](../../public/api/v1/openapi.json): editions, metadata,
 paginated graphs, stored audit records, request-time verification and
 checksum-checked downloads.
 

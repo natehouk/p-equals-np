@@ -6,7 +6,7 @@
   const path = document.getElementById("try-path");
   const status = document.getElementById("try-status");
   const output = document.getElementById("try-output");
-  const allowed = /^\/(api\/(v1\/[\w./?&=,%-]*|openapi\.json)|census\/\w+\/data\.json)$/;
+  const allowed = /^\/api\/v1\/[\w./?&=,%-]*$/;
   const limit = 20000;
   let latest = 0;
 

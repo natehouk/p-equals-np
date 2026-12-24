@@ -1,7 +1,9 @@
 # Finite graph census
 
-The published papers and their original JSON remain under `public/census`.
-Netlify publishes `public` unchanged. The [OpenAPI document](../public/api/openapi.json)
+The published papers are under `public/census`. Their data is served only at
+`/api/v1/{edition}/data.json`. The original files, with the first retrieval
+time and source record, are archived unserved in `engine/archive`.
+Netlify publishes `public` unchanged. The [OpenAPI document](../public/api/v1/openapi.json)
 and the data resources are static files. One Netlify Function recomputes
 verification requests. The API is public and read-only: there are no
 credentials, accounts or write operations. Run examples from the checkout root.
@@ -15,7 +17,7 @@ version. Clients here use the `/api/v1` paths and pin major version 1.
 
 Run `node interfaces/serve.mjs 8000` (Node 20 or later, no packages). It serves
 `public` on 127.0.0.1 and runs the same verification function that is hosted.
-Visit [the guide](http://127.0.0.1:8000/api/) or use another shell.
+Visit [the guide](http://127.0.0.1:8000/api/v1/) or use another shell.
 
 ```sh
 base=http://127.0.0.1:8000
@@ -32,9 +34,11 @@ curl -fsS "$base/api/v1/verify/count?edition=cube&size=4&maximum=24&count=8"
 
 After deployment use https://pequalsnp.org as the base. Follow the index to
 discover published editions. Missing paths return 404. Query strings do not
-select static data. The earlier paths `/census/{edition}/data.json` and
-`/api/openapi.json` keep answering with the same bytes as
-`/api/v1/{edition}/data.json` and `/api/v1/openapi.json`. The metadata lists sizes, page counts, retrieval time, raw paper
+select static data. The guide is at `/api/v1/` and the contract at
+`/api/v1/openapi.json`. There is no unversioned entry point: `/api/` returns
+404. The published editions are `cube` and `n6`. The contract also names `n7`
+and `n8`, whose static resources return 404 until they are published. There
+are no unversioned API paths. The metadata lists sizes, page counts, retrieval time, raw paper
 and data byte lengths and SHA-256 digests. The paper.txt download preserves exact HTML source as plain text because Netlify previews inject markup into HTML responses. Page numbers start at zero and end
 before `pages`. Each page holds at most 512 graphs in deterministic order.
 
@@ -209,9 +213,11 @@ cmp netlify/functions/verify/checker.wasm.mjs /absolute/new/checker.wasm.mjs
 python -B interfaces/test_api.py -v
 ```
 
-The exporter also writes `version.json` and the versioned copies of the
-contract and the data downloads. To release a change, edit `info.version` in
-`public/api/openapi.json`, then set the same number in `netlify.toml`,
+The contract, the guide and its two assets (`openapi.json`, `index.html`,
+`api.css` and `try.js`) are edited by hand in `public/api/v1`. The exporter
+copies them unchanged into the new tree, and writes `version.json` and the
+versioned copies of the data downloads. To release a change, edit `info.version` in
+`public/api/v1/openapi.json`, then set the same number in `netlify.toml`,
 `netlify/functions/verify/index.mjs`, `engine/checker/Cargo.toml`,
 `interfaces/typescript` and the changelog. The tests fail when they differ.
 

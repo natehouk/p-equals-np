@@ -268,49 +268,6 @@
         }
       }
     },
-    "/census/{edition}/data.json": {
-      "get": {
-        "operationId": "getData",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "edition",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "cube",
-                "n6",
-                "n7",
-                "n8"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Data",
-            "headers": {
-              "X-API-Version": {
-                "$ref": "#/components/headers/X-API-Version"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Data"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Unknown or unpublished resource"
-          }
-        },
-        "summary": "Original data download (alias)",
-        "description": "Same bytes as /api/v1/{edition}/data.json. This path predates the versioned API and stays available."
-      }
-    },
     "/api/v1/version.json": {
       "get": {
         "operationId": "getVersion",
@@ -369,7 +326,6 @@
       "get": {
         "operationId": "getContract",
         "summary": "This document",
-        "description": "Also served at /api/openapi.json.",
         "parameters": [],
         "responses": {
           "200": {

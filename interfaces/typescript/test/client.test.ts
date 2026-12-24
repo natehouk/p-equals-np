@@ -46,7 +46,7 @@ test("pins major version 1 and the canonical origin", async () => {
   assert.equal(API_MAJOR, 1);
   assert.equal(DEFAULT_ORIGIN, "https://pequalsnp.org");
   assert.equal(new CensusClient().origin, "https://pequalsnp.org");
-  const spec = JSON.parse(await readFile(new URL("public/api/openapi.json", repo), "utf8"));
+  const spec = JSON.parse(await readFile(new URL("public/api/v1/openapi.json", repo), "utf8"));
   assert.equal(spec.info.version, API_VERSION);
   const version = await client.version();
   assert.equal(version.version, API_VERSION);
@@ -100,7 +100,7 @@ test("downloads are checked against the metadata digest", async () => {
       assert.equal(bytes.length, metadata[asset].bytes);
       assert.equal(createHash("sha256").update(bytes).digest("hex"), metadata[asset].sha256);
     }
-    const local = await readFile(new URL(`public/census/${edition}/data.json`, repo));
+    const local = await readFile(new URL(`engine/archive/${edition}.json`, repo));
     assert.deepEqual(Buffer.from(await client.download(edition, "data")), local);
   }
   const tampered = new CensusClient({

@@ -1,4 +1,4 @@
-import asyncio, json, os, re, sys, subprocess, tomllib, unittest
+import asyncio, html, json, os, re, sys, subprocess, tomllib, unittest
 from contextlib import contextmanager
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -10,7 +10,7 @@ import check_domain
 from census import Client, ROOT
 
 REPO = ROOT.parent
-SPEC = json.loads((ROOT / "api/openapi.json").read_text())
+SPEC = json.loads((ROOT / "api/v1/openapi.json").read_text())
 VERSION = SPEC["info"]["version"]
 
 
@@ -52,12 +52,8 @@ class Tests(unittest.TestCase):
             self.check_refusals(origin)
 
     def check_versions(self, origin):
-        """Old and new paths both answer, with the version header."""
-        pairs = [("/api/openapi.json", "/api/v1/openapi.json")]
-        pairs += [("/api/v1/version", "/api/v1/version.json")]
-        for item in Client().editions()["editions"]:
-            id = item["edition"]
-            pairs.append((f"/census/{id}/data.json", f"/api/v1/{id}/data.json"))
+        """Versioned paths answer with the version header. Unversioned ones are gone."""
+        pairs = [("/api/v1/version", "/api/v1/version.json")]
         for old, new in pairs:
             answers = [fetch(origin + path) for path in (old, new)]
             for status, headers, _ in answers:
@@ -65,9 +61,16 @@ class Tests(unittest.TestCase):
                 self.assertEqual(headers["X-API-Version"], VERSION)
                 self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
             self.assertEqual(answers[0][2], answers[1][2])
-        for path in ["/api/", "/api/v1/index.json", "/api/v1/n6/paper.txt"]:
+        for path in ["/api/v1/", "/api/v1/index.json", "/api/v1/n6/paper.txt"]:
             status, headers, _ = fetch(origin + path)
             self.assertEqual((status, headers["X-API-Version"]), (200, VERSION), path)
+        # No unversioned entry point, and n7 and n8 are named but not published.
+        gone = ["/api", "/api/", "/api/index.html", "/api/openapi.json"]
+        gone += ["/api/api.css", "/api/try.js"]
+        gone += [f"/api/v1/{id}/metadata.json" for id in ("n7", "n8")]
+        gone += [f"/census/{id}/data.json" for id in ("cube", "n6")]
+        for path in gone:
+            self.assertEqual(fetch(origin + path)[0], 404, path)
         self.assertIsNone(fetch(origin + "/")[1]["X-API-Version"])
         version = Client(origin).version()
         check("Version", version)
@@ -301,21 +304,15 @@ class Tests(unittest.TestCase):
         """One version everywhere, no security scheme, hosting rules in place."""
         self.assertNotIn("securitySchemes", SPEC["components"])
         self.assertNotIn("security", SPEC)
-        self.assertEqual(
-            (ROOT / "api/openapi.json").read_bytes(),
-            (ROOT / "api/v1/openapi.json").read_bytes(),
-        )
+        self.assertEqual([p.name for p in (ROOT / "api").iterdir()], ["v1"])
         for path, item in SPEC["paths"].items():
-            self.assertTrue(
-                path.startswith("/api/v1/") or path == "/census/{edition}/data.json"
-            )
+            self.assertTrue(path.startswith("/api/v1/"), path)
             for operation in item.values():
                 self.assertNotIn("security", operation)
                 self.assertIn("X-API-Version", operation["responses"]["200"]["headers"])
         hosting = tomllib.loads((REPO / "netlify.toml").read_text())
         rules = {rule["for"]: rule["values"] for rule in hosting["headers"]}
-        for scope in ["/api/*", "/census/:edition/data.json"]:
-            self.assertEqual(rules[scope]["X-API-Version"], VERSION)
+        self.assertEqual(rules["/api/*"]["X-API-Version"], VERSION)
         self.assertIn(
             {"from": "/api/v1/version", "to": "/api/v1/version.json", "status": 200},
             hosting["redirects"],
@@ -401,14 +398,20 @@ class Tests(unittest.TestCase):
             for url in re.findall(r"https?://[^\s\"]+", json.dumps(node)):
                 self.assertRegex(url, r"^https://(pequalsnp\.org/|schema\.org)")
         self.assertIn(b"/api/v1/verify/", (ROOT / "llms.txt").read_bytes())
-        guide = (ROOT / "api/index.html").read_text()
+        guide = (ROOT / "api/v1/index.html").read_text()
         self.assertIn('<script src="try.js" defer></script>', guide)
         self.assertNotRegex(guide, '(?i)api[ -]?key|type="password"|authorization')
 
     def check_site(self, c):
-        self.assertIn(b'href="/api/"', c._read("/"))
-        self.assertIn(b"openapi.json", c._read("/api/"))
-        self.assertEqual(json.loads(c._read("/api/openapi.json")), SPEC)
+        self.assertIn(b'href="/api/v1/"', c._read("/"))
+        guide = c._read("/api/v1/").decode()
+        for link in ["index.json", "openapi.json"]:
+            self.assertIn(f'href="{link}"', guide)
+        # Every relative link and asset in the guide resolves.
+        for link in re.findall(r'(?:href|src)="(?!https?:|/)([^"]+)"', guide):
+            status = fetch(f"{c.origin}/api/v1/{html.unescape(link)}")[0]
+            self.assertEqual(status, 200, link)
+        self.assertEqual(json.loads(c._read("/api/v1/openapi.json")), SPEC)
         validate(SPEC)
 
         local = Client()
@@ -420,6 +423,10 @@ class Tests(unittest.TestCase):
             check("Metadata", meta)
             self.assertEqual(meta, local.metadata(id))
             self.assertEqual(c.download(id, "paper"), local.download(id, "paper"))
+            archived = (REPO / f"engine/archive/{id}.json").read_bytes()
+            self.assertEqual(c.download(id, "data"), archived)
+            paper = c._read(f"/census/{id}/").decode()
+            self.assertIn(f'href="/api/v1/{id}/data.json"', paper)
             report = c.verify(id)
             check("Verification", report)
             self.assertEqual(report["rows"], [s["row"] for s in meta["sizes"]])

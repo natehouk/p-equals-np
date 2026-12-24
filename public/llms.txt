@@ -6,7 +6,7 @@
 
 - [Thesis](https://pequalsnp.org/)
 - [Graph census](https://pequalsnp.org/census/)
-- [Graph census API guide](https://pequalsnp.org/api/)
+- [Graph census API guide](https://pequalsnp.org/api/v1/)
 
 ## Graph census API
 

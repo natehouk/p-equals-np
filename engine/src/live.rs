@@ -39,11 +39,13 @@ fn save_queue(path: &Path, t: u64, mut snapshot: Value, dry: bool) {
     }
 }
 
-fn cube_note(dir: &Path, t: u64, candidate: &Value, dry: bool) {
+fn cube_note(dir: &Path, file: &Path, t: u64, candidate: &Value, dry: bool) {
     let old = exists(dir);
-    let stamp = if old {
-        directory(dir);
-        let data: Value = serde_json::from_str(&regular(&dir.join("data.json"))).unwrap();
+    // Data is archived before its paper, so an interruption can leave it alone.
+    let saved = exists(file);
+    assert!(saved || !old, "archive missing");
+    let stamp = if saved {
+        let data: Value = serde_json::from_str(&regular(file)).unwrap();
         let s = data["retrieved_unix"].as_u64().unwrap();
         assert!(s >= START && s <= t && s < START + 8 * WEEK);
         s
@@ -58,14 +60,22 @@ fn cube_note(dir: &Path, t: u64, candidate: &Value, dry: bool) {
     }))
     .unwrap()
         + "\n";
+    if saved {
+        assert_eq!(regular(file), manifest);
+    }
     if old {
-        assert_eq!(regular(&dir.join("data.json")), manifest);
+        directory(dir);
         assert_eq!(regular(&dir.join("index.html")), html);
     } else if !dry {
         let tmp = stage_dir(dir.parent().unwrap());
-        write(&tmp.join("data.json"), &manifest);
-        write(&tmp.join("index.html"), &html);
-        fs::rename(tmp, dir).unwrap();
+        let edition = tmp.join("edition");
+        fs::create_dir(&edition).unwrap();
+        write(&edition.join("index.html"), &html);
+        if !saved {
+            save_data(&tmp, file, &manifest);
+        }
+        fs::rename(edition, dir).unwrap();
+        fs::remove_dir(tmp).unwrap();
     }
     println!("Verified Erdős 86 in dimensions 2 through 4");
 }
@@ -84,18 +94,25 @@ pub fn run(cmd: &str) {
         return;
     }
     let root = public.join("census");
+    let archive = engine.join("archive");
     if exists(&root) {
         directory(&root)
     }
     if t < START + 4 * WEEK {
         let sources = source::discover(&graph, &status);
-        publish(&root, t, sources, dry)
+        publish(&root, &archive, t, sources, dry)
     } else {
         println!("Census review expired. Skipping census publication.")
     }
     if let Some(selected) = queue.items.iter().find(|c| c.task != Task::Review) {
         match selected.task {
-            Task::Cube => cube_note(&root.join("cube"), t, &selected.provenance, dry),
+            Task::Cube => cube_note(
+                &root.join("cube"),
+                &archive.join("cube.json"),
+                t,
+                &selected.provenance,
+                dry,
+            ),
             Task::Review => unreachable!(),
         }
     } else {

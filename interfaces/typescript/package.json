@@ -5,7 +5,7 @@
   "description": "Typed read-only client for the pequalsnp.org finite graph census API, major version 1.",
   "license": "MIT",
   "author": "Nathaniel J. Houk",
-  "homepage": "https://pequalsnp.org/api/",
+  "homepage": "https://pequalsnp.org/api/v1/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/natehouk/p-equals-np.git",

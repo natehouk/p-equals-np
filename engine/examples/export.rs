@@ -7,13 +7,14 @@ fn save(dir: &Path, name: &str, value: Value) {
     fs::write(dir.join(name), format!("{value}\n")).unwrap();
 }
 
-fn asset(dir: &Path, name: &str) -> Value {
-    let bytes = fs::read(dir.join(name)).unwrap();
+fn asset(path: &Path) -> Value {
+    let bytes = fs::read(path).unwrap();
     json!({"bytes":bytes.len(),"sha256":format!("{:x}",Sha256::digest(bytes))})
 }
 
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public/census");
+    let archive = Path::new(env!("CARGO_MANIFEST_DIR")).join("archive");
     let out = std::env::args_os().nth(1).expect("new output directory");
     let out = Path::new(&out);
     fs::create_dir(out).unwrap();
@@ -26,8 +27,8 @@ fn main() {
         }
         let dir = out.join(id);
         fs::create_dir(&dir).unwrap();
-        let data: Value =
-            serde_json::from_slice(&fs::read(src.join("data.json")).unwrap()).unwrap();
+        let original = archive.join(format!("{id}.json"));
+        let data: Value = serde_json::from_slice(&fs::read(&original).unwrap()).unwrap();
         let rows = &data["rows"];
         assert!(engine::verify(id, rows));
         let cube = id == "cube";
@@ -72,13 +73,13 @@ fn main() {
         let problems = if cube { json!([86]) } else { json!([85, 552]) };
         // Deploy previews inject a toolbar into HTML responses. Serve exact bytes as text.
         fs::copy(src.join("index.html"), dir.join("paper.txt")).unwrap();
-        // The original download keeps its path under /census. This is the versioned copy.
-        fs::copy(src.join("data.json"), dir.join("data.json")).unwrap();
-        let download = asset(&src, "data.json");
+        // The archived original is not public. This copy is the only download.
+        fs::copy(&original, dir.join("data.json")).unwrap();
+        let download = asset(&original);
         save(
             &dir,
             "metadata.json",
-            json!({"edition":id,"problems":problems,"retrieved_unix":data["retrieved_unix"],"sizes":sizes,"encoding":if cube{"deleted_mask"}else{"adjacency_rows"},"paper":asset(&src,"index.html"),"data":download}),
+            json!({"edition":id,"problems":problems,"retrieved_unix":data["retrieved_unix"],"sizes":sizes,"encoding":if cube{"deleted_mask"}else{"adjacency_rows"},"paper":asset(&src.join("index.html")),"data":download}),
         );
         save(
             &dir,
@@ -87,12 +88,15 @@ fn main() {
         );
         editions.push(json!({"edition":id,"problems":problems}));
     }
-    // The contract lives beside the unversioned guide. Its version names this tree.
-    let contract = root.join("../api/openapi.json");
-    let spec: Value = serde_json::from_slice(&fs::read(&contract).unwrap()).unwrap();
+    // The contract and the guide are edited in the published tree and copied unchanged.
+    // The contract's version names this tree.
+    let published = root.join("../api/v1");
+    for name in ["openapi.json", "index.html", "api.css", "try.js"] {
+        fs::copy(published.join(name), out.join(name)).unwrap();
+    }
+    let spec: Value = serde_json::from_slice(&fs::read(out.join("openapi.json")).unwrap()).unwrap();
     let version = spec["info"]["version"].as_str().unwrap();
     assert!(version.starts_with("1."));
-    fs::copy(&contract, out.join("openapi.json")).unwrap();
     save(
         out,
         "version.json",
