@@ -30,7 +30,15 @@ WRONG = re.compile(
 )
 # Tags that name the page's own address must use the canonical domain.
 CANONICAL = re.compile(
-    r'(?:rel="canonical" href="|property="og:(?:url|image)" content="|<loc>|"(?:url|@id|mainEntityOfPage|image)":")https?://([^/"<]+)'
+    r'(?:<loc>|"(?:url|@id|mainEntityOfPage|image)":")https?://([^/"<]+)'
+)
+# Canonical links and Open Graph addresses, with attributes in any order or quoting.
+TAG = re.compile(r"<(?:link|meta)\b[^>]*>", re.I)
+OWN = re.compile(
+    r"""\b(?:rel\s*=\s*["']?canonical|property\s*=\s*["']?og:(?:url|image))\b""", re.I
+)
+ADDRESS = re.compile(
+    r"""\b(?:href|content)\s*=\s*["']?\s*(?:https?:)?//([^/"'\s>]+)""", re.I
 )
 BINARY = {".pdf", ".png", ".ico", ".woff2"}
 
@@ -45,7 +53,10 @@ def problems():
         for match in WRONG.finditer(text):
             yield f"{name.decode()}: wrong domain {match.group(0)!r}"
         if REPO / "public" in path.parents:
-            for host in CANONICAL.findall(text):
+            hosts = CANONICAL.findall(text)
+            for tag in filter(OWN.search, TAG.findall(text)):
+                hosts += ADDRESS.findall(tag)
+            for host in hosts:
                 if host not in (DOMAIN, "schema.org"):
                     yield f"{name.decode()}: canonical host {host!r} is not {DOMAIN}"
 

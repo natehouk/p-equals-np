@@ -181,6 +181,11 @@ class Tests(unittest.TestCase):
             ("witness?edition=n6&size=6.0&witness=0", 400, "invalid_size"),
             ("witness?edition=n6&size=4&witness=0,0,0,0&x=1", 400, "unknown_parameter"),
             (
+                "witness?edition=n6&size=4&witness=0,0,0,0&__proto__=x",
+                400,
+                "unknown_parameter",
+            ),
+            (
                 "witness?edition=n6&size=4&size=5&witness=0,0,0,0",
                 400,
                 "duplicate_parameter",
@@ -269,6 +274,20 @@ class Tests(unittest.TestCase):
             self.assertEqual(
                 (status, json.loads(raw)["error"]["code"]), (code, name), body
             )
+        status, _, raw = fetch(
+            base + "witness?pad=" + "x" * 600,
+            "POST",
+            b'{"edition":"n6","size":4,"witness":[0,0,0,0]}',
+            json_type,
+        )
+        self.assertEqual(
+            (status, json.loads(raw)["error"]["code"]), (414, "query_too_long")
+        )
+        status, headers, raw = fetch(base + "witness", "POST", b"x" * 70000, json_type)
+        self.assertEqual(
+            (status, json.loads(raw)["error"]["code"]), (413, "body_too_large")
+        )
+        self.assertEqual(headers["X-API-Version"], VERSION)
         for method in ["PUT", "DELETE", "PATCH"]:
             status, headers, raw = fetch(base + "count", method)
             self.assertEqual((status, headers["Allow"]), (405, "GET, POST, OPTIONS"))
@@ -318,6 +337,19 @@ class Tests(unittest.TestCase):
         self.assertIsNone(
             check_domain.WRONG.search("p-equals-np.netlify.app natehouk/p-equals-np")
         )
+        for tag in (
+            '<link href="https://example.org/api/" rel="canonical">',
+            "<link rel=canonical href='https://example.org/'>",
+            '<meta content="https://example.org/og.png" property="og:image">',
+        ):
+            hosts = [
+                host
+                for found in filter(
+                    check_domain.OWN.search, check_domain.TAG.findall(tag)
+                )
+                for host in check_domain.ADDRESS.findall(found)
+            ]
+            self.assertEqual(hosts, ["example.org"], tag)
         humans = (ROOT / "humans.txt").read_text()
         self.assertIn("Nathaniel J. Houk", humans)
         self.assertIn("not peer reviewed", humans)

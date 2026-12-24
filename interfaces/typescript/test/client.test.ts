@@ -5,6 +5,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   API_MAJOR,
   API_VERSION,
@@ -24,7 +25,7 @@ let server: ChildProcess;
 let client: CensusClient;
 
 before(async () => {
-  server = spawn(process.execPath, [new URL("interfaces/serve.mjs", repo).pathname, "0"], { stdio: ["ignore", "pipe", "inherit"] });
+  server = spawn(process.execPath, [fileURLToPath(new URL("interfaces/serve.mjs", repo)), "0"], { stdio: ["ignore", "pipe", "inherit"] });
   const origin = await new Promise<string>((resolve, reject) => {
     server.stdout!.once("data", (line: Buffer) => resolve(line.toString().trim()));
     server.once("exit", () => reject(new Error("preview server exited")));
@@ -163,6 +164,7 @@ test("bad arguments fail before any request", async () => {
   ];
   for (const call of calls) await assert.rejects(call, ArgumentError);
   assert.throws(() => new CensusClient({ origin: "ftp://pequalsnp.org" }), ArgumentError);
+  assert.throws(() => new CensusClient({ origin: "not a url" }), ArgumentError);
   await assert.rejects(async () => {
     for await (const _ of client.pages("n6", 7)) assert.fail("unpublished size");
   }, ArgumentError);
@@ -190,6 +192,9 @@ test("typed errors for server and transport failures", async () => {
   await assert.rejects(fake(() => Response.json({ edition: "cube", sizes: [] })).metadata("n6"), ResponseError);
   await assert.rejects(fake(() => Response.json({ edition: "n6", size: 6, page: 1, graphs: [[0]] })).graphs("n6", 6, 0), ResponseError);
   await assert.rejects(fake(() => Response.json({ computed: true, kind: "count", verified: true })).verifyWitness("cube", 2, 1), ResponseError);
+  const partial = { computed: true, kind: "witness", edition: "cube", size: 2, verified: true, recomputed: null };
+  await assert.rejects(fake(() => Response.json(partial)).verifyWitness("cube", 2, 1), ResponseError);
+  await assert.rejects(fake(() => Response.json({ ...partial, recomputed: { host_edges: 4, maximum: 3, count: 4, checked: 5 } })).verifyWitness("cube", 2, 1), ResponseError);
   await assert.rejects(fake(() => new Response("x".repeat(100)), { maxBytes: 10 }).editions(), ResponseError);
   const slow = new CensusClient({
     timeoutMs: 20,

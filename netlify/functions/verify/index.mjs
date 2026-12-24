@@ -144,9 +144,10 @@ export function verify(kind, input) {
 }
 
 async function parameters(request, url) {
+  if (url.search.length > MAX_QUERY_BYTES) throw new Refusal(414, "query_too_long", `The query string is limited to ${MAX_QUERY_BYTES} bytes.`);
   if (request.method === "GET") {
-    if (url.search.length > MAX_QUERY_BYTES) throw new Refusal(414, "query_too_long", `The query string is limited to ${MAX_QUERY_BYTES} bytes.`);
-    const input = {};
+    // No prototype, so a parameter named __proto__ stays an own key and is refused as unknown.
+    const input = Object.create(null);
     for (const [key, value] of url.searchParams) {
       if (Object.hasOwn(input, key)) throw bad("duplicate_parameter", `Parameter ${JSON.stringify(key).slice(0, 40)} is repeated.`);
       input[key] = value;

@@ -40,7 +40,10 @@ const server = createServer(async (req, res) => {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 65536) return res.writeHead(413).end();
+        if (size > 65536) {
+          const refusal = JSON.stringify({ api_version: api["X-API-Version"], error: { code: "body_too_large", message: "The body is limited to 1024 bytes." } });
+          return res.writeHead(413, { ...api, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Connection: "close" }).end(refusal);
+        }
         chunks.push(chunk);
       }
       const body = ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(chunks);

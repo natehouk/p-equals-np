@@ -262,7 +262,12 @@ export class CensusClient {
   readonly #maxBytes: number;
 
   constructor(options: ClientOptions = {}) {
-    const origin = new URL(options.origin ?? DEFAULT_ORIGIN);
+    let origin: URL;
+    try {
+      origin = new URL(options.origin ?? DEFAULT_ORIGIN);
+    } catch {
+      throw new ArgumentError("origin must be an http or https URL");
+    }
     if (origin.protocol !== "https:" && origin.protocol !== "http:") {
       throw new ArgumentError("origin must be an http or https URL");
     }
@@ -286,7 +291,10 @@ export class CensusClient {
       });
       const served = response.headers.get("x-api-version");
       if (served !== null) {
-        if (served.split(".")[0] !== String(API_MAJOR)) throw new VersionError(served);
+        if (served.split(".")[0] !== String(API_MAJOR)) {
+          controller.abort();
+          throw new VersionError(served);
+        }
         this.lastApiVersion = served;
       }
       if (response.status !== 200 && !(refusals && response.status >= 400 && response.status < 500)) {
@@ -417,8 +425,19 @@ export class CensusClient {
       const error = value.error as { code?: unknown; message?: unknown } | undefined;
       throw new HttpError(status, `${this.origin}/api/v${API_MAJOR}/${url}`, typeof error?.code === "string" ? error.code : undefined, typeof error?.message === "string" ? error.message : undefined);
     }
-    if (value.computed !== true || value.kind !== kind || value.edition !== edition || value.size !== size || typeof value.verified !== "boolean" || typeof value.recomputed !== "object") {
+    if (value.computed !== true || value.kind !== kind || value.edition !== edition || value.size !== size || typeof value.verified !== "boolean") {
       throw new ResponseError("recomputation result does not match the request");
+    }
+    const { recomputed, claim: echoed, checker } = value as { recomputed?: Json | null; claim?: Json | null; checker?: Json | null };
+    const whole = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0;
+    const census =
+      recomputed != null &&
+      typeof recomputed === "object" &&
+      (edition === "cube"
+        ? [recomputed.host_edges, recomputed.maximum, recomputed.count, recomputed.checked].every(whole)
+        : Array.isArray(recomputed.histogram) && recomputed.histogram.length === size && recomputed.histogram.every(whole) && whole(recomputed.graphs) && whole(recomputed.largest_minimum_degree));
+    if (!census || echoed == null || typeof echoed !== "object" || typeof checker?.version !== "string" || typeof checker?.sha256 !== "string" || (kind === "witness" && typeof value.valid !== "boolean")) {
+      throw new ResponseError("recomputation result is incomplete");
     }
     return value;
   }
