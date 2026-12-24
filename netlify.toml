@@ -43,3 +43,12 @@
   from = "/api/v1/version"
   to = "/api/v1/version.json"
   status = 200
+
+# Deploy gate. The plugin audits the homepage once with Lighthouse after the
+# build and fails the deploy when any category scores under 100. Thresholds are
+# fractions (1.0 means 100). Do not lower them without the owner's approval.
+[[plugins]]
+  package = "@netlify/plugin-lighthouse"
+  [plugins.inputs]
+    fail_deploy_on_score_thresholds = "true"
+    thresholds = { performance = 1.0, accessibility = 1.0, best-practices = 1.0, seo = 1.0 }

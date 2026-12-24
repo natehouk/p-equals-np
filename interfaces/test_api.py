@@ -330,6 +330,27 @@ class Tests(unittest.TestCase):
         self.assertEqual(package["version"], VERSION)
         self.assertIn(f"## {VERSION} ", (REPO / "interfaces/CHANGELOG.md").read_text())
 
+    def test_deploy_gate(self):
+        """Netlify blocks a deploy that scores under 100 in any Lighthouse category."""
+        config = tomllib.loads((REPO / "netlify.toml").read_text())
+        gates = [
+            plugin
+            for plugin in config.get("plugins", [])
+            if plugin["package"] == "@netlify/plugin-lighthouse"
+        ]
+        self.assertEqual(len(gates), 1)
+        inputs = gates[0]["inputs"]
+        self.assertEqual(inputs["fail_deploy_on_score_thresholds"], "true")
+        self.assertEqual(
+            inputs["thresholds"],
+            {
+                "performance": 1.0,
+                "accessibility": 1.0,
+                "best-practices": 1.0,
+                "seo": 1.0,
+            },
+        )
+
     def test_site(self):
         """Canonical domain, humans.txt and structured data."""
         self.assertEqual(list(check_domain.problems()), [])
