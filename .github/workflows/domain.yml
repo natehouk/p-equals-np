@@ -1,0 +1,19 @@
+name: Canonical domain
+# The only canonical domain is pequalsnp.org. This runs on every change because
+# a misspelling can enter through any file. It takes a few seconds.
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: domain-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -B interfaces/check_domain.py

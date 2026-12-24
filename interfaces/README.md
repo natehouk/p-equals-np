@@ -1,28 +1,40 @@
 # Finite graph census
 
 The published papers and their original JSON remain under `public/census`.
-Netlify publishes `public` unchanged. The new [OpenAPI document](../public/api/openapi.json)
-and GET resources are static files. No credentials, build hook, server process or
-client-side script are required. Run examples from the checkout root.
+Netlify publishes `public` unchanged. The [OpenAPI document](../public/api/openapi.json)
+and the data resources are static files. One Netlify Function recomputes
+verification requests. The API is public and read-only: there are no
+credentials, accounts or write operations. Run examples from the checkout root.
+
+The API is at major version 1 under `/api/v1`. Read the
+[versioning policy](VERSIONING.md) and the [changelog](CHANGELOG.md).
+Every response carries `X-API-Version`, and `/api/v1/version` reports the
+version. Clients here use the `/api/v1` paths and pin major version 1.
 
 ## Preview and REST
 
-Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public`.
+Run `node interfaces/serve.mjs 8000` (Node 20 or later, no packages). It serves
+`public` on 127.0.0.1 and runs the same verification function that is hosted.
 Visit [the guide](http://127.0.0.1:8000/api/) or use another shell.
 
 ```sh
 base=http://127.0.0.1:8000
 curl -fsS "$base/api/v1/index.json"
+curl -fsS "$base/api/v1/version"
 curl -fsS "$base/api/v1/n6/metadata.json"
 curl -fsS "$base/api/v1/n6/6/15.json"
 curl -fsS "$base/api/v1/cube/verification.json"
-curl -fsS "$base/census/cube/data.json"
+curl -fsS "$base/api/v1/cube/data.json"
 curl -fsS "$base/api/v1/cube/paper.txt"
+curl -fsS "$base/api/v1/verify/witness?edition=n6&size=6&witness=24,40,48,3,5,6"
+curl -fsS "$base/api/v1/verify/count?edition=cube&size=4&maximum=24&count=8"
 ```
 
 After deployment use https://pequalsnp.org as the base. Follow the index to
 discover published editions. Missing paths return 404. Query strings do not
-select data. The metadata lists sizes, page counts, retrieval time, raw paper
+select static data. The earlier paths `/census/{edition}/data.json` and
+`/api/openapi.json` keep answering with the same bytes as
+`/api/v1/{edition}/data.json` and `/api/v1/openapi.json`. The metadata lists sizes, page counts, retrieval time, raw paper
 and data byte lengths and SHA-256 digests. The paper.txt download preserves exact HTML source as plain text because Netlify previews inject markup into HTML responses. Page numbers start at zero and end
 before `pages`. Each page holds at most 512 graphs in deterministic order.
 
@@ -37,6 +49,53 @@ before `pages`. Each page holds at most 512 graphs in deterministic order.
   the labelled cube in increasing deletion mask order. Bit i removes edge i
   in the row's zero-based edge_order. The entire solution list is also in
   deleted_masks. The checked field counts candidate masks in the independent audit.
+
+## Verification on request
+
+There are two kinds of verification and they are labelled differently.
+
+* `GET /api/v1/{edition}/verification.json` is a **stored** audit record. The
+  exporter wrote it after two offline enumerations agreed. Serving it runs no
+  computation.
+* `GET` or `POST /api/v1/verify/witness` and `/api/v1/verify/count`
+  **recompute during the request**. The function holds no counts, witnesses
+  or verdicts and reads no published data. Its result has `computed: true`,
+  the fresh numbers under `recomputed`, the verdict under `verified` and the
+  SHA-256 of the checker that ran. Responses are sent with
+  `Cache-Control: no-store`.
+
+For n6, n7 and n8 a witness is the adjacency rows of a graph of the given
+order. The checker tests that it is a simple graph with no four-cycle, then
+enumerates every labelled C4-free graph of that order. `verified` is true when
+the witness is valid and its minimum degree equals the largest one found.
+A count claim is the histogram by minimum degree and is compared with the
+fresh enumeration. For cube a witness is one deletion mask. The checker tests
+that the remaining graph has no four-cycle, then tries every deletion set in
+increasing size. `verified` is true when the witness keeps the largest number
+of edges. A count claim gives `maximum` and `count`.
+
+Bounds: orders 4 to the edition ceiling (6, 7 or 8), cube dimensions 2 to 4,
+query strings up to 512 bytes and JSON bodies up to 1024 bytes. Anything else
+gets a 4xx response with an `error.code` and no verdict. The largest requests
+enumerate 4,599,908 graphs (order 8) or test 15,033,173 deletion sets
+(dimension 4). Each took between 0.5 and 2.5 seconds in Node 24 on a busy
+four-core machine. A valid witness that is not optimal, a wrong count and a
+graph with a four-cycle all return 200 with `verified: false`.
+
+The checker is the dependency-free crate [engine/checker](../engine/checker/src/lib.rs),
+compiled to WebAssembly by `engine/checker/build.sh` with a pinned toolchain.
+CI rebuilds it and fails unless the bytes equal the committed module. The
+engine's test suite cross-checks it: every graph the engine emits for orders
+4 to 8 passes the checker with the same minimum degree, both sides count the
+same histograms, and the published cube rows match the exhaustive search.
+The verification editions n7 and n8 work now because nothing is looked up.
+Their static pages appear only after those editions are published.
+
+## TypeScript
+
+[interfaces/typescript](typescript/README.md) is a typed client for the whole
+API: editions, metadata, paginated graphs, stored records, recomputed checks
+and checksum-checked downloads, with typed errors. It is not published to npm.
 
 ## Python, notebooks and Sage
 
@@ -62,10 +121,19 @@ g = Graph([list(range(len(rows))), edges], format="vertices_and_edges")
 ```
 
 `verify(edition, candidate)` optionally compares your complete parsed rows array.
-It checks exact canonical counts and witnesses against the independent audit
-record and the original JSON. The hosted report is a build-time result.
+It checks exact canonical counts and witnesses against the stored audit
+record and the original JSON. That record is a build-time result.
 Checksums detect inconsistent bytes. For evidence independent of the host,
 regenerate from a trusted checkout.
+
+`check_witness` and `check_count` ask the origin to recompute during the
+request, so they need one. `version()` reads the version resource.
+
+```python
+online = Client("https://pequalsnp.org")  # or a local `node interfaces/serve.mjs`
+print(online.check_witness("n6", 6, [24, 40, 48, 3, 5, 6])["verified"])  # True
+print(online.check_count("cube", 4, maximum=24, count=8)["recomputed"])
+```
 
 ## Rust and Lean
 
@@ -101,10 +169,14 @@ python3 -B interfaces/census.py metadata cube
 python3 -B interfaces/census.py graphs cube 4 0
 python3 -B interfaces/census.py paper n6
 python3 -B interfaces/census.py data cube
+python3 -B interfaces/census.py version
+python3 -B interfaces/census.py --online check-witness n6 6 24,40,48,3,5,6
+python3 -B interfaces/census.py --online check-count cube 4 --maximum 24 --count 8
 python3 -B interfaces/census.py tui
 ```
 
-Use `--online` before the command after deployment. Errors exit nonzero in
+Use `--online` before the command after deployment, or `--origin URL` for a
+trusted preview. The two check commands always need one of them. Errors exit nonzero in
 batch mode. In the terminal browser enter `n6`, then `n6 6 15`, Enter for
 more, b to return and q to quit.
 
@@ -112,10 +184,14 @@ Install `python -m pip install -r interfaces/requirements.txt` in a Python
 3.13 virtual environment for MCP and tests. Configure a local stdio client
 with that environment's absolute Python executable and arguments
 `["-B", "/absolute/path/to/interfaces/server.py"]`. Tools are `editions()`,
-`metadata(edition)`, `graphs(edition,size,page=0)`, `verify(edition)` and
-`download(edition,asset)` for paper or data. Treat HTML as inert text.
-The server reads only local snapshots and accepts no URLs, shell commands
-or filesystem paths. There is no hosted MCP service.
+`version()`, `metadata(edition)`, `graphs(edition,size,page=0)`,
+`verify(edition)` and `download(edition,asset)` for paper or data. Treat HTML
+as inert text. These read only local snapshots. `check_witness(edition,size,witness)`
+and `check_count(edition,size,histogram|maximum,count)` are the only tools that
+use the network: they ask https://pequalsnp.org, or the operator's
+`CENSUS_ORIGIN` environment variable, to recompute during the request. The
+server accepts no URLs, shell commands or filesystem paths from the model.
+There is no hosted MCP service.
 
 ## Regeneration and deployment
 
@@ -128,9 +204,21 @@ contract and client updates. CI rejects stale exports.
 ```sh
 cargo run --manifest-path engine/Cargo.toml --release --locked --example export -- /absolute/new/v1
 diff -r public/api/v1 /absolute/new/v1
+engine/checker/build.sh /absolute/new/checker.wasm.mjs
+cmp netlify/functions/verify/checker.wasm.mjs /absolute/new/checker.wasm.mjs
 python -B interfaces/test_api.py -v
 ```
 
-CI runs offline replay, OpenAPI validation, HTTP, CLI, TUI and MCP integration.
-On a Netlify deploy preview repeat the curl checks with its origin and run
-`Client(origin).download("n6", "paper")` to detect HTML transformations.
+The exporter also writes `version.json` and the versioned copies of the
+contract and the data downloads. To release a change, edit `info.version` in
+`public/api/openapi.json`, then set the same number in `netlify.toml`,
+`netlify/functions/verify/index.mjs`, `engine/checker/Cargo.toml`,
+`interfaces/typescript` and the changelog. The tests fail when they differ.
+
+CI runs offline replay, the checker rebuild, OpenAPI validation, HTTP, CLI, TUI
+and MCP integration, the TypeScript client and a scan for a misspelled site
+domain. The Netlify routing rules (the `/api/v1/version` rewrite and the
+header rules) are only read as configuration in CI. On a Netlify deploy
+preview repeat the curl checks with its origin, check `X-API-Version` and the
+verification operations, and run `Client(origin).download("n6", "paper")` to
+detect HTML transformations.

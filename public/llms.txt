@@ -6,3 +6,18 @@
 
 - [Thesis](https://pequalsnp.org/)
 - [Graph census](https://pequalsnp.org/census/)
+- [Graph census API guide](https://pequalsnp.org/api/)
+
+## Graph census API
+
+Public, read-only, no key. Major version 1 is in the path. Responses carry an X-API-Version header.
+
+- [OpenAPI 3.1 contract](https://pequalsnp.org/api/v1/openapi.json)
+- [Version](https://pequalsnp.org/api/v1/version)
+- [Edition index](https://pequalsnp.org/api/v1/index.json)
+- Stored audit records: https://pequalsnp.org/api/v1/{edition}/verification.json
+- Recomputed during the request: https://pequalsnp.org/api/v1/verify/witness and https://pequalsnp.org/api/v1/verify/count
+
+## Site
+
+- [humans.txt](https://pequalsnp.org/humans.txt)

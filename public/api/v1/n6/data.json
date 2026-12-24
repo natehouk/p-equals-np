@@ -1,0 +1,104 @@
+{
+  "retrieved_unix": 1797785618,
+  "rows": [
+    {
+      "coverage": 64,
+      "f": 2,
+      "first_forced_star_limit": 2,
+      "histogram": [
+        23,
+        31,
+        0,
+        0
+      ],
+      "n": 4,
+      "witness": [
+        8,
+        8,
+        8,
+        7
+      ]
+    },
+    {
+      "coverage": 1024,
+      "f": 3,
+      "first_forced_star_limit": 2,
+      "histogram": [
+        206,
+        315,
+        27,
+        0,
+        0
+      ],
+      "n": 5,
+      "witness": [
+        20,
+        24,
+        17,
+        18,
+        15
+      ]
+    },
+    {
+      "coverage": 32768,
+      "f": 3,
+      "first_forced_star_limit": 3,
+      "histogram": [
+        2613,
+        4851,
+        520,
+        0,
+        0,
+        0
+      ],
+      "n": 6,
+      "witness": [
+        24,
+        40,
+        48,
+        3,
+        5,
+        6
+      ]
+    }
+  ],
+  "sources": {
+    "catalog": "https://raw.githubusercontent.com/graph-theory-AI/graph-conjectures/main/data/erdos_graph.json",
+    "records": [
+      {
+        "citations": [
+          "[Er93,p.345]",
+          "[Er94b]",
+          "[Er95]",
+          "[Er96]"
+        ],
+        "id": "erdos:85",
+        "statement_record_sha256": "6499b3299e2fd0db57d77fe3c0a768d82d0235384bc22c10370fd6a2a54d9298",
+        "status": {
+          "last_update": "2026-03-14",
+          "state": "open"
+        },
+        "status_body_sha256": "dc641cbe964d9f60bc40bc74e10c1514d80f2229b4ad9bc1d76f1ed4164fde4a",
+        "url": "https://www.erdosproblems.com/85"
+      },
+      {
+        "citations": [
+          "[BEFRS89]",
+          "[Er93,p.345]",
+          "[Er94b]",
+          "[Er95]",
+          "[Er96]"
+        ],
+        "id": "erdos:552",
+        "statement_record_sha256": "66d71369581f8c27045e5e8c777faffa15a8a3e7264ee38841a5e82e23cb70cb",
+        "status": {
+          "last_update": "2025-08-31",
+          "state": "open"
+        },
+        "status_body_sha256": "ec9ef8f841695a71c2fc745e4fc40acf3bee34505be10560d2e922e8593f1ce3",
+        "url": "https://www.erdosproblems.com/552"
+      }
+    ],
+    "registry": "https://raw.githubusercontent.com/teorth/erdosproblems/main/data/problems.yaml"
+  }
+}

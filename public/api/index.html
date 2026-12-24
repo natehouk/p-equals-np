@@ -1,13 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Graph census API</title><link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/census.css"></head>
-<body><main class="census"><nav><a href="/">Home</a> <a href="/census/">Papers</a></nav>
+<title>Graph census API</title>
+<meta name="description" content="Read-only public API, version 1, for the finite graph census published alongside Nathaniel J. Houk’s thesis: editions, graphs, checksummed downloads and request-time verification.">
+<link rel="canonical" href="https://pequalsnp.org/api/">
+<link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/census.css"><link rel="stylesheet" href="api.css"></head>
+<body><main class="census"><nav aria-label="Site"><a href="/">Home</a> <a href="/census/">Papers</a></nav>
 <h1>Graph census API</h1>
 <p>Explore finite labelled graphs for Erdős 85, 552 and 86.
 Start with the <a href="v1/index.json">edition index</a> or
-<a href="openapi.json">OpenAPI 3.1 specification</a>.</p>
+<a href="v1/openapi.json">OpenAPI 3.1 specification</a>.
+The API is public and read-only. It needs no key and has no accounts.</p>
 <h2>Four-cycles and stars</h2>
 <p>Read the <a href="v1/n6/metadata.json">counts and witnesses</a>,
 <a href="v1/n6/6/0.json">first page at order six</a> or
@@ -18,6 +23,45 @@ Each graph is an array of adjacency rows. Bit j of row i records edge ij, starti
 <a href="v1/cube/4/0.json">dimension four solutions</a> or
 <a href="v1/cube/verification.json">audit results</a>.
 Set bits in each integer mark deleted edges, starting with the low bit.</p>
-<p>These are static GET resources. Verification records come from two offline enumerations.
-See the <a href="https://github.com/natehouk/p-equals-np/tree/master/interfaces">client and reproduction guide</a>.</p>
-</main></body></html>
+<h2>Verification</h2>
+<p>The audit results above are stored records from two offline enumerations.
+Two further operations recompute during your request and store nothing:
+<a href="v1/verify/witness?edition=n6&amp;size=6&amp;witness=24,40,48,3,5,6">check a witness</a> and
+<a href="v1/verify/count?edition=cube&amp;size=3&amp;maximum=9&amp;count=8">check a count</a>.
+Each one enumerates every graph of the requested size again. Sizes are limited to orders 4 to 8
+and cube dimensions 2 to 4. Other requests get a 400 response with a reason.
+The <code>verified</code> field is the verdict and <code>recomputed</code> holds the fresh numbers.</p>
+<h2>Versions</h2>
+<p>This is major version 1. The major version is in the path, and every response carries
+an <code>X-API-Version</code> header. See the <a href="v1/version">current version</a>.
+Additions keep <code>/api/v1</code>. A breaking change would get <code>/api/v2</code>, and
+<code>/api/v1</code> would keep answering for an announced period with
+<code>Deprecation</code>, <code>Sunset</code> and <code>Link</code> headers.
+The earlier paths <code>/api/openapi.json</code> and <code>/census/{edition}/data.json</code> still answer.
+Read the <a href="https://github.com/natehouk/p-equals-np/blob/master/interfaces/VERSIONING.md">versioning policy</a>
+and <a href="https://github.com/natehouk/p-equals-np/blob/master/interfaces/CHANGELOG.md">changelog</a>.</p>
+<h2 id="try">Try a request</h2>
+<form id="try-form" class="try">
+<p><label for="try-example">Example</label>
+<select id="try-example">
+<option value="/api/v1/index.json">Edition index</option>
+<option value="/api/v1/version">Version</option>
+<option value="/api/v1/n6/metadata.json">Metadata for n6</option>
+<option value="/api/v1/n6/6/15.json">Graphs: n6, order 6, page 15</option>
+<option value="/api/v1/cube/4/0.json">Graphs: cube, dimension 4, page 0</option>
+<option value="/api/v1/cube/verification.json">Stored audit record for cube</option>
+<option value="/api/v1/n6/data.json">Data download for n6</option>
+<option value="/api/v1/verify/witness?edition=n6&amp;size=6&amp;witness=24,40,48,3,5,6">Recompute: witness for n6 at order 6</option>
+<option value="/api/v1/verify/witness?edition=cube&amp;size=3&amp;witness=328">Recompute: witness for cube at dimension 3</option>
+<option value="/api/v1/verify/count?edition=n6&amp;size=6&amp;histogram=2613,4851,520,0,0,0">Recompute: histogram for n6 at order 6</option>
+<option value="/api/v1/verify/count?edition=cube&amp;size=4&amp;maximum=24&amp;count=8">Recompute: counts for cube at dimension 4</option>
+</select></p>
+<p><label for="try-path">GET path on this site</label>
+<input id="try-path" name="path" type="text" value="/api/v1/index.json" autocomplete="off" spellcheck="false" maxlength="600" required></p>
+<p><button type="submit">Send request</button></p>
+</form>
+<p id="try-status" role="status" aria-live="polite">Needs JavaScript. Without it, use the links above or curl.</p>
+<pre id="try-output" class="try-output" tabindex="0" aria-label="Response body" hidden></pre>
+<p>These are GET resources. Clients for TypeScript, Python, Rust, the command line and MCP are in the
+<a href="https://github.com/natehouk/p-equals-np/tree/master/interfaces">client and reproduction guide</a>.</p>
+</main><script src="try.js" defer></script></body></html>

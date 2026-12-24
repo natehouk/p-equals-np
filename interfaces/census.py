@@ -5,12 +5,17 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlencode
 from urllib.request import build_opener, HTTPRedirectHandler
 
 SITE = "https://pequalsnp.org"
 ROOT = Path(__file__).resolve().parents[1] / "public"
 IDS = ("cube", "n6", "n7", "n8")
 LIMIT = 65536
+# This client speaks major version 1 only. A breaking change gets /api/v2.
+MAJOR = 1
+API = f"/api/v{MAJOR}/"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -25,9 +30,16 @@ class Client:
 
     def _read(self, path):
         if self.origin:
-            with build_opener(NoRedirect).open(
-                self.origin + path, timeout=8
-            ) as response:
+            try:
+                response = build_opener(NoRedirect).open(self.origin + path, timeout=8)
+            except HTTPError as error:
+                if not path.startswith(API + "verify/"):
+                    raise
+                response = error  # refusals carry a JSON explanation
+            with response:
+                served = response.headers.get("X-API-Version")
+                if served and served.split(".")[0] != str(MAJOR):
+                    raise ValueError("server speaks another major version")
                 raw = response.read(LIMIT + 1)
         else:
             with (
@@ -39,13 +51,19 @@ class Client:
         return raw
 
     def _json(self, path):
-        obj = json.loads(self._read("/api/v1/" + path))
+        obj = json.loads(self._read(API + path))
         if type(obj) != dict:
             raise ValueError("expected object")
         return obj
 
     def editions(self):
         return self._json("index.json")
+
+    def version(self):
+        result = self._json("version.json")
+        if result["major"] != MAJOR:
+            raise ValueError("wrong major version")
+        return result
 
     def metadata(self, edition):
         if edition not in IDS:
@@ -75,9 +93,7 @@ class Client:
             raise ValueError("unknown asset")
         expected = self.metadata(edition)[asset]
         raw = self._read(
-            f"/census/{edition}/data.json"
-            if asset == "data"
-            else f"/api/v1/{edition}/paper.txt"
+            f"{API}{edition}/{'data.json' if asset == 'data' else 'paper.txt'}"
         )
         if expected != {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}:
             raise ValueError("checksum mismatch")
@@ -100,6 +116,47 @@ class Client:
         ):
             raise ValueError("verification mismatch")
         return report
+
+    def recompute(self, kind, edition, size, **claim):
+        """Ask the origin to recompute a witness or count check during the request.
+
+        Needs an origin: the checker runs in the hosted function or in
+        `node interfaces/serve.mjs`. Offline, use the Rust engine instead.
+        The result's `verified` is the verdict. Refusals raise ValueError.
+        """
+        if not self.origin:
+            raise ValueError("recomputation needs an origin")
+        if kind not in ("witness", "count") or edition not in IDS:
+            raise ValueError("unknown kind or edition")
+        if type(size) != int:
+            raise ValueError("invalid size")
+        query = {"edition": edition, "size": size}
+        for name, value in claim.items():
+            if value is None:
+                continue
+            items = value if type(value) == list else [value]
+            if not items or any(type(x) != int or x < 0 for x in items):
+                raise ValueError("invalid " + name)
+            query[name] = ",".join(map(str, items))
+        result = self._json(f"verify/{kind}?{urlencode(query)}")
+        if "error" in result:
+            raise ValueError(result["error"]["message"])
+        if (
+            result["computed"] is not True
+            or (result["kind"], result["edition"], result["size"])
+            != (kind, edition, size)
+            or type(result["verified"]) != bool
+        ):
+            raise ValueError("wrong recomputation result")
+        return result
+
+    def check_witness(self, edition, size, witness):
+        return self.recompute("witness", edition, size, witness=witness)
+
+    def check_count(self, edition, size, histogram=None, maximum=None, count=None):
+        return self.recompute(
+            "count", edition, size, histogram=histogram, maximum=maximum, count=count
+        )
 
 
 def browse(client):
@@ -140,18 +197,43 @@ def browse(client):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--online", action="store_true")
+    parser.add_argument("--online", action="store_true", help="read " + SITE)
+    parser.add_argument("--origin", help="trusted origin, for example a local preview")
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("editions", "metadata", "graphs", "verify", "paper", "data", "tui"):
+    numbers = lambda text: [int(x) for x in text.split(",")]
+    for name in (
+        "editions",
+        "version",
+        "metadata",
+        "graphs",
+        "verify",
+        "paper",
+        "data",
+        "check-witness",
+        "check-count",
+        "tui",
+    ):
         p = sub.add_parser(name)
-        if name not in ("editions", "tui"):
+        if name not in ("editions", "version", "tui"):
             p.add_argument("edition", choices=IDS)
-        if name == "graphs":
+        if name in ("graphs", "check-witness", "check-count"):
             p.add_argument("size", type=int)
+        if name == "graphs":
             p.add_argument("page", type=int, nargs="?", default=0)
+        if name == "check-witness":
+            p.add_argument(
+                "witness", type=numbers, help="rows 24,40,48,3,5,6 or a mask"
+            )
+        if name == "check-count":
+            p.add_argument("--histogram", type=numbers)
+            p.add_argument("--maximum", type=int)
+            p.add_argument("--count", type=int)
     args = vars(parser.parse_args())
-    client = Client(SITE if args.pop("online") else None)
-    action = args.pop("action")
+    online = args.pop("online")
+    client = Client(args.pop("origin") or (SITE if online else None))
+    action = args.pop("action").replace("-", "_")
+    if action == "check_witness" and args["edition"] == "cube":
+        args["witness"] = args["witness"][0] if len(args["witness"]) == 1 else -1
     try:
         if action == "tui":
             return browse(client)
