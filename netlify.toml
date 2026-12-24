@@ -8,13 +8,12 @@
 [functions]
   directory = "netlify/functions"
 
-# The style hash allows the home page's one inline stylesheet, and data: allows
-# the fonts embedded in it. interfaces/home_css.py writes the hash. Only styles
-# this policy already allows can load a font, so data: opens no new origin.
+# The style hash allows the home page's one inline stylesheet.
+# interfaces/home_css.py writes it.
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'sha256-Gpamm9Lwh6uvZpoPfJJRLRaqW71jgOv5Fsm6b8Xm3v4='; font-src 'self' data:; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'sha256-KI/ilgUYkyheed8eQdvyO5th8VoQjIlF/QFVKK8oDMY='; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"

@@ -359,8 +359,13 @@ class Tests(unittest.TestCase):
         self.assertNotIn("unsafe", policy["values"]["Content-Security-Policy"])
         home = (ROOT / "index.html").read_text()
         self.assertNotRegex(home, r'rel="stylesheet"|\sstyle="')
-        self.assertNotIn('url("/fonts/', home)
-        self.assertEqual(home.count("data:font/woff2;base64,"), 5)
+        # Chrome holds the first paint briefly for preloaded fonts, so every face
+        # is preloaded: the typeface is right at once and nothing shifts.
+        used = re.findall(r'url\("(/fonts/[^"]+)"\)', home)
+        preloads = re.findall(r'<link rel="preload" href="([^"]+)" as="font"', home)
+        self.assertEqual(sorted(used), sorted(preloads))
+        for name in used:
+            self.assertTrue((ROOT / name[1:]).is_file(), name)
 
     def test_site(self):
         """Canonical domain, humans.txt and structured data."""
@@ -417,7 +422,7 @@ class Tests(unittest.TestCase):
         self.assertNotRegex(guide, '(?i)api[ -]?key|type="password"|authorization')
 
     def check_site(self, c):
-        self.assertIn(b'href="/api/v1/"', fetch(c.origin + "/")[2])
+        self.assertIn(b'href="/api/v1/"', c._read("/"))
         guide = c._read("/api/v1/").decode()
         for link in ["index.json", "openapi.json"]:
             self.assertIn(f'href="{link}"', guide)

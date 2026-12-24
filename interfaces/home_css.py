@@ -1,9 +1,8 @@
-"""Keep the home page's inline CSS and its CSP hash in step with public/styles.css.
+"""Keep the home page's inline CSS and its CSP hash equal to public/styles.css.
 
-The home page inlines the stylesheet, with the font files embedded, so that its
-first paint needs one request and always has the right typeface. Edit
-public/styles.css, then run this file to copy it into public/index.html and to
-put the matching hash in netlify.toml.
+The home page inlines the stylesheet so that nothing blocks its first paint.
+Edit public/styles.css, then run this file to copy it into public/index.html
+and to put the matching hash in netlify.toml.
 """
 
 import base64, hashlib, re
@@ -11,22 +10,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 STYLE = re.compile(r"<style>.*?</style>", re.S)
-FONT = re.compile(r'url\("(/fonts/[^"]+)"\)')
 SOURCE = re.compile(r"style-src [^;]*;")
-
-
-def embed(match):
-    data = base64.b64encode((REPO / "public" / match[1][1:]).read_bytes()).decode()
-    return f'url("data:font/woff2;base64,{data}")'
 
 
 def synced():
     """The files as they should be, by path."""
-    css = (REPO / "public/styles.css").read_text(encoding="utf-8")
-    # An embedded font needs no request, so waiting for it is brief. With
-    # "optional" the browser can still paint the fallback before decoding it.
-    css = css.replace("font-display: optional", "font-display: block")
-    css = "\n" + FONT.sub(embed, css)
+    css = "\n" + (REPO / "public/styles.css").read_text(encoding="utf-8")
     digest = base64.b64encode(hashlib.sha256(css.encode()).digest()).decode()
     result = {}
     for name, pattern, value in (
