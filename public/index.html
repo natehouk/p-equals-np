@@ -615,6 +615,7 @@ nav {
 
     <nav aria-label="On this page">
       <a href="#thesis">Thesis</a>
+      <a href="#findings">Research note</a>
       <a href="#research">Other Mathematics Research</a>
       <a href="/census/">Graph census</a>
       <a href="/api/v1/">Census API</a>
@@ -669,6 +670,14 @@ nav {
     </main>
 
     <footer class="endmatter">
+      <section id="findings" aria-labelledby="h-findings" tabindex="-1">
+        <h2 id="h-findings">Research note · 29 December 2026</h2>
+        <p><strong>What does the Oracle establish?</strong> The thesis above proposes a model in which computation can accelerate without bound. The standard <a href="https://www.claymath.org/millennium/p-vs-np/">P versus NP problem</a> remains open. The distinction turns on which clock we count.</p>
+        <p>Imagine freezing a laboratory clock while an Oracle works. The laboratory can observe a short wait even when the Oracle performs an enormous number of operations. Measuring that wait alone gives no polynomial bound on the work as a function of input length. A fast answer on a particular graph also leaves the question of correctness on other inputs open.</p>
+        <p><strong>Scope of the Lean argument.</strong> In <a href="https://github.com/natehouk/p-equals-np/blob/718654a7a68b696611bee66ccccbb164b36b447a/PEqualsNP.lean">the formalization reviewed here</a>, <code>Thesis</code> takes the four claims as hypotheses. The definition of <code>AsymptoticallyEqual</code> repeats the first hypothesis. The fourth stipulates the answer returned by a fastest Oracle under the given conditions. The closing theorem derives a conditional statement from those premises. It does not independently establish the premises or the equality of the standard complexity classes.</p>
+        <p><strong>A finite example.</strong> In a <a href="https://meetepsilon.netlify.app/handbook/edl.html">six-task scheduling experiment</a>, the original order takes 20 simulated seconds. A revised order takes 15. Four dependent steps require 1 + 6 + 6 + 2 = 15 seconds, so no valid schedule can finish sooner under these assumptions. The schedule and this lower bound certify optimality for that instance. They say nothing about how quickly an algorithm can find an optimal schedule on inputs of arbitrary size.</p>
+      </section>
+
       <section aria-labelledby="h-refs">
         <h2 id="h-refs">Reference</h2>
         <ol class="refs">
