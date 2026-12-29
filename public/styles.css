@@ -1,8 +1,7 @@
 /* pequalsnp.org
    Type: Libertinus Serif for prose, Libertinus Sans for complexity classes
    and headings (the pairing of ACM theory papers). SIL OFL 1.1, see /fonts/.
-   The margin rail draws the argument as a graph: one path, a fork that holds
-   both answers, and a merge where it collapses. */
+   Shared typography for the manuscript, census and API. */
 
 @font-face {
   font-family: "Libertinus Serif";
@@ -66,16 +65,8 @@
   --head: 1.4375rem;
   --head-leading: 1.25;
 
-  /* Geometry of the graph in the margin. The path hangs from the stem of
-     the P in the title: in Libertinus Sans Bold the stem is centred 0.164em
-     from the glyph origin and the title is pulled 0.04em to the left. */
-  --branch: 0.5rem;    /* half the distance between the two branches */
-  --edge: 0.125rem;    /* weight of an edge */
-  --node: 0.3125rem;   /* radius of a node */
-  --join: 2.5rem;      /* height of the fork and of the merge */
-  --endmatter: 122rem; /* estimated height of the end matter */
-  --rail-x: calc(var(--title) * 0.124);                      /* where the single path runs */
-  --rail: calc(var(--rail-x) + var(--branch) + 1.25rem);     /* margin that holds the graph */
+  --edge: 0.125rem;
+  --rail: 1.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -93,10 +84,6 @@
     --text: 1.125rem;
     --lead: 1.3125rem;
     --head: 1.3125rem;
-    --branch: 0.375rem;
-    --node: 0.25rem;
-    --join: 2rem;
-    --endmatter: 200rem;
   }
 }
 
@@ -172,336 +159,7 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-/* Masthead ------------------------------------------------------------ */
-
-.masthead {
-  position: relative;
-  padding-bottom: clamp(2.5rem, 7vw, 3.75rem);
-}
-
-/* The path starts inside the foot of the P (its baseline sits 0.754em
-   below the top of the title's line box). */
-.masthead--source::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--title) * 0.72);
-  bottom: 0;
-  left: calc(var(--rail-x) - var(--edge) / 2);
-  width: var(--edge);
-  background: var(--ink);
-}
-
-.masthead h1 {
-  margin: 0 0 clamp(1.25rem, 4vw, 2rem) -0.04em;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--title);
-  line-height: 0.86;
-  letter-spacing: -0.025em;
-  word-spacing: -0.07em;
-  font-variant-numeric: lining-nums;
-}
-
-.standfirst,
-.byline {
-  margin-left: var(--rail);
-}
-
-.standfirst {
-  max-width: 23em;
-  margin-bottom: 1rem;
-  font-size: var(--lead);
-  font-style: italic;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.byline {
-  margin-bottom: 0;
-  font-family: var(--sans);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  font-variant-numeric: lining-nums;
-}
-
-.byline time {
-  color: var(--pencil);
-}
-
-/* The argument and its graph ------------------------------------------ */
-
-.step {
-  position: relative;
-  display: flow-root;
-  margin: 0;
-  padding: 0 0 2.25rem var(--rail);
-}
-
-/* An edge: the stretch of path that runs beside each step. */
-.step::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--rail-x) - var(--edge) / 2);
-  width: var(--edge);
-  background: var(--ink);
-}
-
-.node {
-  position: absolute;
-  top: calc(var(--head-leading) * 0.5em - var(--node));
-  left: calc(var(--rail-x) - var(--rail) - var(--node));
-  width: calc(var(--node) * 2);
-  height: calc(var(--node) * 2);
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-/* The thesis is the first node on the path. */
-.lead {
-  position: relative;
-  margin: 0;
-  font-size: var(--lead);
-  line-height: var(--lead-leading);
-}
-
-.lead .node {
-  top: calc(var(--lead-leading) * 0.5em - var(--node) * 1.3);
-  left: calc(var(--rail-x) - var(--rail) - var(--node) * 1.3);
-  width: calc(var(--node) * 2.6);
-  height: calc(var(--node) * 2.6);
-  border: var(--edge) solid var(--ink);
-  background: var(--paper);
-}
-
-.step h2 {
-  position: relative;
-  margin: 0 0 0.5rem;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--head);
-  line-height: var(--head-leading);
-  font-variant-numeric: lining-nums;
-}
-
-.num {
-  margin-right: 0.3em;
-  color: var(--rubric);
-}
-
-.claim em {
-  font-style: italic;
-}
-
-.cite {
-  font-variant-numeric: lining-nums;
-}
-
-/* Fork: one path becomes two. */
-.step--fork {
-  padding-bottom: calc(var(--join) + 1.5rem);
-}
-
-.step--fork::before {
-  bottom: var(--join);
-}
-
-.join {
-  position: absolute;
-  left: calc(var(--rail-x) - var(--branch) * 1.2);
-  width: calc(var(--branch) * 2.4);
-  height: var(--join);
-  overflow: visible;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: var(--edge);
-}
-
-.join--fork {
-  bottom: 0;
-}
-
-/* Pair: both branches run side by side. */
-.step--pair::before {
-  left: calc(var(--rail-x) - var(--branch) - var(--edge) / 2);
-  width: calc(var(--branch) * 2 + var(--edge));
-  background:
-    linear-gradient(var(--ink), var(--ink)) left / var(--edge) 100% no-repeat,
-    linear-gradient(var(--ink), var(--ink)) right / var(--edge) 100% no-repeat;
-}
-
-.node--a {
-  left: calc(var(--rail-x) - var(--branch) - var(--rail) - var(--node));
-}
-
-.node--b {
-  left: calc(var(--rail-x) + var(--branch) - var(--rail) - var(--node));
-}
-
-/* Merge: the branches collapse into one, and the path turns rubric. */
-.step--merge {
-  padding-top: calc(var(--join) + 0.375rem);
-}
-
-.step--merge::before {
-  top: var(--join);
-  background: var(--rubric);
-}
-
-.join--merge {
-  top: 0;
-}
-
-.step--merge .node {
-  background: var(--rubric);
-}
-
-/* Sink: the accepting state, drawn as automata theory draws it. */
-.step--sink {
-  padding-bottom: 0;
-}
-
-.step--sink::before {
-  bottom: auto;
-  height: calc(var(--head-leading) * var(--head) * 0.5);
-  background: var(--rubric);
-}
-
-.result {
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--head);
-  line-height: var(--head-leading);
-  font-variant-numeric: lining-nums;
-}
-
-.node--accept {
-  top: calc(var(--head-leading) * 0.5em - var(--node) * 2);
-  left: calc(var(--rail-x) - var(--node) * 2);
-  width: calc(var(--node) * 4);
-  height: calc(var(--node) * 4);
-  border: var(--edge) solid var(--rubric);
-  background: var(--paper);
-  box-shadow:
-    inset 0 0 0 calc(var(--edge) * 1.25) var(--paper),
-    inset 0 0 0 calc(var(--edge) * 2.25) var(--rubric);
-}
-
-/* End matter ---------------------------------------------------------- */
-
-/* Laid out only when it nears the screen, which keeps the first paint short.
-   The intrinsic size is an estimate that holds its place until then. */
-.endmatter {
-  content-visibility: auto;
-  contain-intrinsic-height: auto var(--endmatter);
-  overflow-clip-margin: 0.5rem;   /* room for focus outlines */
-  overflow-wrap: anywhere;
-  margin: 3.5rem 0 0 var(--rail);
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--rule);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
-.endmatter section {
-  margin-bottom: 1.5rem;
-}
-
-.endmatter h2 {
-  margin: 0 0 0.25rem;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
-.endmatter p {
-  margin: 0;
-}
-
-.refs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: ref;
-}
-
-.refs li {
-  position: relative;
-  padding-left: 2.1em;
-  counter-increment: ref;
-}
-
-.refs li + li {
-  margin-top: 0.4rem;
-}
-
-.refs li::before {
-  content: "[" counter(ref) "]";
-  position: absolute;
-  left: 0;
-  font-variant-numeric: lining-nums;
-}
-
-.refs cite {
-  font-style: italic;
-}
-
-.endmatter .colophon {
-  margin-top: 2.25rem;
-  color: var(--pencil);
-  font-size: 1rem;
-}
-
-/* Not found ----------------------------------------------------------- */
-
-.notfound .standfirst {
-  margin-bottom: 1.5rem;
-}
-
-.notfound p {
-  margin-left: var(--rail);
-}
-
-/* Print --------------------------------------------------------------- */
-
-@media print {
-  :root {
-    --paper: #ffffff;
-    --ink: #000000;
-    --pencil: #333333;
-    --rule: #999999;
-    --rubric: #000000;
-    --text: 11pt;
-    --lead: 13pt;
-    --head: 12pt;
-  }
-
-  .page {
-    max-width: none;
-    padding: 0;
-  }
-
-  .masthead h1 {
-    font-size: 72pt;
-  }
-
-  a {
-    text-decoration: none;
-  }
-
-  .endmatter {
-    content-visibility: visible;
-  }
-
-  .step,
-  .endmatter section {
-    break-inside: avoid;
-  }
-}
-
-/* Page navigation and independent research */
+/* The other documents share these two navigation conventions. */
 nav {
   display: flex;
   flex-wrap: wrap;
@@ -510,59 +168,357 @@ nav {
   font: 1.0625rem/1.5 var(--sans);
 }
 
-.research {
-  border-top: 1px solid var(--rule);
-  padding-top: 1.75rem;
-  scroll-margin-top: 1rem;
+.notfound .masthead h1 {
+  margin: 0;
+  font: 700 var(--title)/1 var(--sans);
 }
 
-.research h2 {
+.notfound p {
+  margin-left: var(--rail);
+}
+
+.notfound .standfirst {
   font-size: var(--lead);
+  font-style: italic;
 }
 
-.research h3 {
-  margin: 1.5rem 0 0.5rem;
-  font: 700 var(--text)/1.25 var(--sans);
-  text-wrap: balance;
+/* Research home page. The left column aligns with the four-cube. */
+.academic {
+  --ink: #1b2031;
+  --pencil: #464e63;
+  --rule: #a8b0bf;
+  --navy: #192f59;
+  --rubric: #862839;
+  --link: #123fad;
+  --visited: #602f78;
+  --tint: #f5f4ed;
+  --directory: 13.75rem;
+  --gutter: clamp(1.25rem, 3.3vw, 2.5rem);
+  --text: 1.1875rem;
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.47;
+  font-variant-numeric: lining-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  .academic {
+    --ink: #e8ecf4;
+    --pencil: #c1ccdc;
+    --rule: #536689;
+    --navy: #d7e5ff;
+    --rubric: #ffa89f;
+    --link: #95c7ff;
+    --visited: #d8baff;
+    --tint: #1b263b;
+  }
+}
+
+.academic a {
+  color: var(--link);
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.13em;
+}
+
+.academic a:visited {
+  color: var(--visited);
+}
+
+.academic a:hover, .academic a:focus-visible {
+  color: var(--rubric);
+  text-decoration-thickness: 0.1em;
+}
+
+.academic .skip {
+  position: absolute;
+  left: -100rem;
+  background: var(--paper);
+  padding: 0.5rem;
+}
+
+.academic .skip:focus {
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.academic .folio {
+  width: min(94%, 62rem);
+  margin: clamp(1rem, 3.2vw, 2.25rem) auto 3rem;
+  overflow-wrap: anywhere;
+}
+
+.academic .author, .academic .columns {
+  display: grid;
+  grid-template-columns: var(--directory) minmax(0, 1fr);
+  column-gap: var(--gutter);
+}
+
+.academic .author {
+  padding: 1.35rem 0 1.15rem;
+  border-top: 4px solid var(--navy);
+  border-bottom: 3px double var(--navy);
+  align-items: center;
+}
+
+.academic .cube {
+  justify-self: center;
+  color: var(--navy);
+}
+
+.academic .cube path {
+  stroke: currentColor;
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.academic .cube path + path {
+  stroke: var(--rubric);
+}
+
+.academic .cube g {
+  fill: currentColor;
+  stroke: var(--paper);
+  stroke-width: 0.7;
+}
+
+.academic h1, .academic h2, .academic h3 {
+  color: var(--navy);
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.14;
+  text-wrap: pretty;
   break-after: avoid;
 }
 
-.research p + p {
-  margin-top: 0.75rem;
+.academic h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  letter-spacing: -0.02em;
 }
 
-.research ul {
-  padding-left: 1.2em;
-  line-height: 1.65;
+.academic .author p {
+  font-style: italic;
+  margin: 0.15rem 0 0.65rem;
+  color: var(--pencil);
+  font-size: 1.3rem;
 }
 
-/* Touch screens: give each research link a full-height target. */
-@media (pointer: coarse) {
-  .research ul {
-    line-height: 1.4;
+.academic .author nav {
+  margin: 0;
+  gap: 0.3rem 1.4rem;
+  font-weight: 700;
+}
+
+.academic .columns {
+  margin: 1.75rem 0 2.5rem;
+  align-items: start;
+}
+
+.academic .directory {
+  display: block;
+  padding-right: 1.125rem;
+  border-right: 1px solid var(--rule);
+  font: 1.05rem/1.28 var(--serif);
+}
+
+.academic .directory div + div {
+  margin-top: 1.45rem;
+}
+
+.academic .directory h2 {
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--rubric);
+  font: 700 1.1rem/1.2 var(--sans);
+}
+
+.academic .directory a {
+  display: block;
+  padding-block: 0.28rem;
+}
+
+.academic .directory ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.academic .directory li::marker {
+  color: var(--pencil);
+}
+
+.academic [id] {
+  scroll-margin-block-start: 1.25rem;
+}
+
+.academic h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.65rem;
+}
+
+.academic .paper-heading h2 {
+  font-size: 2.25rem;
+  margin: -0.25rem 0 0.15rem;
+}
+
+.academic .subtitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  font-style: italic;
+  text-wrap: balance;
+}
+
+.academic .byline {
+  color: var(--pencil);
+  font: 1.05rem/1.5 var(--sans);
+}
+
+.academic .scope {
+  margin: 1.2rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--rubric);
+  background: var(--tint);
+  font-size: 1.1rem;
+}
+
+.academic .scope strong, .academic .num, .academic .claim strong {
+  color: var(--rubric);
+}
+
+.academic h3 {
+  font-size: 1.33rem;
+  margin: 1.3rem 0 0.45rem;
+}
+
+.academic .num {
+  margin-inline-end: 0.35rem;
+}
+
+.academic .claim {
+  margin-left: 1.25rem;
+}
+
+.academic .result {
+  font-weight: 600;
+}
+
+.academic main > section {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+}
+
+.academic #findings, .academic #research {
+  border-top: 3px double var(--navy);
+}
+
+.academic .refs {
+  list-style: none;
+  padding: 0 0 0 1.7rem;
+  margin: 0;
+}
+
+.academic .refs li::before {
+  float: left;
+  margin-left: -1.7rem;
+  content: "[1]";
+}
+
+.academic .research ul {
+  padding-left: 1.3rem;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.academic .research li {
+  margin-bottom: 0.45rem;
+}
+
+.academic footer {
+  border-top: 3px double var(--navy);
+  padding-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  color: var(--pencil);
+  font: 1rem/1.55 var(--sans);
+}
+
+.academic footer p {
+  margin: 0;
+}
+
+@media (max-width: 53rem) {
+  .academic .columns {
+    display: block;
   }
 
-  .research li a {
+  .academic .directory {
+    display: none;
+  }
+
+  .academic .folio {
+    width: min(90%, 41rem);
+  }
+
+  .academic .author {
+    display: block;
+  }
+
+  .academic .cube {
+    float: right;
+    width: clamp(3.2rem, 12vw, 5rem);
+    height: auto;
+    margin: 0 0 0.6rem 0.6rem;
+  }
+
+  .academic .author nav {
+    clear: both;
+    gap: 0.25rem 1.05rem;
+  }
+
+  .academic .author nav a, .academic .research li a {
     display: inline-block;
-    padding-block: 0.7rem;
+    padding-block: 0.3rem;
+  }
+
+  .academic .claim {
+    margin-left: 0.7rem;
+  }
+}
+
+@media (max-width: 31rem) {
+  .academic {
+    --text: 1.125rem;
+  }
+
+  .academic h1 {
+    font-size: clamp(1.65rem, 7.4vw, 2.2rem);
+  }
+
+  .academic .author p, .academic .subtitle {
+    font-size: 1.17rem;
   }
 }
 
 @media print {
-  nav {
-    display: none;
+  .page { max-width: none; padding: 0; }
+  nav, .academic .directory, .academic .skip, .academic footer { display: none; }
+  .academic {
+    --ink: #000;
+    --navy: #000;
+    --rubric: #000;
+    --pencil: #222;
+    --rule: #999;
+    --paper: #fff;
+    --tint: #fff;
+    --text: 11pt;
   }
-
-  .endmatter .research {
-    font-size: var(--text);
-    break-inside: auto;
-  }
-
-  .research h2 {
-    break-after: avoid;
-  }
-
-  .research article {
-    break-inside: avoid;
-  }
+  .academic .columns { display: block; }
+  .academic .folio { width: 100%; margin: 0; }
+  .academic .author { grid-template-columns: 6rem 1fr; }
+  .academic .cube { width: 5rem; height: auto; }
+  .academic a, .academic a:visited { color: inherit; text-decoration: none; }
+  .academic .step, .academic .scope, .academic .research article { break-inside: avoid; }
 }

@@ -43,8 +43,7 @@
 /* pequalsnp.org
    Type: Libertinus Serif for prose, Libertinus Sans for complexity classes
    and headings (the pairing of ACM theory papers). SIL OFL 1.1, see /fonts/.
-   The margin rail draws the argument as a graph: one path, a fork that holds
-   both answers, and a merge where it collapses. */
+   Shared typography for the manuscript, census and API. */
 
 @font-face {
   font-family: "Libertinus Serif";
@@ -108,16 +107,8 @@
   --head: 1.4375rem;
   --head-leading: 1.25;
 
-  /* Geometry of the graph in the margin. The path hangs from the stem of
-     the P in the title: in Libertinus Sans Bold the stem is centred 0.164em
-     from the glyph origin and the title is pulled 0.04em to the left. */
-  --branch: 0.5rem;    /* half the distance between the two branches */
-  --edge: 0.125rem;    /* weight of an edge */
-  --node: 0.3125rem;   /* radius of a node */
-  --join: 2.5rem;      /* height of the fork and of the merge */
-  --endmatter: 122rem; /* estimated height of the end matter */
-  --rail-x: calc(var(--title) * 0.124);                      /* where the single path runs */
-  --rail: calc(var(--rail-x) + var(--branch) + 1.25rem);     /* margin that holds the graph */
+  --edge: 0.125rem;
+  --rail: 1.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -135,10 +126,6 @@
     --text: 1.125rem;
     --lead: 1.3125rem;
     --head: 1.3125rem;
-    --branch: 0.375rem;
-    --node: 0.25rem;
-    --join: 2rem;
-    --endmatter: 200rem;
   }
 }
 
@@ -214,336 +201,7 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-/* Masthead ------------------------------------------------------------ */
-
-.masthead {
-  position: relative;
-  padding-bottom: clamp(2.5rem, 7vw, 3.75rem);
-}
-
-/* The path starts inside the foot of the P (its baseline sits 0.754em
-   below the top of the title's line box). */
-.masthead--source::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--title) * 0.72);
-  bottom: 0;
-  left: calc(var(--rail-x) - var(--edge) / 2);
-  width: var(--edge);
-  background: var(--ink);
-}
-
-.masthead h1 {
-  margin: 0 0 clamp(1.25rem, 4vw, 2rem) -0.04em;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--title);
-  line-height: 0.86;
-  letter-spacing: -0.025em;
-  word-spacing: -0.07em;
-  font-variant-numeric: lining-nums;
-}
-
-.standfirst,
-.byline {
-  margin-left: var(--rail);
-}
-
-.standfirst {
-  max-width: 23em;
-  margin-bottom: 1rem;
-  font-size: var(--lead);
-  font-style: italic;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.byline {
-  margin-bottom: 0;
-  font-family: var(--sans);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  font-variant-numeric: lining-nums;
-}
-
-.byline time {
-  color: var(--pencil);
-}
-
-/* The argument and its graph ------------------------------------------ */
-
-.step {
-  position: relative;
-  display: flow-root;
-  margin: 0;
-  padding: 0 0 2.25rem var(--rail);
-}
-
-/* An edge: the stretch of path that runs beside each step. */
-.step::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--rail-x) - var(--edge) / 2);
-  width: var(--edge);
-  background: var(--ink);
-}
-
-.node {
-  position: absolute;
-  top: calc(var(--head-leading) * 0.5em - var(--node));
-  left: calc(var(--rail-x) - var(--rail) - var(--node));
-  width: calc(var(--node) * 2);
-  height: calc(var(--node) * 2);
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-/* The thesis is the first node on the path. */
-.lead {
-  position: relative;
-  margin: 0;
-  font-size: var(--lead);
-  line-height: var(--lead-leading);
-}
-
-.lead .node {
-  top: calc(var(--lead-leading) * 0.5em - var(--node) * 1.3);
-  left: calc(var(--rail-x) - var(--rail) - var(--node) * 1.3);
-  width: calc(var(--node) * 2.6);
-  height: calc(var(--node) * 2.6);
-  border: var(--edge) solid var(--ink);
-  background: var(--paper);
-}
-
-.step h2 {
-  position: relative;
-  margin: 0 0 0.5rem;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--head);
-  line-height: var(--head-leading);
-  font-variant-numeric: lining-nums;
-}
-
-.num {
-  margin-right: 0.3em;
-  color: var(--rubric);
-}
-
-.claim em {
-  font-style: italic;
-}
-
-.cite {
-  font-variant-numeric: lining-nums;
-}
-
-/* Fork: one path becomes two. */
-.step--fork {
-  padding-bottom: calc(var(--join) + 1.5rem);
-}
-
-.step--fork::before {
-  bottom: var(--join);
-}
-
-.join {
-  position: absolute;
-  left: calc(var(--rail-x) - var(--branch) * 1.2);
-  width: calc(var(--branch) * 2.4);
-  height: var(--join);
-  overflow: visible;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: var(--edge);
-}
-
-.join--fork {
-  bottom: 0;
-}
-
-/* Pair: both branches run side by side. */
-.step--pair::before {
-  left: calc(var(--rail-x) - var(--branch) - var(--edge) / 2);
-  width: calc(var(--branch) * 2 + var(--edge));
-  background:
-    linear-gradient(var(--ink), var(--ink)) left / var(--edge) 100% no-repeat,
-    linear-gradient(var(--ink), var(--ink)) right / var(--edge) 100% no-repeat;
-}
-
-.node--a {
-  left: calc(var(--rail-x) - var(--branch) - var(--rail) - var(--node));
-}
-
-.node--b {
-  left: calc(var(--rail-x) + var(--branch) - var(--rail) - var(--node));
-}
-
-/* Merge: the branches collapse into one, and the path turns rubric. */
-.step--merge {
-  padding-top: calc(var(--join) + 0.375rem);
-}
-
-.step--merge::before {
-  top: var(--join);
-  background: var(--rubric);
-}
-
-.join--merge {
-  top: 0;
-}
-
-.step--merge .node {
-  background: var(--rubric);
-}
-
-/* Sink: the accepting state, drawn as automata theory draws it. */
-.step--sink {
-  padding-bottom: 0;
-}
-
-.step--sink::before {
-  bottom: auto;
-  height: calc(var(--head-leading) * var(--head) * 0.5);
-  background: var(--rubric);
-}
-
-.result {
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--head);
-  line-height: var(--head-leading);
-  font-variant-numeric: lining-nums;
-}
-
-.node--accept {
-  top: calc(var(--head-leading) * 0.5em - var(--node) * 2);
-  left: calc(var(--rail-x) - var(--node) * 2);
-  width: calc(var(--node) * 4);
-  height: calc(var(--node) * 4);
-  border: var(--edge) solid var(--rubric);
-  background: var(--paper);
-  box-shadow:
-    inset 0 0 0 calc(var(--edge) * 1.25) var(--paper),
-    inset 0 0 0 calc(var(--edge) * 2.25) var(--rubric);
-}
-
-/* End matter ---------------------------------------------------------- */
-
-/* Laid out only when it nears the screen, which keeps the first paint short.
-   The intrinsic size is an estimate that holds its place until then. */
-.endmatter {
-  content-visibility: auto;
-  contain-intrinsic-height: auto var(--endmatter);
-  overflow-clip-margin: 0.5rem;   /* room for focus outlines */
-  overflow-wrap: anywhere;
-  margin: 3.5rem 0 0 var(--rail);
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--rule);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
-.endmatter section {
-  margin-bottom: 1.5rem;
-}
-
-.endmatter h2 {
-  margin: 0 0 0.25rem;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
-.endmatter p {
-  margin: 0;
-}
-
-.refs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: ref;
-}
-
-.refs li {
-  position: relative;
-  padding-left: 2.1em;
-  counter-increment: ref;
-}
-
-.refs li + li {
-  margin-top: 0.4rem;
-}
-
-.refs li::before {
-  content: "[" counter(ref) "]";
-  position: absolute;
-  left: 0;
-  font-variant-numeric: lining-nums;
-}
-
-.refs cite {
-  font-style: italic;
-}
-
-.endmatter .colophon {
-  margin-top: 2.25rem;
-  color: var(--pencil);
-  font-size: 1rem;
-}
-
-/* Not found ----------------------------------------------------------- */
-
-.notfound .standfirst {
-  margin-bottom: 1.5rem;
-}
-
-.notfound p {
-  margin-left: var(--rail);
-}
-
-/* Print --------------------------------------------------------------- */
-
-@media print {
-  :root {
-    --paper: #ffffff;
-    --ink: #000000;
-    --pencil: #333333;
-    --rule: #999999;
-    --rubric: #000000;
-    --text: 11pt;
-    --lead: 13pt;
-    --head: 12pt;
-  }
-
-  .page {
-    max-width: none;
-    padding: 0;
-  }
-
-  .masthead h1 {
-    font-size: 72pt;
-  }
-
-  a {
-    text-decoration: none;
-  }
-
-  .endmatter {
-    content-visibility: visible;
-  }
-
-  .step,
-  .endmatter section {
-    break-inside: avoid;
-  }
-}
-
-/* Page navigation and independent research */
+/* The other documents share these two navigation conventions. */
 nav {
   display: flex;
   flex-wrap: wrap;
@@ -552,191 +210,527 @@ nav {
   font: 1.0625rem/1.5 var(--sans);
 }
 
-.research {
-  border-top: 1px solid var(--rule);
-  padding-top: 1.75rem;
-  scroll-margin-top: 1rem;
+.notfound .masthead h1 {
+  margin: 0;
+  font: 700 var(--title)/1 var(--sans);
 }
 
-.research h2 {
+.notfound p {
+  margin-left: var(--rail);
+}
+
+.notfound .standfirst {
   font-size: var(--lead);
+  font-style: italic;
 }
 
-.research h3 {
-  margin: 1.5rem 0 0.5rem;
-  font: 700 var(--text)/1.25 var(--sans);
-  text-wrap: balance;
+/* Research home page. The left column aligns with the four-cube. */
+.academic {
+  --ink: #1b2031;
+  --pencil: #464e63;
+  --rule: #a8b0bf;
+  --navy: #192f59;
+  --rubric: #862839;
+  --link: #123fad;
+  --visited: #602f78;
+  --tint: #f5f4ed;
+  --directory: 13.75rem;
+  --gutter: clamp(1.25rem, 3.3vw, 2.5rem);
+  --text: 1.1875rem;
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.47;
+  font-variant-numeric: lining-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  .academic {
+    --ink: #e8ecf4;
+    --pencil: #c1ccdc;
+    --rule: #536689;
+    --navy: #d7e5ff;
+    --rubric: #ffa89f;
+    --link: #95c7ff;
+    --visited: #d8baff;
+    --tint: #1b263b;
+  }
+}
+
+.academic a {
+  color: var(--link);
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.13em;
+}
+
+.academic a:visited {
+  color: var(--visited);
+}
+
+.academic a:hover, .academic a:focus-visible {
+  color: var(--rubric);
+  text-decoration-thickness: 0.1em;
+}
+
+.academic .skip {
+  position: absolute;
+  left: -100rem;
+  background: var(--paper);
+  padding: 0.5rem;
+}
+
+.academic .skip:focus {
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.academic .folio {
+  width: min(94%, 62rem);
+  margin: clamp(1rem, 3.2vw, 2.25rem) auto 3rem;
+  overflow-wrap: anywhere;
+}
+
+.academic .author, .academic .columns {
+  display: grid;
+  grid-template-columns: var(--directory) minmax(0, 1fr);
+  column-gap: var(--gutter);
+}
+
+.academic .author {
+  padding: 1.35rem 0 1.15rem;
+  border-top: 4px solid var(--navy);
+  border-bottom: 3px double var(--navy);
+  align-items: center;
+}
+
+.academic .cube {
+  justify-self: center;
+  color: var(--navy);
+}
+
+.academic .cube path {
+  stroke: currentColor;
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.academic .cube path + path {
+  stroke: var(--rubric);
+}
+
+.academic .cube g {
+  fill: currentColor;
+  stroke: var(--paper);
+  stroke-width: 0.7;
+}
+
+.academic h1, .academic h2, .academic h3 {
+  color: var(--navy);
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.14;
+  text-wrap: pretty;
   break-after: avoid;
 }
 
-.research p + p {
-  margin-top: 0.75rem;
+.academic h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  letter-spacing: -0.02em;
 }
 
-.research ul {
-  padding-left: 1.2em;
-  line-height: 1.65;
+.academic .author p {
+  font-style: italic;
+  margin: 0.15rem 0 0.65rem;
+  color: var(--pencil);
+  font-size: 1.3rem;
 }
 
-/* Touch screens: give each research link a full-height target. */
-@media (pointer: coarse) {
-  .research ul {
-    line-height: 1.4;
+.academic .author nav {
+  margin: 0;
+  gap: 0.3rem 1.4rem;
+  font-weight: 700;
+}
+
+.academic .columns {
+  margin: 1.75rem 0 2.5rem;
+  align-items: start;
+}
+
+.academic .directory {
+  display: block;
+  padding-right: 1.125rem;
+  border-right: 1px solid var(--rule);
+  font: 1.05rem/1.28 var(--serif);
+}
+
+.academic .directory div + div {
+  margin-top: 1.45rem;
+}
+
+.academic .directory h2 {
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--rubric);
+  font: 700 1.1rem/1.2 var(--sans);
+}
+
+.academic .directory a {
+  display: block;
+  padding-block: 0.28rem;
+}
+
+.academic .directory ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.academic .directory li::marker {
+  color: var(--pencil);
+}
+
+.academic [id] {
+  scroll-margin-block-start: 1.25rem;
+}
+
+.academic h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.65rem;
+}
+
+.academic .paper-heading h2 {
+  font-size: 2.25rem;
+  margin: -0.25rem 0 0.15rem;
+}
+
+.academic .subtitle {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  font-style: italic;
+  text-wrap: balance;
+}
+
+.academic .byline {
+  color: var(--pencil);
+  font: 1.05rem/1.5 var(--sans);
+}
+
+.academic .scope {
+  margin: 1.2rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--rubric);
+  background: var(--tint);
+  font-size: 1.1rem;
+}
+
+.academic .scope strong, .academic .num, .academic .claim strong {
+  color: var(--rubric);
+}
+
+.academic h3 {
+  font-size: 1.33rem;
+  margin: 1.3rem 0 0.45rem;
+}
+
+.academic .num {
+  margin-inline-end: 0.35rem;
+}
+
+.academic .claim {
+  margin-left: 1.25rem;
+}
+
+.academic .result {
+  font-weight: 600;
+}
+
+.academic main > section {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+}
+
+.academic #findings, .academic #research {
+  border-top: 3px double var(--navy);
+}
+
+.academic .refs {
+  list-style: none;
+  padding: 0 0 0 1.7rem;
+  margin: 0;
+}
+
+.academic .refs li::before {
+  float: left;
+  margin-left: -1.7rem;
+  content: "[1]";
+}
+
+.academic .research ul {
+  padding-left: 1.3rem;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.academic .research li {
+  margin-bottom: 0.45rem;
+}
+
+.academic footer {
+  border-top: 3px double var(--navy);
+  padding-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  color: var(--pencil);
+  font: 1rem/1.55 var(--sans);
+}
+
+.academic footer p {
+  margin: 0;
+}
+
+@media (max-width: 53rem) {
+  .academic .columns {
+    display: block;
   }
 
-  .research li a {
+  .academic .directory {
+    display: none;
+  }
+
+  .academic .folio {
+    width: min(90%, 41rem);
+  }
+
+  .academic .author {
+    display: block;
+  }
+
+  .academic .cube {
+    float: right;
+    width: clamp(3.2rem, 12vw, 5rem);
+    height: auto;
+    margin: 0 0 0.6rem 0.6rem;
+  }
+
+  .academic .author nav {
+    clear: both;
+    gap: 0.25rem 1.05rem;
+  }
+
+  .academic .author nav a, .academic .research li a {
     display: inline-block;
-    padding-block: 0.7rem;
+    padding-block: 0.3rem;
+  }
+
+  .academic .claim {
+    margin-left: 0.7rem;
+  }
+}
+
+@media (max-width: 31rem) {
+  .academic {
+    --text: 1.125rem;
+  }
+
+  .academic h1 {
+    font-size: clamp(1.65rem, 7.4vw, 2.2rem);
+  }
+
+  .academic .author p, .academic .subtitle {
+    font-size: 1.17rem;
   }
 }
 
 @media print {
-  nav {
-    display: none;
+  .page { max-width: none; padding: 0; }
+  nav, .academic .directory, .academic .skip, .academic footer { display: none; }
+  .academic {
+    --ink: #000;
+    --navy: #000;
+    --rubric: #000;
+    --pencil: #222;
+    --rule: #999;
+    --paper: #fff;
+    --tint: #fff;
+    --text: 11pt;
   }
-
-  .endmatter .research {
-    font-size: var(--text);
-    break-inside: auto;
-  }
-
-  .research h2 {
-    break-after: avoid;
-  }
-
-  .research article {
-    break-inside: avoid;
-  }
+  .academic .columns { display: block; }
+  .academic .folio { width: 100%; margin: 0; }
+  .academic .author { grid-template-columns: 6rem 1fr; }
+  .academic .cube { width: 5rem; height: auto; }
+  .academic a, .academic a:visited { color: inherit; text-decoration: none; }
+  .academic .step, .academic .scope, .academic .research article { break-inside: avoid; }
 }
 </style>
 </head>
-<body>
-  <div class="page">
-
-    <nav aria-label="On this page">
-      <a href="#thesis">Thesis</a>
-      <a href="#findings">Research note</a>
-      <a href="#research">Other Mathematics Research</a>
-      <a href="/census/">Graph census</a>
-      <a href="/api/v1/">Census API</a>
-    </nav>
-
-    <header class="masthead masthead--source">
-      <h1><span class="eq">P = NP</span></h1>
-      <p class="standfirst">A thesis on the asymptotic and quantum resolution of <span class="cc">P</span> versus <span class="cc">NP</span></p>
-      <p class="byline">Nathaniel J. Houk<br><time datetime="2026-11-26">26 November 2026</time></p>
+<body class="academic">
+  <a class="skip" href="#thesis">Skip to manuscript</a>
+  <div class="folio" id="top">
+    <header class="author">
+      <svg class="cube" viewBox="0 0 112 112" width="112" height="112" role="img" aria-label="A projection of the four-dimensional cube, with sixteen vertices and thirty-two edges">
+        <path d="M5 35L5 77M35 65L35 107M47 35L47 77M77 65L77 107M35 5L35 47M65 35L65 77M77 5L77 47M107 35L107 77M5 35L47 35M5 77L47 77M35 65L77 65M35 107L77 107M35 5L77 5M35 47L77 47M65 35L107 35M65 77L107 77"/>
+        <path d="M5 35L35 65M5 77L35 107M47 35L77 65M47 77L77 107M35 5L65 35M35 47L65 77M77 5L107 35M77 47L107 77M5 35L35 5M5 77L35 47M35 65L65 35M35 107L65 77M47 35L77 5M47 77L77 47M77 65L107 35M77 107L107 77"/>
+        <g><circle cx="5" cy="35" r="2.85"/><circle cx="5" cy="77" r="2.85"/><circle cx="35" cy="65" r="2.85"/><circle cx="35" cy="107" r="2.85"/><circle cx="47" cy="35" r="2.85"/><circle cx="47" cy="77" r="2.85"/><circle cx="77" cy="65" r="2.85"/><circle cx="77" cy="107" r="2.85"/><circle cx="35" cy="5" r="2.85"/><circle cx="35" cy="47" r="2.85"/><circle cx="65" cy="35" r="2.85"/><circle cx="65" cy="77" r="2.85"/><circle cx="77" cy="5" r="2.85"/><circle cx="77" cy="47" r="2.85"/><circle cx="107" cy="35" r="2.85"/><circle cx="107" cy="77" r="2.85"/></g>
+      </svg>
+      <div>
+        <h1>Nathaniel J. Houk</h1>
+        <p>Mathematics &amp; theoretical computer science</p>
+        <nav aria-label="Research">
+          <a href="#thesis">Manuscript</a>
+          <a href="#findings">Research note</a>
+          <a href="#research">Other papers</a>
+          <a href="/census/">Graph census</a>
+          <a href="/api/v1/">Census API</a>
+        </nav>
+      </div>
     </header>
 
-    <main class="argument">
+    <div class="columns">
+      <nav class="directory" aria-label="Contents and resources">
+        <div>
+          <h2>Contents</h2>
+          <a href="#thesis">P = NP</a>
+          <ol>
+            <li><a href="#classical">Classical limit</a></li>
+            <li><a href="#quantum">Quantum exception</a></li>
+            <li><a href="#qdag">QDAGs</a></li>
+            <li><a href="#oracle">The Oracle</a></li>
+          </ol>
+          <a href="#findings">Scope of the argument</a>
+          <a href="#h-refs">Reference</a>
+          <a href="#h-lean">Formalization</a>
+          <a href="#h-cite">Cite this manuscript</a>
+        </div>
+        <div>
+          <h2>Other papers</h2>
+          <a href="#malkoun-39">Malkoun’s Conjecture D</a>
+          <a href="#tree-amplitudes">Tree amplitudes</a>
+          <a href="#threshold-oracle-computation">Threshold idealism</a>
+        </div>
+        <div>
+          <h2>Data &amp; source</h2>
+          <a href="/census/cube/">Hypercube census</a>
+          <a href="/census/n6/">Four-cycles and stars</a>
+          <a href="https://github.com/natehouk/p-equals-np/blob/master/PEqualsNP.lean">PEqualsNP.lean</a>
+          <a href="https://github.com/natehouk/p-equals-np">Project repository</a>
+        </div>
+      </nav>
 
-      <section class="step step--source" aria-labelledby="thesis">
-        <p class="lead"><span class="node" aria-hidden="true"></span><strong id="thesis">Thesis.</strong> Both answers to the <span class="cc">P</span> versus <span class="cc">NP</span> question can be right, and the reason is quantum. Classically, <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span> asymptotically: as computation accelerates, every problem in <span class="cc">NP</span> becomes solvable in polynomial time in the limit. The one exception is the quantum case, in which a state can hold both answers at once. Any quantum state, however, can be described by a quantum directed acyclic graph (QDAG), so the exception is itself a graph that can be resolved. The Oracle that collapses the QDAG fastest resolves it first and can claim <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span>.</p>
-      </section>
+      <main>
+        <article class="manuscript" id="thesis" tabindex="-1" aria-labelledby="paper-title">
+          <header class="paper-heading">
+            <h2 id="paper-title">P = NP</h2>
+            <p class="subtitle">A thesis on the asymptotic and quantum resolution of <span class="cc">P</span> versus <span class="cc">NP</span></p>
+            <p class="byline">Nathaniel J. Houk &nbsp;·&nbsp; <time datetime="2026-11-26">26 November 2026</time></p>
+          </header>
 
-      <section class="step" id="classical" aria-labelledby="h-classical">
-        <h2 id="h-classical"><span class="node" aria-hidden="true"></span><span class="num">1</span> The classical limit</h2>
-        <p>Let <span class="cc">P</span> be the class of decision problems decidable in time polynomial in the length of the input, and <span class="cc">NP</span> the class of those whose solutions can be verified in polynomial time <a class="cite" href="#ref-1">[1]</a>.</p>
-        <p class="claim"><strong>Claim 1.</strong> <em>As available computation accelerates without bound, every problem in <span class="cc">NP</span> becomes solvable in polynomial time in the limit. Classically, therefore, <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span> asymptotically.</em></p>
-        <p>The limit here is taken in available computation, where the standard formulation takes it in the length of the input.</p>
-      </section>
+          <p class="scope"><strong>Research status.</strong> The manuscript assumes four claims. Its Lean 4 formalization derives a conditional conclusion from those assumptions. The standard <a href="https://www.claymath.org/millennium/p-vs-np/">P versus NP problem</a> remains open. See the <a href="#findings">research note</a> for details.</p>
 
-      <section class="step step--fork" id="quantum" aria-labelledby="h-quantum">
-        <h2 id="h-quantum"><span class="node" aria-hidden="true"></span><span class="num">2</span> The quantum exception</h2>
-        <p class="claim"><strong>Claim 2.</strong> <em>The classical limit has one exception. A quantum state can hold both answers at once, so in the quantum case <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span> and <span class="eq"><span class="cc">P</span> ≠ <span class="cc">NP</span></span> can both be right.</em></p>
-        <svg class="join join--fork" viewBox="-12 0 24 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path vector-effect="non-scaling-stroke" d="M0 0C0 22-10 18-10 40"/>
-          <path vector-effect="non-scaling-stroke" d="M0 0C0 22 10 18 10 40"/>
-        </svg>
-      </section>
+          <section class="abstract" aria-label="Thesis statement">
+            <p class="statement"><strong>Thesis.</strong> Both answers to the <span class="cc">P</span> versus <span class="cc">NP</span> question can be right, and the reason is quantum. Classically, <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span> asymptotically: as computation accelerates, every problem in <span class="cc">NP</span> becomes solvable in polynomial time in the limit. The one exception is the quantum case, in which a state can hold both answers at once. Any quantum state, however, can be described by a quantum directed acyclic graph (QDAG), so the exception is itself a graph that can be resolved. The Oracle that collapses the QDAG fastest resolves it first and can claim <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span>.</p>
+          </section>
 
-      <section class="step step--pair" id="qdag" aria-labelledby="h-qdag">
-        <h2 id="h-qdag"><span class="node node--a" aria-hidden="true"></span><span class="node node--b" aria-hidden="true"></span><span class="num">3</span> Representation as a QDAG</h2>
-        <p class="claim"><strong>Claim 3.</strong> <em>Any quantum state can be described by a quantum directed acyclic graph (QDAG).</em></p>
-        <p>It follows that the exception of Claim 2 is itself a graph, and a graph can be resolved.</p>
-      </section>
+          <section class="step" id="classical" aria-labelledby="h-classical">
+            <h3 id="h-classical"><span class="num">1</span> The classical limit</h3>
+            <p>Let <span class="cc">P</span> be the class of decision problems decidable in time polynomial in the length of the input, and <span class="cc">NP</span> the class of those whose solutions can be verified in polynomial time <a class="cite" href="#ref-1">[1]</a>.</p>
+            <p class="claim"><strong>Claim 1.</strong> <em>As available computation accelerates without bound, every problem in <span class="cc">NP</span> becomes solvable in polynomial time in the limit. Classically, therefore, <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span> asymptotically.</em></p>
+            <p>The limit here is taken in available computation, where the standard formulation takes it in the length of the input.</p>
+          </section>
 
-      <section class="step step--merge" id="oracle" aria-labelledby="h-oracle">
-        <svg class="join join--merge" viewBox="-12 0 24 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path vector-effect="non-scaling-stroke" d="M-10 0C-10 22 0 18 0 40"/>
-          <path vector-effect="non-scaling-stroke" d="M10 0C10 22 0 18 0 40"/>
-        </svg>
-        <h2 id="h-oracle"><span class="node" aria-hidden="true"></span><span class="num">4</span> Resolution by the Oracle</h2>
-        <p>An Oracle resolves a QDAG by collapsing it to a single answer.</p>
-        <p class="claim"><strong>Claim 4.</strong> <em>The Oracle that collapses the QDAG fastest resolves it first and can claim <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span>.</em></p>
-      </section>
+          <section class="step" id="quantum" aria-labelledby="h-quantum">
+            <h3 id="h-quantum"><span class="num">2</span> The quantum exception</h3>
+            <p class="claim"><strong>Claim 2.</strong> <em>The classical limit has one exception. A quantum state can hold both answers at once, so in the quantum case <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span> and <span class="eq"><span class="cc">P</span> ≠ <span class="cc">NP</span></span> can both be right.</em></p>
+          </section>
 
-      <p class="step step--sink result"><span class="node node--accept" aria-hidden="true"></span>Hence the claim: <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span>.</p>
+          <section class="step" id="qdag" aria-labelledby="h-qdag">
+            <h3 id="h-qdag"><span class="num">3</span> Representation as a QDAG</h3>
+            <p class="claim"><strong>Claim 3.</strong> <em>Any quantum state can be described by a quantum directed acyclic graph (QDAG).</em></p>
+            <p>It follows that the exception of Claim 2 is itself a graph, and a graph can be resolved.</p>
+          </section>
 
-    </main>
+          <section class="step" id="oracle" aria-labelledby="h-oracle">
+            <h3 id="h-oracle"><span class="num">4</span> Resolution by the Oracle</h3>
+            <p>An Oracle resolves a QDAG by collapsing it to a single answer.</p>
+            <p class="claim"><strong>Claim 4.</strong> <em>The Oracle that collapses the QDAG fastest resolves it first and can claim <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span>.</em></p>
+          </section>
 
-    <footer class="endmatter">
-      <section id="findings" aria-labelledby="h-findings" tabindex="-1">
-        <h2 id="h-findings">Research note · 29 December 2026</h2>
-        <p><strong>What does the Oracle establish?</strong> The thesis above proposes a model in which computation can accelerate without bound. The standard <a href="https://www.claymath.org/millennium/p-vs-np/">P versus NP problem</a> remains open. The distinction turns on which clock we count.</p>
-        <p>Imagine freezing a laboratory clock while an Oracle works. The laboratory can observe a short wait even when the Oracle performs an enormous number of operations. Measuring that wait alone gives no polynomial bound on the work as a function of input length. A fast answer on a particular graph also leaves the question of correctness on other inputs open.</p>
-        <p><strong>Scope of the Lean argument.</strong> In <a href="https://github.com/natehouk/p-equals-np/blob/718654a7a68b696611bee66ccccbb164b36b447a/PEqualsNP.lean">the formalization reviewed here</a>, <code>Thesis</code> takes the four claims as hypotheses. The definition of <code>AsymptoticallyEqual</code> repeats the first hypothesis. The fourth stipulates the answer returned by a fastest Oracle under the given conditions. The closing theorem derives a conditional statement from those premises. It does not independently establish the premises or the equality of the standard complexity classes.</p>
-        <p><strong>A finite example.</strong> In a <a href="https://meetepsilon.netlify.app/handbook/edl.html">six-task scheduling experiment</a>, the original order takes 20 simulated seconds. A revised order takes 15. Four dependent steps require 1 + 6 + 6 + 2 = 15 seconds, so no valid schedule can finish sooner under these assumptions. The schedule and this lower bound certify optimality for that instance. They say nothing about how quickly an algorithm can find an optimal schedule on inputs of arbitrary size.</p>
-      </section>
-
-      <section aria-labelledby="h-refs">
-        <h2 id="h-refs">Reference</h2>
-        <ol class="refs">
-          <li id="ref-1">S. A. Cook, “The complexity of theorem-proving procedures,” in <cite>Proceedings of the Third Annual ACM Symposium on Theory of Computing</cite>, 1971, pp. 151–158. <a href="https://doi.org/10.1145/800157.805047">doi:10.1145/800157.805047</a></li>
-        </ol>
-      </section>
-
-      <section aria-labelledby="h-lean">
-        <h2 id="h-lean">Formalization</h2>
-        <p>The four claims and the derivation of the closing claim, in Lean 4: <a href="https://github.com/natehouk/p-equals-np/blob/master/PEqualsNP.lean">PEqualsNP.lean</a></p>
-      </section>
-
-      <section aria-labelledby="h-cite">
-        <h2 id="h-cite">Cite as</h2>
-        <p>N. J. Houk, “<span class="eq">P = NP</span>: a thesis on the asymptotic and quantum resolution of P versus NP,” 26 November 2026. <a href="https://pequalsnp.org/">https://pequalsnp.org</a></p>
-      </section>
-
-      <section class="research" id="research" aria-labelledby="h-research" tabindex="-1">
-        <h2 id="h-research">Other Mathematics Research</h2>
-
-        <article>
-          <h3>A connected 39-index counterexample to Malkoun’s Conjecture D</h3>
-          <p>Take a Hermitian positive semidefinite matrix and two groups of permutations, each preserving its own partition of the indices. For each allowed pair of row and column permutations, multiply the resulting diagonal entries. Conjecture D asks whether the real part of the sum is at least the original diagonal product times the number of permutations common to both groups.</p>
-          <p>Here the allowed swaps form one path through 39 indices. Only the identity belongs to both groups. The matrix has 13 orthogonal blocks, so every term that swaps across blocks vanishes. Each block contributes 16 + 2i. Raising this to the thirteenth power gives a real part of −228,147,982,434,304, below the diagonal product of 2,541,865,828,329.</p>
-          <p>Lean checks the path, the Gram identity and the exact sum. The written proof explains separately why a complex Gram matrix is positive semidefinite. This AI-assisted example makes no priority claim. Refuting D alone leaves the geometric tree question open.</p>
-          <ul>
-            <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/proof.md">Mathematical proof</a></li>
-            <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/Counterexample.lean">39-index certificate in Lean</a></li>
-            <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/literature.md">Prior counterexamples and scope</a></li>
-          </ul>
+          <p class="result">The author’s conditional conclusion is <span class="eq"><span class="cc">P</span> = <span class="cc">NP</span></span>.</p>
         </article>
 
-        <article>
-          <h3>Cancellation and phase in tree amplitudes</h3>
-          <p><strong>AI-generated thesis, draft 2.</strong> The results are proposed and have had no external specialist review. No priority is claimed.</p>
-          <p>Can the terms of a tree’s permutation sum cancel completely? The thesis gives a branching tree with 12 vertices whose normalized sum is zero. Changing one leaf raises it to 18. For paths with positive diagonal entries, the thesis proposes that the magnitude of the sum divided by the diagonal product is at least one. A complex number can have large magnitude even when its real part is negative.</p>
-          <p>Lean checks the full sum for that example and a squared path bound given Gram vectors and the required square roots. Constructing those inputs from a positive semidefinite matrix is outside Lean. Separate integer checks cover a finite test for ten vertices. The geometric reduction and the thesis as a whole have no complete formal verification.</p>
-          <ul>
-            <li><a href="https://raw.githubusercontent.com/natehouk/p-equals-np/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/thesis/Thesis.pdf">Read the thesis (PDF)</a></li>
-            <li><a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/GENERAL.md">Proofs and hypotheses</a> · <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/REPORT.md">Finite checks</a> · <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/order-ten/report.md">Ten-vertex test</a></li>
-            <li>Lean sources for the <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Verify.lean">local sums</a>, <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Global.lean">branching tree</a>, <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Path.lean">path bound</a>, <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Sharp.lean">equality case</a> and <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Colors.lean">global path sum</a></li>
-          </ul>
-        </article>
+        <section id="findings" aria-labelledby="h-findings" tabindex="-1">
+          <h2 id="h-findings">Research note · 29 December 2026</h2>
+          <p><strong>What does the Oracle establish?</strong> The thesis above proposes a model in which computation can accelerate without bound. The standard <a href="https://www.claymath.org/millennium/p-vs-np/">P versus NP problem</a> remains open. The distinction turns on which clock we count.</p>
+          <p>Imagine freezing a laboratory clock while an Oracle works. The laboratory can observe a short wait even when the Oracle performs an enormous number of operations. Measuring that wait alone gives no polynomial bound on the work as a function of input length. A fast answer on a particular graph also leaves the question of correctness on other inputs open.</p>
+          <p><strong>Scope of the Lean argument.</strong> In <a href="https://github.com/natehouk/p-equals-np/blob/718654a7a68b696611bee66ccccbb164b36b447a/PEqualsNP.lean">the formalization reviewed here</a>, <code>Thesis</code> takes the four claims as hypotheses. The definition of <code>AsymptoticallyEqual</code> repeats the first hypothesis. The fourth stipulates the answer returned by a fastest Oracle under the given conditions. The closing theorem derives a conditional statement from those premises. It does not independently establish the premises or the equality of the standard complexity classes.</p>
+          <p><strong>A finite example.</strong> In a <a href="https://meetepsilon.netlify.app/handbook/edl.html">six-task scheduling experiment</a>, the original order takes 20 simulated seconds. A revised order takes 15. Four dependent steps require 1 + 6 + 6 + 2 = 15 seconds, so no valid schedule can finish sooner under these assumptions. The schedule and this lower bound certify optimality for that instance. They say nothing about how quickly an algorithm can find an optimal schedule on inputs of arbitrary size.</p>
+        </section>
 
-        <article id="threshold-oracle-computation" tabindex="-1">
-          <h3>Threshold Idealism and the Limits of Oracle Computation: Temporal Attractors, Universal Search, and a Machine-Checked Account of What a Constructive Proof of P = NP Would Require</h3>
-          <p>Nathaniel J. Houk · 23 December 2026 · <strong>Draft pending author review</strong></p>
-          <p>Machine-checked search-to-decision and universal-search bounds for SAT, the limits of empirical confirmation, and a protocol for a temporal-integration experiment. Does not prove P = NP.</p>
-          <ul>
-            <li><a href="https://raw.githubusercontent.com/natehouk/p-equals-np/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/threshold_idealism.pdf">Read the paper (PDF)</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/threshold_idealism.tex">LaTeX source</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/results.tex">Tables</a></li>
-            <li><a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/ThresholdIdealism.lean">Lean source</a></li>
-            <li><a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/sat_experiment.py">SAT experiment</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/make_tables.py">Table generator</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/results.json">Results (JSON)</a></li>
-          </ul>
-        </article>
-      </section>
+        <section aria-labelledby="h-refs">
+          <h2 id="h-refs">Reference</h2>
+          <ol class="refs">
+            <li id="ref-1">S. A. Cook, “The complexity of theorem-proving procedures,” in <cite>Proceedings of the Third Annual ACM Symposium on Theory of Computing</cite>, 1971, pp. 151–158. <a href="https://doi.org/10.1145/800157.805047">doi:10.1145/800157.805047</a></li>
+          </ol>
+        </section>
 
-      <p class="colophon">© 2026 Nathaniel J. Houk. Set in Libertinus Serif and Libertinus Sans. The rule in the margin draws the argument as a graph: one path, a branch that holds both answers, and its collapse. <a href="https://github.com/natehouk/p-equals-np">Source on GitHub</a>. <a href="/humans.txt">humans.txt</a>.</p>
+        <section aria-labelledby="h-lean">
+          <h2 id="h-lean">Formalization</h2>
+          <p>The Lean 4 file <a href="https://github.com/natehouk/p-equals-np/blob/master/PEqualsNP.lean">PEqualsNP.lean</a> states the four assumptions and derives the conditional conclusion.</p>
+        </section>
+
+        <section aria-labelledby="h-cite">
+          <h2 id="h-cite">Cite as</h2>
+          <p>N. J. Houk, “<span class="eq">P = NP</span>: a thesis on the asymptotic and quantum resolution of P versus NP,” 26 November 2026. <a href="https://pequalsnp.org/">https://pequalsnp.org</a></p>
+        </section>
+
+        <section class="research" id="research" aria-labelledby="h-research" tabindex="-1">
+          <h2 id="h-research">Other Mathematics Research</h2>
+
+          <article id="malkoun-39">
+            <h3>A connected 39-index counterexample to Malkoun’s Conjecture D</h3>
+            <p>Take a Hermitian positive semidefinite matrix and two groups of permutations, each preserving its own partition of the indices. For each allowed pair of row and column permutations, multiply the resulting diagonal entries. Conjecture D asks whether the real part of the sum is at least the original diagonal product times the number of permutations common to both groups.</p>
+            <p>Here the allowed swaps form one path through 39 indices. Only the identity belongs to both groups. The matrix has 13 orthogonal blocks, so every term that swaps across blocks vanishes. Each block contributes 16 + 2i. Raising this to the thirteenth power gives a real part of −228,147,982,434,304, below the diagonal product of 2,541,865,828,329.</p>
+            <p>Lean checks the path, the Gram identity and the exact sum. The written proof explains separately why a complex Gram matrix is positive semidefinite. This AI-assisted example makes no priority claim. Refuting D alone leaves the geometric tree question open.</p>
+            <ul>
+              <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/proof.md">Mathematical proof</a></li>
+              <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/Counterexample.lean">39-index certificate in Lean</a></li>
+              <li><a href="https://github.com/natehouk/p-equals-np/blob/946048fc39c71ad23c0abca79f2f78bc8ab94573/mathematics/malkoun-39/literature.md">Prior counterexamples and scope</a></li>
+            </ul>
+          </article>
+
+          <article id="tree-amplitudes">
+            <h3>Cancellation and phase in tree amplitudes</h3>
+            <p><strong>AI-generated thesis, draft 2.</strong> The results are proposed and have had no external specialist review. No priority is claimed.</p>
+            <p>Can the terms of a tree’s permutation sum cancel completely? The thesis gives a branching tree with 12 vertices whose normalized sum is zero. Changing one leaf raises it to 18. For paths with positive diagonal entries, the thesis proposes that the magnitude of the sum divided by the diagonal product is at least one. A complex number can have large magnitude even when its real part is negative.</p>
+            <p>Lean checks the full sum for that example and a squared path bound given Gram vectors and the required square roots. Constructing those inputs from a positive semidefinite matrix is outside Lean. Separate integer checks cover a finite test for ten vertices. The geometric reduction and the thesis as a whole have no complete formal verification.</p>
+            <ul>
+              <li><a href="https://raw.githubusercontent.com/natehouk/p-equals-np/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/thesis/Thesis.pdf">Read the thesis (PDF)</a></li>
+              <li><a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/GENERAL.md">Proofs and hypotheses</a> · <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/REPORT.md">Finite checks</a> · <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/order-ten/report.md">Ten-vertex test</a></li>
+              <li>Lean sources for the <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Verify.lean">local sums</a>, <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Global.lean">branching tree</a>, <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Path.lean">path bound</a>, <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Sharp.lean">equality case</a> and <a href="https://github.com/natehouk/p-equals-np/blob/60937a3cd7690afaa0e21317106db8f29b343860/mathematics/tree-amplitudes/Colors.lean">global path sum</a></li>
+            </ul>
+          </article>
+
+          <article id="threshold-oracle-computation" tabindex="-1">
+            <h3>Threshold Idealism and the Limits of Oracle Computation: Temporal Attractors, Universal Search, and a Machine-Checked Account of What a Constructive Proof of P = NP Would Require</h3>
+            <p>Nathaniel J. Houk · 23 December 2026 · <strong>Draft pending author review</strong></p>
+            <p>Machine-checked search-to-decision and universal-search bounds for SAT, the limits of empirical confirmation, and a protocol for a temporal-integration experiment. Does not prove P = NP.</p>
+            <ul>
+              <li><a href="https://raw.githubusercontent.com/natehouk/p-equals-np/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/threshold_idealism.pdf">Read the paper (PDF)</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/threshold_idealism.tex">LaTeX source</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/results.tex">Tables</a></li>
+              <li><a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/ThresholdIdealism.lean">Lean source</a></li>
+              <li><a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/sat_experiment.py">SAT experiment</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/make_tables.py">Table generator</a> · <a href="https://github.com/natehouk/p-equals-np/blob/17939be28d72b3bfa908f649f0f97ac8a91c75c9/mathematics/threshold-oracle-computation/results.json">Results (JSON)</a></li>
+            </ul>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <footer>
+      <p>© 2026 Nathaniel J. Houk &nbsp;·&nbsp; <a href="https://github.com/natehouk/p-equals-np">Source on GitHub</a> &nbsp;·&nbsp; <a href="/humans.txt">humans.txt</a></p>
+      <a href="#top">Back to top ↑</a>
     </footer>
-
   </div>
 </body>
 </html>
